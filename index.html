@@ -3,23 +3,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>盤感商店</title>
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#0a0d12;--s1:#11151c;--s2:#171c25;--bd:#1f2733;--bd2:#2b3544;--tx:#d9dfe8;--mu:#7f8b9c;--ac:#e3b341;--ac2:#f0c964}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
-#top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:rgba(10,13,18,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+body,body[data-t=gold]{--bg:#0a0d12;--s1:#11151c;--s2:#171c25;--bd:#1f2733;--bd2:#2b3544;--tx:#d9dfe8;--mu:#7f8b9c;--ac:#e3b341;--ac2:#f0c964;--pt:#1b1503;--tb:rgba(10,13,18,.9);--cv:#0b0f15;--r:10px;--ok:#0f3d1e;--no:#4a1514;--ff:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+body[data-t=paper]{--bg:#f3efe6;--s1:#fbf9f4;--s2:#ebe6da;--bd:#ddd6c6;--bd2:#c9c0ab;--tx:#2a2620;--mu:#8a8272;--ac:#b8432a;--ac2:#d4573b;--pt:#fff;--tb:rgba(243,239,230,.92);--cv:#10151d;--r:4px;--ok:#d4ecda;--no:#f6d6d0;--ff:"Noto Serif TC","Songti TC",Georgia,serif}
+body[data-t=term]{--bg:#040806;--s1:#08100b;--s2:#0d1a12;--bd:#143022;--bd2:#1f4a33;--tx:#bfe8cf;--mu:#5f8f74;--ac:#35e08a;--ac2:#6af0aa;--pt:#03140b;--tb:rgba(4,8,6,.92);--cv:#030604;--r:2px;--ok:#0b3b22;--no:#40161a;--ff:ui-monospace,"SF Mono",Menlo,"Noto Sans TC",monospace}
+body[data-t=blue]{--bg:#0b1220;--s1:#111a2e;--s2:#17223a;--bd:#1d2a45;--bd2:#2c3d60;--tx:#dbe5f7;--mu:#7f93b5;--ac:#4c8dff;--ac2:#7aa9ff;--pt:#fff;--tb:rgba(11,18,32,.92);--cv:#0a1020;--r:14px;--ok:#0f3d2a;--no:#4a1a22;--ff:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.7 var(--ff);font-variant-numeric:tabular-nums}
+#top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--tb);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
 #top b{font-size:17px;letter-spacing:.12em}#top i{font-style:normal;color:var(--ac);font-weight:700}#top small{margin-right:6px}
 #app{max-width:560px;margin:0 auto;padding:14px 14px 96px}
 h1{font-size:24px;margin:4px 0 10px;font-weight:700;letter-spacing:.02em}h2{font-size:17px;margin:4px 0;font-weight:650}
 small,.mut{color:var(--mu)}.sec{font-size:12px;letter-spacing:.18em;color:var(--mu);margin:22px 2px 8px;text-transform:uppercase}
-.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:10px 0}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin:10px 0}
 button{font:inherit;font-weight:500;color:var(--tx);background:transparent;border:1px solid var(--bd2);border-radius:8px;padding:10px 14px;cursor:pointer;transition:background .15s}
-button:active{background:var(--s2)}button:disabled{opacity:.35}
-button.p{background:var(--ac);border-color:var(--ac);color:#1b1503;font-weight:700}button.p:active{background:var(--ac2)}
+button:active{background:var(--s2)}button:disabled{opacity:.35}.opts button:disabled{opacity:1}.opts button:disabled:not(.ok):not(.no){opacity:.55}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--pt);font-weight:700}button.p:active{background:var(--ac2)}
 button.up{background:#c0392b;border-color:#c0392b;color:#fff}button.dn{background:#1e8e4a;border-color:#1e8e4a;color:#fff}
 button.on{background:var(--s2);border-color:var(--ac);color:var(--ac2)}
-.opts button.p{background:var(--ac);border-color:var(--ac);color:#1b1503}
+.opts button.p{background:var(--ac);border-color:var(--ac);color:var(--pt)}
 .opts{display:grid;gap:8px;margin:10px 0}.opts button{text-align:left;padding:12px 14px;background:var(--s1)}
-.ok{background:#0f3d1e!important;border-color:#238636!important}.no{background:#4a1514!important;border-color:#da3633!important}
-canvas{width:100%;display:block;background:#0b0f15;border:1px solid var(--bd);border-radius:8px}
+.ok{background:var(--ok)!important;border-color:#238636!important}.no{background:var(--no)!important;border-color:#da3633!important}
+canvas{width:100%;display:block;background:var(--cv);border:1px solid var(--bd);border-radius:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
 .stage{min-height:50vh;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:8px}
 .bar{height:5px;background:var(--bd);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:3px}
@@ -31,7 +34,7 @@ canvas{width:100%;display:block;background:#0b0f15;border:1px solid var(--bd);bo
 .hd{display:flex;justify-content:space-between;gap:8px;font-size:13px;align-items:baseline}
 select,input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd2);border-radius:8px;padding:8px;width:100%}
 .u{color:#f85149}.d{color:#3fb950}.lt p{margin:8px 0;line-height:1.85}.lt h2{margin-bottom:8px}
-.hero{background:linear-gradient(160deg,#171c25,#11151c 60%);border:1px solid var(--bd2);border-radius:14px;padding:18px;margin:6px 0 12px}
+.hero{background:linear-gradient(160deg,var(--s2),var(--s1) 60%);border:1px solid var(--bd2);border-radius:calc(var(--r) + 4px);padding:18px;margin:6px 0 12px}
 .hero .big{font-size:34px;font-weight:700;color:var(--ac);letter-spacing:.01em;line-height:1.2}.hero small{display:block}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .tiles button{text-align:left;padding:14px;background:var(--s1);border-radius:12px;display:block;line-height:1.45}.tiles b{display:block;font-size:15px;margin-bottom:2px}.tiles span{font-size:12px;color:var(--mu)}
@@ -40,9 +43,13 @@ select,input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid 
 .pr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}.pr span{font-size:14px;line-height:1.4}.pr small{display:block}.pr button{padding:7px 12px;font-size:13px;white-space:nowrap}
 .story{border-left:3px solid var(--ac);background:var(--s1);border-radius:0 10px 10px 0;padding:12px 14px;margin:10px 0}.story>b{color:var(--ac);font-size:12px;letter-spacing:.16em}.story p{margin:6px 0 0;line-height:1.85;font-size:14.5px}
 .dots{display:flex;gap:5px;margin:2px 0 10px}.dots i{flex:1;height:3px;border-radius:2px;background:var(--bd2)}.dots i.on{background:var(--ac)}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(10,13,18,.94);backdrop-filter:blur(10px);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--tb);backdrop-filter:blur(10px);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
 #nav button{flex:1;border:0;border-radius:0;padding:11px 0 10px;font-size:12.5px;color:var(--mu);position:relative;background:none}#nav button.on{color:var(--ac2)}#nav button.on:before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;background:var(--ac)}
 body.bare #nav,body.bare #top{display:none}body.bare #app{padding-bottom:30px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.chips button{padding:8px 0;font-size:13px}.chips button.on{border-color:var(--ac);color:var(--ac2)}
+#tour{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px}#tour .tc{background:var(--s1);border:1px solid var(--bd2);border-radius:calc(var(--r) + 4px);padding:20px;max-width:420px;width:100%}#tour h2{font-size:19px;margin:6px 0 8px}#tour p{margin:0 0 14px;line-height:1.85}
+.dtb{display:flex;gap:6px;margin:6px 0}.dtb button{flex:1;padding:7px 0;font-size:13px}
+.qx{color:var(--mu);font-size:12px;text-decoration:underline}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--bd2);padding:8px 14px;border-radius:8px;z-index:9;display:none}
 </style></head><body><div id="top"><b>盤感</b><span><small>資金</small><i id="wl"></i></span></div><div id="app"></div><nav id="nav"><button data-a="home">首頁</button><button data-a="shop">商店</button><button data-a="mine">我的策略</button><button data-a="mr">解讀</button><button data-a="prac">實戰</button></nav><div id="toast"></div>
 <script src="courses1.js"></script><script src="courses2.js"></script>
@@ -97,7 +104,7 @@ function chart(cv,d,o={}){
   for(let i=0;i<n;i++){ext(d.h[i]);ext(d.l[i]);for(const k of mas)ext(d[k][i]);for(const e of ov)ext(e.a[i])}
   for(const e of ex)ext(e.p);for(const z of zs){ext(z.lo);ext(z.hi)}for(const b of bars){ext(b.lo);ext(b.hi)}for(const t of tls){ext(t.p0);ext(t.p1)}
   const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;
-  const Y=p=>T+(hi-p)/(hi-lo)*hm,N=n||1,st=pw/N,X=i=>2+(i+.5)*st,line=(arr,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();let on=0;for(let i=0;i<arr.length;i++){const v=arr[i];if(!isFinite(v)){on=0;continue}on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));on=1}g.stroke()};
+  const Y=p=>T+(hi-p)/(hi-lo)*hm,N=n||1,st=pw/N;cv._m={lo,hi,T,hm,st};const X=i=>2+(i+.5)*st,line=(arr,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();let on=0;for(let i=0;i<arr.length;i++){const v=arr[i];if(!isFinite(v)){on=0;continue}on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));on=1}g.stroke()};
   g.font='10px sans-serif';g.textBaseline='middle';g.lineWidth=1;g.strokeStyle='#243049';g.fillStyle='#8b95a7';
   if(ax)for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);g.beginPath();g.moveTo(0,y);g.lineTo(pw+2,y);g.stroke();g.fillText(fp(p),pw+6,y)}
   for(const z of zs){const x0=X(z.i0)-st/2,x1=X(z.i1)+st/2;g.fillStyle=z.c;g.fillRect(x0,Y(z.hi),x1-x0,Math.max(2,Y(z.lo)-Y(z.hi)));if(z.t){g.fillStyle='#c9d1d9';g.textAlign='left';g.fillText(z.t,x0+3,Y(z.hi)+8)}}
@@ -260,11 +267,23 @@ const own=id=>!!P.own[id],cown=c=>c.parts.some(p=>own(p.id)),cprice=c=>c.parts.r
 const tradN=()=>COURSES.filter(c=>!c.g&&cown(c)).length,gateOpen=()=>ALL||tradN()>=GATE;
 const anyOwn=ids=>ids.some(own);
 function nextGoal(){let b=null;for(const c of COURSES)for(const p of c.parts){if(own(p.id)||(p.req&&!own(p.req))||(c.g&&!gateOpen())||(!own('dma')&&c.id!=='dma'))continue;if(!b||p.pr<b.p.pr)b={c,p}}return b}
+const THEMES=[['gold','夜盤金'],['paper','紙本'],['term','終端'],['blue','專業藍']];
+document.body.dataset.t=(()=>{try{return localStorage.getItem('gs2t')}catch(e){}})()||'gold';
+A.th=v=>{document.body.dataset.t=v;try{localStorage.setItem('gs2t',v)}catch(e){}home()};
+const TOUR=[['歡迎來到盤感商店','你有 NT$100,000 的起始資金。目標：用「買來的策略」訓練看圖判斷，再靠答題與實戰賺錢，換更多策略。'],
+ ['商店：買策略','點下方「商店」。第一步先花 NT$50,000 買<b>雙均線</b>。之後可買傳統策略（MACD、KD、纏論…）；擁有 4 個傳統策略後，解鎖現代策略（SMC、CRT、訂單流…）。貴的策略可以分段買。'],
+ ['怎麼賺錢','・雙均線題庫：每答對 1 題 +NT$300<br>・解讀：看真實圖表答題，每題 +NT$500<br>・單元測驗首次通過：拿價格的 40%<br>・單日實戰：用你的資金交易歷史交易日，賺賠都是真的'],
+ ['圖上工具','實戰畫面有<b>畫線工具</b>：水平線、趨勢線、區間框（點圖即可畫，可復原、清除）。買了 KD／MACD／RSI 會多出<b>副圖</b>；買了維加斯、支撐壓力、FVG、成交量分布會自動標在圖上。'],
+ ['規則','每一題只能作答一次，答完看解析。測驗沒過必須<b>整組重新開始</b>，不能單題重做；中途放棄也要重來。']];
+function tour(i=0){const[t,b]=TOUR[i],last=i===TOUR.length-1;let e=$('#tour');if(!e){e=document.createElement('div');e.id='tour';document.body.appendChild(e)}
+  e.innerHTML=`<div class="tc"><small>導覽 ${i+1}/${TOUR.length}</small><h2>${t}</h2><p>${b}</p><div class="row"><button data-t="x">${last?'關閉':'略過'}</button><button class="p" data-t="${last?'shop':i+1}">${last?'去商店':'下一步'}</button></div></div>`;
+  e.onclick=ev=>{const v=ev.target.dataset.t;if(v==null)return;if(v==='x'||v==='shop'){e.remove();P.tour=1;save();if(v==='shop')shop()}else tour(+v)}}
+A.tour=()=>tour(0);
 function home(){stopBattle();tab('home');const g=nextGoal(),n=COURSES.filter(cown).length;
   let h=`<div class="hero"><small>目前資金</small><div class="big">NT$ ${NT(P.w)}</div><small>已擁有 ${n} 門策略　傳統 ${tradN()}／現代 ${COURSES.filter(c=>c.g&&cown(c)).length}</small></div>`;
   if(!own('dma'))h+=`<div class="card"><b>第一步</b><p class="mut" style="margin:6px 0 10px">你有 NT$100,000。先花一半買「雙均線」，再靠答題與實戰賺錢，換更貴的策略。現代策略（SMC、CRT…）要先擁有 ${GATE} 個傳統策略才解鎖。</p><button class="p" data-a="shop" style="width:100%">去商店</button></div>`;
   else if(g)h+=`<div class="card"><div class="hd"><span>下一個目標：<b>${g.c.parts.length>1?g.c.n+'・'+g.p.n:g.c.n}</b></span><span class="mut">NT$ ${NT(g.p.pr)}</span></div><div class="bar" style="margin:10px 0 6px"><i style="width:${Math.min(100,P.w/g.p.pr*100)}%"></i></div><small>${P.w>=g.p.pr?'資金足夠，可以購買':'還差 NT$ '+NT(g.p.pr-P.w)}</small></div>`;
-  h+=`<div class="tiles"><button data-a="prac"><b>單日實戰</b><span>用你的資金交易一個歷史交易日</span></button><button data-a="mr"><b>市場解讀</b><span>真實圖表答題，每題 +${PAY.mr}</span></button><button data-a="mine"><b>我的策略</b><span>學習與測驗，賺取獎金</span></button><button data-a="rules8"><b>股神挑戰</b><span>固定 100 萬、10 場，目標 >+10%</span></button></div>
+  h+=`<div class="card"><div class="hd"><span>介面風格</span><a href="#" class="qx" data-a="tour">重看新手導覽</a></div><div class="chips">${THEMES.map(([k,n])=>`<button data-a="th" data-v="${k}" class="${document.body.dataset.t===k?'on':''}">${n}</button>`).join('')}</div></div><div class="tiles"><button data-a="prac"><b>單日實戰</b><span>用你的資金交易一個歷史交易日</span></button><button data-a="mr"><b>市場解讀</b><span>真實圖表答題，每題 +${PAY.mr}</span></button><button data-a="mine"><b>我的策略</b><span>學習與測驗，賺取獎金</span></button><button data-a="rules8"><b>股神挑戰</b><span>固定 100 萬、10 場，目標 >+10%</span></button></div>
   <small class="mut">資料為真實歷史行情，僅供訓練看圖與紀律，過去不代表未來，不構成投資建議。　<a href="#" data-a="reset" style="color:var(--mu)">重置進度</a></small>`;view(h)}
 A.reset=()=>{if(confirm('確定清除所有進度與資金？')){localStorage.removeItem('gs2');location.reload()}};
 function start(){home()}
@@ -316,7 +335,7 @@ A.pq=id=>{const p=PM[id],od=perm(p.q.length,(Date.now()%1e9)|0);
   Z={title:p.n,N:p.q.length,i:0,right:0,scored:0,gen:i=>{const r=p.q[od[i]],o2=perm(r.o.length,i*7+od[i]+1);return{t:r.t,o:o2.map(j=>r.o[j]),ans:o2.indexOf(r.a),scored:1,n:0,e:r.e,draw(){}}},end:()=>{
     const pass=Z.right/Z.scored>=.8,first=pass&&!(P.cp[id]&&P.cp[id].pass),rw=first?Math.round(p.pr*.4):0;
     if(pass)(P.cp[id]=P.cp[id]||{}).pass=true;P.w+=rw;save();
-    view(`<div class="stage"><h1>${pass?'通過':'未通過'}</h1><div class="say">答對 ${Z.right}/${Z.scored}${rw?`<br>獎金 <b class="u">+NT$${NT(rw)}</b>`:pass?'<br><small class="mut">已領過首次通過獎金</small>':''}</div><div class="opts"><button class="p" data-a="pq" data-v="${id}">再測一次</button><button data-a="pl" data-v="${id},0">重看教學</button><button data-a="crs" data-v="${PC[id].id}">回課程</button></div></div>`)}};ask()};
+    view(`<div class="stage"><h1>${pass?'通過':'未通過'}</h1><div class="say">${pass?'':'<small class="mut">沒過就整組重新開始，單題不能重做</small><br>'}答對 ${Z.right}/${Z.scored}${rw?`<br>獎金 <b class="u">+NT$${NT(rw)}</b>`:pass?'<br><small class="mut">已領過首次通過獎金</small>':''}</div><div class="opts"><button class="p" data-a="pq" data-v="${id}">再測一次</button><button data-a="pl" data-v="${id},0">重看教學</button><button data-a="crs" data-v="${PC[id].id}">回課程</button></div></div>`)}};ask()};
 // ---- 市場解讀 ----
 A.mr=async()=>{tab('mr');await need('');const L=Object.entries(MRK).filter(([k,m])=>anyOwn(m.need));
   view(`<div class="hd"><h2>市場解讀</h2><b>NT$ ${NT(P.w)}</b></div><div class="card lt"><p>隨機抽真實台股日線，依你<b>已買的策略</b>出題，每答對 1 題 +NT$${PAY.mr}。10 題一組。</p></div>${L.length?'<div class="opts">'+L.map(([k,m])=>`<button class="p" data-a="mrq" data-v="${k}">${m.n}</button>`).join('')+'</div>':'<div class="card mut">目前沒有可出題的策略。買 KD、MACD、RSI、維加斯、道氏／SMC（結構）、SMC FVG 即可解鎖對應題型；雙均線題目在「我的策略」裡。</div>'}<button data-a="home" style="width:100%">返回</button>`)};
@@ -329,14 +348,14 @@ function perm(n,seed){const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>0
 A.quiz=async v=>{const ch=String(v);await need(+ch>=7?'I':'');const st=cs(ch),n=BK[ch].length,pm=perm(n,st.seed),ids=[];
   for(let j=0;j<10;j++)ids.push(pm[(st.cur+j)%n]);st.cur=(st.cur+10)%n;save();
   Z={title:`第 ${disp(ch)} 章`,N:10,i:0,right:0,scored:0,gen:i=>mkQ(ch,BK[ch][ids[i]]),end:()=>{const st=cs(ch),r=Z.scored?Z.right/Z.scored:1,pass=r>=.8,rw=Z.right*PAY.dma;st.done+=10;st.right+=Z.right;st.best=Math.max(st.best,r);const first=pass&&!st.pass;if(pass)st.pass=true;P.w+=rw;save();
-    view(`<div class="stage"><h1>${pass?'通過':'未通過'}</h1><div class="say">答對 ${Z.right}/${Z.scored}（${Math.round(r*100)}%）<br>獎金 <b class="u">+NT$${NT(rw)}</b></div><div class="opts">${first?'<div class="mut">已解鎖下一章</div>':''}<button class="p" data-a="quiz" data-v="${ch}">再來 10 題</button><button data-a="les" data-v="${ch}">重看教學</button><button data-a="dmap">返回課程</button></div></div>`)}};ask()};
+    view(`<div class="stage"><h1>${pass?'通過':'未通過'}</h1><div class="say">${pass?'':'<small class="mut">沒過就整組重新開始，單題不能重做</small><br>'}答對 ${Z.right}/${Z.scored}（${Math.round(r*100)}%）<br>獎金 <b class="u">+NT$${NT(rw)}</b></div><div class="opts">${first?'<div class="mut">已解鎖下一章</div>':''}<button class="p" data-a="quiz" data-v="${ch}">再來 10 題</button><button data-a="les" data-v="${ch}">重看教學</button><button data-a="dmap">返回課程</button></div></div>`)}};ask()};
 function ask(){const q=Z.q=Z.gen(Z.i);
   let cvs='';for(let j=0;j<q.n;j++)cvs+=`${q.labels?`<small class="mut">${q.labels[j]}</small>`:''}<canvas style="height:${q.n>1?140:240}px"></canvas>`;
-  view(`<div class="hd"><span>${Z.title}　${Z.i+1}/${Z.N}</span><span>答對 ${Z.right}/${Z.scored}</span></div><div class="dots">${Array.from({length:Z.N},(_,k)=>`<i class="${k<=Z.i?'on':''}"></i>`).join('')}</div><div class="card">${q.scored?'':'<span class="tag">盤感題・不計分</span>'}<div style="margin:6px 0">${q.t}</div>${cvs}</div>
+  view(`<div class="hd"><span>${Z.title}　${Z.i+1}/${Z.N}</span><span>答對 ${Z.right}/${Z.scored}　<a href="#" class="qx" data-a="quit">放棄</a></span></div><div class="dots">${Array.from({length:Z.N},(_,k)=>`<i class="${k<=Z.i?'on':''}"></i>`).join('')}</div><div class="card">${q.scored?'':'<span class="tag">盤感題・不計分</span>'}<div style="margin:6px 0">${q.t}</div>${cvs}</div>
   ${q.num?'<div class="row"><input id="num" type="number" inputmode="numeric" placeholder="股數"><button class="p" data-a="num">送出</button></div>':`<div class="opts">${q.o.map((t,i)=>`<button data-a="pick" data-v="${i}">${t}</button>`).join('')}</div>`}<div id="fb"></div>`);
   document.body.classList.add('bare');q.cv=[...app.querySelectorAll('canvas')];q.draw(q.cv)}
-A.pick=(v,b)=>fin(+v);A.num=()=>{const x=+$('#num').value;if(!x)return;fin(x)};
-function fin(a){const q=Z.q;let ok=q.num?Math.abs(a-q.ans)<=1:a===q.ans;
+A.quit=()=>{if(confirm('放棄本次測驗？已作答的題目不計獎金，重做必須從第一題整組重來。'))home()};A.pick=(v,b)=>fin(+v);A.num=()=>{const x=+$('#num').value;if(!x)return;fin(x)};
+function fin(a){const q=Z.q;if(q.done)return;q.done=1;let ok=q.num?Math.abs(a-q.ans)<=1:a===q.ans;
   if(q.scored){Z.scored++;if(ok)Z.right++}
   app.querySelectorAll('.opts button').forEach((b,i)=>{b.disabled=true;if(i===q.ans)b.classList.add('ok');else if(i===a)b.classList.add('no')});
   if(q.num)$('#num').disabled=true;if(q.reveal)q.reveal(q.cv);
@@ -361,7 +380,7 @@ A.pst=v=>{const st=Math.min(+v,P.w),e=BK['8'][Math.floor(Math.random()*BK['8'].l
 A.fight=()=>{P.b.tries++;save();G={eq:CAP0,cap:CAP0,n:0,log:[],eps:[]};const used=new Set();while(G.eps.length<NB){const e=BK['8'][Math.floor(Math.random()*BK['8'].length)];if(!used.has(e+''))used.add(e+''),G.eps.push(e)}nextBattle()};
 function nextBattle(){const[ii,di]=G.eps[G.n],s=ip(I[ii]),day=s.ud[di],a=s.dstart[day],n=(di+1<s.ud.length?s.dstart[s.ud[di+1]]:s.t.length)-a,h0=Math.max(0,a-2600),D=pre(S[s.di]),dh=dayCount(D,day);
   const sl=x=>Array.from(x.slice(h0,a));
-  bt={s,ii,di,day,a,n,bi:0,ti:0,last:s.o[a],prev:D.cl[dh-1],pos:null,trades:[],eq0:G.eq,eq:G.eq,speed:0,tf:'5',V:60,coach:true,dir:1,path:null,pct:1,
+  bt={dr:[],dm:'',pend:null,s,ii,di,day,a,n,bi:0,ti:0,last:s.o[a],prev:D.cl[dh-1],pos:null,trades:[],eq0:G.eq,eq:G.eq,speed:0,tf:'5',V:60,coach:true,dir:1,path:null,pct:1,
     A:{O:sl(s.o),H:sl(s.h),L:sl(s.l),C:sl(s.cl),K:sl(s.day),M:sl(s.mod)},t0:a-h0,D,dh,done:false};
   bt.bid=bt.last-tk(bt.last);bt.ask=bt.last;newBar();ui()}
 function newBar(){const s=bt.s,i=bt.a+bt.bi,o=s.o[i],h=s.h[i],l=s.l[i],c=s.cl[i],r=rng(bt.ii*100003+bt.di*911+bt.bi+7),up=c>=o,
@@ -383,12 +402,12 @@ function timeStr(){const m=540+bt.bi*5+Math.floor(bt.ti*5/NT_);return String(Mat
 function ui(){view(`<div class="hd"><span id="b1"></span><span id="b2"></span></div><div class="hd"><b id="px" style="font-size:22px"></b><span id="pl"></span></div>
  <div class="row" style="margin:6px 0"><button data-a="spd" data-v="0" id="s0">⏸</button><button data-a="spd" data-v="1" id="s1">1x</button><button data-a="spd" data-v="2" id="s2">2x</button><button data-a="spd" data-v="5" id="s5">5x</button><button data-a="spd" data-v="20" id="s20">20x</button><button data-a="skip">⏭</button></div>
  <div class="row" style="margin:6px 0">${[['D','日'],['60','1H'],['15','15m'],['5','5m']].map(([k,t])=>`<button data-a="tf" data-v="${k}" id="tf${k}">${t}</button>`).join('')}<button data-a="zm" data-v="-1">−</button><button data-a="zm" data-v="1">＋</button><button data-a="sub" id="sbt">副圖</button></div>
- <canvas id="cv" style="height:320px"></canvas><div id="ch" class="mut" style="font-size:13px;margin:4px 0"></div>
+ <div class="dtb"><button data-a="dm" data-v="" id="dm_">游標</button><button data-a="dm" data-v="h" id="dm_h">水平線</button><button data-a="dm" data-v="t" id="dm_t">趨勢線</button><button data-a="dm" data-v="r" id="dm_r">區間框</button><button data-a="du">復原</button><button data-a="dc">清除</button></div><canvas id="cv" style="height:320px"></canvas><div id="ch" class="mut" style="font-size:13px;margin:4px 0"></div>
  <div class="card"><div class="row" style="margin-bottom:8px"><button class="up" data-a="buy">買進</button><button class="dn" data-a="sell">放空</button><button data-a="flat">平倉</button></div>
  <div class="row"><div><small>部位</small><select id="pct"><option value="1">全倉</option><option value=".5">50%</option><option value=".25">25%</option></select></div><div><small>停損 %</small><select id="sl"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option></select></div><div><small>停利 %</small><select id="tp"><option value="0">無</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></div></div><div id="po" class="mut" style="margin-top:6px;font-size:13px"></div></div>
  <div class="card"><div class="book" id="bk"></div></div>
  <label class="mut" style="display:block;margin-top:8px"><input type="checkbox" id="co" checked style="width:auto"> 教練提示（顯示三時區型態）</label>`);
- document.body.classList.add('bare');$('#pct').onchange=e=>bt.pct=+e.target.value;$('#co').onchange=e=>{bt.coach=e.target.checked;draw()};draw()}
+ document.body.classList.add('bare');$('#cv').onclick=cvClick;$('#pct').onchange=e=>bt.pct=+e.target.value;$('#co').onchange=e=>{bt.coach=e.target.checked;draw()};draw()}
 function ser(tf){const A=bt.A;if(tf==='5')return{o:A.O,h:A.H,l:A.L,c:A.C};if(tf!=='D')return agg(A,+tf);
   const j0=bt.t0,d=bt.D,h=bt.dh,H=Math.max(...A.H.slice(j0)),L=Math.min(...A.L.slice(j0));
   return{o:[...d.o.slice(0,h),A.O[j0]],h:[...d.h.slice(0,h),H],l:[...d.l.slice(0,h),L],c:[...d.cl.slice(0,h),A.C[A.C.length-1]]}}
@@ -403,14 +422,23 @@ function tools(F,V){const n=F.c.length,a=Math.max(0,n-V),sl=x=>Array.from(x.slic
   if(own('vp1')){const lo=Math.min(...F.l.slice(a)),hi=Math.max(...F.h.slice(a)),K=24,st=(hi-lo)/K||1,w=new Array(K).fill(0);for(let i=a;i<n;i++)for(let b=Math.floor((F.l[i]-lo)/st);b<=Math.min(K-1,Math.floor((F.h[i]-lo)/st));b++)w[b]++;const mx=Math.max(...w);o.bars=w.map((x,b)=>({lo:lo+b*st,hi:lo+(b+1)*st,w:x/mx}))}
   return o}
 A.sub=()=>{const L=['',...['kd','macd','rsi'].filter(k=>own(k+'1'))],i=L.indexOf(bt.sub||'');bt.sub=L[(i+1)%L.length];if(L.length===1)toast('買 KD／MACD／RSI 策略可開副圖');draw()};
+const DRC='#f59e0b';
+function cvClick(e){const m=e.target._m;if(!m||!bt.dm)return;const r=e.target.getBoundingClientRect(),F=ser(bt.tf),L=F.c.length,n=Math.min(L,bt.V),a=L-n,
+  i=a+Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-2)/m.st-.5))),pt=[i,m.hi-(e.clientY-r.top-m.T)/m.hm*(m.hi-m.lo)];
+  if(bt.dm==='h')bt.dr.push({tf:bt.tf,k:'h',a:pt});else if(bt.pend){bt.dr.push({tf:bt.tf,k:bt.dm,a:bt.pend,b:pt});bt.pend=null}else{bt.pend=pt;toast('再點第二個點')}draw()}
+A.dm=v=>{bt.dm=v;bt.pend=null;draw()};A.du=()=>{const k=bt.dr.map(d=>d.tf).lastIndexOf(bt.tf);if(k>=0)bt.dr.splice(k,1);draw()};A.dc=()=>{bt.dr=bt.dr.filter(d=>d.tf!==bt.tf);draw()};
+function drawings(F,V,T){const L=F.c.length,a=Math.max(0,L-V);for(const d of bt.dr){if(d.tf!==bt.tf)continue;const[i,p]=d.a;
+  if(d.k==='h')T.lines.push({p,c:DRC,i0:i-a,n:1});
+  else if(d.k==='t'){const[j,q]=d.b;if(j===i)continue;const sl=(q-p)/(j-i);T.tl=T.tl||[];T.tl.push({i0:i-a,p0:p,i1:L-1-a,p1:p+sl*(L-1-i),c:DRC})}
+  else{const[j,q]=d.b;T.zones=T.zones||[];T.zones.push({i0:Math.min(i,j)-a,i1:Math.max(i,j)-a,lo:Math.min(p,q),hi:Math.max(p,q),c:'rgba(245,158,11,.16)'})}}}
 function draw(){if(!bt||!$('#cv'))return;const p=bt.last,col=p>bt.prev?'u':p<bt.prev?'d':'',o=bt.pos;
   $('#b1').textContent=`${G.prac?'單日實戰':`第 ${G.n+1}/${NB} 戰`}　${timeStr()}`;$('#b2').innerHTML=`淨值 ${NT(bt.eq)}　累計 ${((bt.eq/G.cap-1)*100).toFixed(2)}%`;
   $('#px').className=col;$('#px').textContent=fp(p);const fl=o?(p-o.p)/100*o.sh*o.side:0;
   $('#pl').innerHTML=o?`${o.side>0?'多':'空'} ${NT(o.sh)} 股 @${fp(o.p)}　浮盈 <b class="${fl>=0?'u':'d'}">${fl>=0?'+':''}${NT(fl)}</b>`:`空手　昨收 ${fp(bt.prev)}`;
   for(const k of['D','60','15','5'])$('#tf'+k).classList.toggle('on',bt.tf===k);for(const k of[0,1,2,5,20])$('#s'+k).classList.toggle('on',bt.speed===k);
-  const F=ser(bt.tf),d=tail(F,bt.V),T=tools(F,bt.V),lines=T.lines;if(o){lines.push({p:o.p,c:'#e5e7eb',t:'成本'},{p:o.stop,c:'#60a5fa',t:'停損'});if(o.tp)lines.push({p:o.tp,c:'#f472b6',t:'停利'})}
-  chart($('#cv'),d,{lines,ov:T.ov,sub:T.sub,zones:T.zones,bars:T.bars,lc:p>bt.prev?'#b91c1c':p<bt.prev?'#15803d':'#374151'});
-  $('#sbt').textContent='副圖：'+({kd:'KD',macd:'MACD',rsi:'RSI'}[bt.sub]||'無');$('#ch').innerHTML=bt.coach?['D','60','15'].map((k,i)=>`${['日','1H','15m'][i]}：<b>${SN[stArr(ser(k).c)]}</b>`).join('　'):'';
+  const F=ser(bt.tf),d=tail(F,bt.V),T=tools(F,bt.V),lines=T.lines;drawings(F,bt.V,T);if(o){lines.push({p:o.p,c:'#e5e7eb',t:'成本'},{p:o.stop,c:'#60a5fa',t:'停損'});if(o.tp)lines.push({p:o.tp,c:'#f472b6',t:'停利'})}
+  chart($('#cv'),d,{lines,tl:T.tl,ov:T.ov,sub:T.sub,zones:T.zones,bars:T.bars,lc:p>bt.prev?'#b91c1c':p<bt.prev?'#15803d':'#374151'});
+  for(const k of['','h','t','r'])$('#dm_'+k).classList.toggle('on',bt.dm===k);$('#sbt').textContent='副圖：'+({kd:'KD',macd:'MACD',rsi:'RSI'}[bt.sub]||'無');$('#ch').innerHTML=bt.coach?['D','60','15'].map((k,i)=>`${['日','1H','15m'][i]}：<b>${SN[stArr(ser(k).c)]}</b>`).join('　'):'';
   const t=tk(p),r=bt.rb||Math.random,rr=rng(bt.ii+bt.bi*131+bt.ti*7+1);let bk='';
   for(let i=0;i<5;i++)bk+=`<div><span>買${i+1} ${fp(bt.bid-i*t)}</span><b>${Math.round(rr()**2*400)+5}</b></div><div><span>賣${i+1} ${fp(bt.ask+i*t)}</span><b>${Math.round(rr()**2*400)+5}</b></div>`;
   $('#bk').innerHTML=bk;$('#po').textContent=o?`停損 ${fp(o.stop)}${o.tp?`　停利 ${fp(o.tp)}`:''}`:'市價單：買在賣一、放空在買一'}
@@ -430,5 +458,5 @@ function final(){const r=G.eq/CAP0-1,win=r>TARGET;if(P.b.best==null||r>P.b.best)
   ${win?'':'<div class="card lt mut">提示：只在三時區同向時進場、先設停損、不追高。</div>'}
   <div class="opts"><button class="p" data-a="fight">${win?'再挑戰一次':'重新挑戰（換 10 場新的日子）'}</button><button data-a="home">返回地圖</button></div></div>`)}
 A.final=final;
-start();
+start();if(!P.tour)tour(0);
 </script></body></html>
