@@ -6,7 +6,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bh{display:flex;align-items:center;gap:5px;padding:5px 8px;font-size:12px;white-space:nowrap;flex-wrap:wrap;row-gap:4px}.bh b{font-size:15px}.bh .sp{flex:1}
 .bh button,.btb button{padding:5px 10px;font-size:12px;border-width:2px;box-shadow:2px 2px 0 #0d0f1a;flex:none;min-width:34px}.btb{display:flex;gap:4px;overflow-x:auto;padding:2px 6px 4px;white-space:nowrap;align-items:center}
 .btb button.on,.bh button.on{background:var(--ac);color:var(--pt)}.bf{height:3.6em;overflow:hidden;padding:4px 8px;font-size:12px;line-height:1.5;display:flex;gap:8px;align-items:center;justify-content:space-between}.bf .t{flex:1}
-.bh select{flex:none;width:72px;background:var(--s1);color:var(--tx);border:2px solid #e5e7eb;box-shadow:2px 2px 0 #0d0f1a;font:inherit;padding:5px 2px}.zm{position:absolute;right:62px;bottom:8px;display:flex;gap:6px;z-index:2}.zm button{width:34px;height:34px;padding:0}
+.bh select{flex:none;width:auto;background:var(--s1);color:var(--tx);border:2px solid #e5e7eb;box-shadow:2px 2px 0 #0d0f1a;font:inherit;padding:5px 2px}.zm{position:absolute;right:62px;bottom:8px;display:flex;gap:6px;z-index:2}.zm button{width:34px;height:34px;padding:0}
 </style>`);
 let ST={n:0,R:0,w:0,l:0},B=null,cv,cx,GX,drag=null,pinch=null,raf=0;const ptr=new Map();
 const wallet=()=>G.prac?P.w:G.eq,money=v=>(v>=0?'+':'−')+NT(Math.abs(v));
@@ -32,7 +32,7 @@ const ps=()=>TFS.flatMap(v=>B.dr[v].filter(d=>d.k==='L'||d.k==='S'));
 function start(){const c=build();if(!c)return toast('資料不足，請稍後再試');B={c,mk:1,view:'5m',dr:EMPTY(),win:{},sel:-1,tool:'move',pend:null,done:false,none:false,ap:B?.ap||.25,sub:''};
   for(const v of TFS){const n=c.L[v];B.win[v]={s:Math.max(0,n-OPEN[v][0]),n:OPEN[v][1]}}render()}
 function render(){const f=!G.prac,vs=wallet();
-  view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a><b>${f?`第 ${G.n+1}/${NB} 題`:`第 ${ST.n+1} 題`}</b><span id="st"></span><span class="sp"></span><select id="bap" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}">${v}%</option>`).join('')}</select><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
+  view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a><b>${f?`第 ${G.n+1}/${NB} 題`:`第 ${ST.n+1} 題`}</b><span id="st"></span><span class="sp"></span><select id="bap" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}">使用資金 ${v}%</option>`).join('')}</select><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
 <div class="btb">${TFS.map(v=>`<button data-a="bv" data-v="${v}" id="v${v}">${{'1D':'日','1H':'1H','5m':'5m'}[v]}</button>`).join('')}|${[['move','移動'],['line','／'],['h','─'],['rect','▭'],['L','做多'],['S','做空'],['vp','成交量分布']].map(([k,t])=>`<button data-a="bt" data-v="${k}" id="t${k}" class="${k==='L'?'up':k==='S'?'dn':''}">${t}</button>`).join('')}|<button data-a="bmk" data-v="1" id="mk1">市價進場</button><button data-a="bmk" data-v="0" id="mk0">限價進場</button>|<button data-a="bdel">刪</button><button data-a="bclr">清</button><button data-a="bsub" id="bsb">副圖</button></div>
 <div id="fg"><canvas id="cv"></canvas><div class="zm"><button data-a="bz" data-v="1">−</button><button data-a="bz" data-v="-1">＋</button></div></div><div class="bf"><div class="t" id="bi"></div></div></div>`);
   document.body.classList.add('bare','bt');cv=$('#cv');cx=cv.getContext('2d');RO.disconnect();RO.observe($('#fg'));bind();ui();draw()}
