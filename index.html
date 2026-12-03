@@ -361,7 +361,7 @@ function eff(c){const U=[],D=[],q=c.qm||{},ks=['dma','mr','part'],t=(c.td??1),m=
 const RANKS=[[0,'韭菜見習'],[100,'看圖學徒'],[500,'盤感新手'],[2000,'紀律交易員'],[5000,'資深操盤手'],[12000,'市場老手'],[25000,'股神']];
 const rank=n=>RANKS.filter(r=>n>=r[0]).pop()[1];
 function whoScreen(){const first=!P.who;
-  view(`<div class="sec" style="margin-top:6px">${first?'選擇你的角色':'換角色（NT$10,000，資金不變）'}</div><p class="mut" style="margin:0 2px 8px">出身環境與性格不同，起始資金和加成也不同——家境好的起始資金多，但常有負面效果。</p>`+CHARS.map(c=>{const{U,D}=eff(c);return `<div class="card"><div class="hd"><span style="font-size:17px"><b>${c.e} ${c.n}</b></span><b style="color:var(--ac)">NT$ ${NT(c.w0)}</b></div><small>${c.bg}・${c.pe}</small><div style="margin:8px 0;font-size:13.5px">${U.map(x=>`<div class="d">✓ ${x}</div>`).join('')||''}${D.map(x=>`<div class="u">✗ ${x}</div>`).join('')}${U.length+D.length?'':'<div class="mut">沒有加成，也沒有劣勢</div>'}</div><button class="${P.who===c.id?'':'p'}" data-a="cw" data-v="${c.id}" style="width:100%" ${P.who===c.id?'disabled':''}>${P.who===c.id?'目前角色':'選擇'}</button></div>`}).join('')+(first?'':'<button data-a="home" style="width:100%">返回</button>'))}
+  view(`<div class="sec" style="margin-top:6px">${first?'選擇你的角色':'換角色（NT$10,000，資金不變）'}</div><p class="mut" style="margin:0 2px 8px">出身越好，錢越多，缺點也越多。</p>`+CHARS.map(c=>{const{U,D}=eff(c);return `<div class="card"><div class="hd"><span style="font-size:17px"><b>${c.e} ${c.n}</b></span><b style="color:var(--ac)">NT$ ${NT(c.w0)}</b></div><small>${c.bg}・${c.pe}</small><div style="margin:8px 0;font-size:13.5px">${U.map(x=>`<div class="d">✓ ${x}</div>`).join('')||''}${D.map(x=>`<div class="u">✗ ${x}</div>`).join('')}${U.length+D.length?'':'<div class="mut">沒有加成，也沒有劣勢</div>'}</div><button class="${P.who===c.id?'':'p'}" data-a="cw" data-v="${c.id}" style="width:100%" ${P.who===c.id?'disabled':''}>${P.who===c.id?'目前角色':'選擇'}</button></div>`}).join('')+(first?'':'<button data-a="home" style="width:100%">返回</button>'))}
 A.who=whoScreen;
 A.cw=id=>{const c=CHARS.find(x=>x.id===id);if(!c||P.who===id)return;
   if(!P.who){const fresh=!Object.keys(P.own).length&&P.w===100000;P.who=id;if(fresh&&!ALL)P.w=c.w0;save();home();toast('你是 '+c.e+c.n)}
@@ -371,11 +371,11 @@ function nextGoal(){let b=null;for(const c of COURSES)for(const p of c.parts){if
 const THEMES=[['cyber','賽博朋克'],['cute','可愛動物'],['ink','水墨國風'],['pixel','像素復古'],['news','報紙'],['min','極簡暗黑']];
 document.body.dataset.t=(()=>{let v;try{v=localStorage.getItem('gs2t')}catch(e){}return THEMES.some(t=>t[0]===v)?v:'min'})();
 A.th=v=>{document.body.dataset.t=v;try{localStorage.setItem('gs2t',v)}catch(e){}home()};
-const TOUR=[['歡迎來到盤感商店','先選一個角色：出身環境與性格不同，起始資金和加成也不同——家境好的起始資金多，但常有負面效果。目標：用「買來的策略」訓練看圖判斷，再靠答題與實戰賺錢，換更多策略。'],
- ['商店：買策略','點下方「商店」。第一步先花 NT$50,000 買<b>雙均線</b>。之後可買傳統策略（MACD、KD、纏論…）；擁有 4 個傳統策略後，解鎖現代策略（SMC、CRT、訂單流…）。貴的策略可以分段買。'],
- ['怎麼賺錢','・<b>題海</b>：直接作答 40,000 題真實圖表題，答對就賺（雙均線 +300、看圖題 +500、單元題 +400，再乘上角色加成）；連對、升稱號<br>・<b>單日實戰</b>：用你的資金交易歷史交易日，手續費、稅、跳價都跟現實一樣，下單金額自己決定'],
- ['圖上工具','實戰畫面有<b>畫線工具</b>：水平線、趨勢線、區間框（點圖即可畫，可復原、清除）。買了 KD／MACD／RSI 會多出<b>副圖</b>；買了維加斯、支撐壓力、FVG、成交量分布會自動標在圖上。'],
- ['規則','每一題只能作答一次，答完看解析、<b>不能重做</b>。想重來只能「從第 1 題重新開始」。']];
+const TOUR=[['盤感商店','選角色 → 買策略 → 答題、實戰賺錢 → 買更多策略。'],
+ ['商店','先花 NT$50,000 買<b>雙均線</b>。再買傳統策略；擁有 4 個後解鎖現代策略。'],
+ ['賺錢','<b>題海</b>：40,000 題，答對就賺。<br><b>單日實戰</b>：自訂金額下單，賺賠是真的。'],
+ ['圖上工具','畫線：水平線、趨勢線、區間框。買了的策略會自動標在圖上。'],
+ ['規則','每題只能答一次，不能重做。要重來只能從第 1 題開始。']];
 function tour(i=0){const[t,b]=TOUR[i],last=i===TOUR.length-1;let e=$('#tour');if(!e){e=document.createElement('div');e.id='tour';document.body.appendChild(e)}
   e.innerHTML=`<div class="tc"><small>導覽 ${i+1}/${TOUR.length}</small><h2>${t}</h2><p>${b}</p><div class="row"><button data-t="x">${last?'關閉':'略過'}</button><button class="p" data-t="${last?'go':i+1}">${last?(P.who?'開始':'選角色'):'下一步'}</button></div></div>`;
   e.onclick=ev=>{const v=ev.target.dataset.t;if(v==null)return;if(v==='x'||v==='go'){e.remove();P.tour=1;save();if(!P.who)whoScreen()}else tour(+v)}}
