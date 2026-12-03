@@ -3,12 +3,12 @@
 const TFS=['1D','1H','5m'],EMPTY=()=>({'1D':[],'1H':[],'5m':[]}),OPEN={'1D':[110,130],'1H':[110,130],'5m':[130,170]},SHOW={'1D':10,'1H':60,'5m':400};
 document.head.insertAdjacentHTML('beforeend',`<style>
 #fg{flex:1;min-height:0;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}#fg canvas{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
-.bh{display:flex;align-items:center;gap:5px;padding:5px 8px;font-size:12px;white-space:nowrap;overflow:hidden}.bh b{font-size:15px}.bh .sp{flex:1}
+.bh{display:flex;align-items:center;gap:5px;padding:5px 8px;font-size:12px;white-space:nowrap;flex-wrap:wrap;row-gap:4px}.bh b{font-size:15px}.bh .sp{flex:1}
 .bh button,.btb button{padding:5px 10px;font-size:12px;border-width:2px;box-shadow:2px 2px 0 #0d0f1a;flex:none;min-width:34px}.btb{display:flex;gap:4px;overflow-x:auto;padding:2px 6px 4px;white-space:nowrap;align-items:center}
 .btb button.on,.bh button.on{background:var(--ac);color:var(--pt)}.bf{height:3.6em;overflow:hidden;padding:4px 8px;font-size:12px;line-height:1.5;display:flex;gap:8px;align-items:center;justify-content:space-between}.bf .t{flex:1}
 .bh select{flex:none;width:72px;background:var(--s1);color:var(--tx);border:2px solid #e5e7eb;box-shadow:2px 2px 0 #0d0f1a;font:inherit;padding:5px 2px}.zm{position:absolute;right:62px;bottom:8px;display:flex;gap:6px;z-index:2}.zm button{width:34px;height:34px;padding:0}
 </style>`);
-let B=null,cv,cx,GX,drag=null,pinch=null,raf=0;const ptr=new Map();
+let ST={n:0,R:0,w:0,l:0},B=null,cv,cx,GX,drag=null,pinch=null,raf=0;const ptr=new Map();
 const wallet=()=>G.prac?P.w:G.eq,money=v=>(v>=0?'+':'−')+NT(Math.abs(v));
 function aggRows(rows,keys){const out=[];let last=null;for(let i=0;i<rows.length;i++){const r=rows[i];if(keys[i]!==last){out.push(r.slice());last=keys[i]}else{const o=out[out.length-1];if(r[1]>o[1])o[1]=r[1];if(r[2]<o[2])o[2]=r[2];o[3]=r[3];o[4]+=r[4]}}return out}
 function build(){for(let n=0;n<80;n++){
@@ -32,11 +32,12 @@ const ps=()=>TFS.flatMap(v=>B.dr[v].filter(d=>d.k==='L'||d.k==='S'));
 function start(){const c=build();if(!c)return toast('資料不足，請稍後再試');B={c,mk:1,view:'5m',dr:EMPTY(),win:{},sel:-1,tool:'move',pend:null,done:false,none:false,ap:B?.ap||.25,sub:''};
   for(const v of TFS){const n=c.L[v];B.win[v]={s:Math.max(0,n-OPEN[v][0]),n:OPEN[v][1]}}render()}
 function render(){const f=!G.prac,vs=wallet();
-  view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a><b>${f?`${G.n+1}/${NB}`:'實戰'}</b><span>NT$ <span id="wv">${NT(vs)}</span></span><span class="sp"></span><select id="bap" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}">${v}%</option>`).join('')}</select><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
+  view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a><b>${f?`第 ${G.n+1}/${NB} 題`:`第 ${ST.n+1} 題`}</b><span id="st"></span><span class="sp"></span><select id="bap" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}">${v}%</option>`).join('')}</select><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
 <div class="btb">${TFS.map(v=>`<button data-a="bv" data-v="${v}" id="v${v}">${{'1D':'日','1H':'1H','5m':'5m'}[v]}</button>`).join('')}|${[['move','移動'],['line','／'],['h','─'],['rect','▭'],['L','多框'],['S','空框'],['vp','量分布']].map(([k,t])=>`<button data-a="bt" data-v="${k}" id="t${k}" class="${k==='L'?'up':k==='S'?'dn':''}">${t}</button>`).join('')}|<button data-a="bmk" data-v="1" id="mk1">市價進場</button><button data-a="bmk" data-v="0" id="mk0">限價進場</button>|<button data-a="bdel">刪</button><button data-a="bclr">清</button><button data-a="bsub" id="bsb">副圖</button></div>
 <div id="fg"><canvas id="cv"></canvas><div class="zm"><button data-a="bz" data-v="1">−</button><button data-a="bz" data-v="-1">＋</button></div></div><div class="bf"><div class="t" id="bi"></div></div></div>`);
   document.body.classList.add('bare','bt');cv=$('#cv');cx=cv.getContext('2d');RO.disconnect();RO.observe($('#fg'));bind();ui();draw()}
-function ui(){const d=B.done;$('#bap').value=B.ap;$('#bap').disabled=d;$('#bno').classList.toggle('on',B.none);$('#bno').disabled=d;$('#bgo').disabled=d||!(B.none||ps().length);$('#bgo').style.display=d?'none':'';
+function stat(){const t=ST.w+ST.l,el=$('#st');if(el)el.innerHTML=`累計 <b class="${ST.R>=0?'u':'d'}">${ST.R>=0?'+':''}${ST.R.toFixed(2)}R</b>　勝率 ${t?Math.round(ST.w/t*100):0}%（${ST.w}勝${ST.l}敗）　${G.prac?'剩餘資金':'淨值'} <b>NT$ ${NT(wallet())}</b>`}
+function ui(){stat();const d=B.done;$('#bap').value=B.ap;$('#bap').disabled=d;$('#bno').classList.toggle('on',B.none);$('#bno').disabled=d;$('#bgo').disabled=d||!(B.none||ps().length);$('#bgo').style.display=d?'none':'';
   for(const v of TFS)$('#v'+v).classList.toggle('on',B.view===v);for(const t of['move','line','h','rect','L','S','vp'])$('#t'+t).classList.toggle('on',B.tool===t);{const sd=D()[B.sel],m=sd&&(sd.k==='L'||sd.k==='S')?sd.m?1:0:B.mk;$('#mk1').classList.toggle('on',m===1);$('#mk0').classList.toggle('on',m===0)}$('#bsb').textContent='副圖'+({kd:' KD',macd:' MACD',rsi:' RSI'}[B.sub]||'');info()}
 function info(){const a=ps(),sd=D()[B.sel],p=sd&&(sd.k==='L'||sd.k==='S')?sd:a[a.length-1],el=$('#bi');if(B.done){const r=B.res,one=q=>q.R==null?'未觸發':`${q.k==='L'?'多':'空'}單 ${q.status} ${q.R>=0?'+':''}${q.R.toFixed(2)}R`;el.innerHTML=(r.status==='不做'?`你選擇不做。之後 5 個交易日收盤 ${r.move>=0?'+':''}${r.move.toFixed(2)}%`:`<b class="${r.money>=0?'u':'d'}">${r.list.map(one).join('；')}　NT$ ${money(r.money)}</b>`)+`　<small class="mut">${B.c.name} ${B.c.code}　${B.c.date}</small> <button class="p" data-a="bnext">${!G.prac&&G.n>=NB?'看總結':'下一題'}</button>`;return}
   if(B.none){el.textContent='這題不做（按送出看之後走勢）';return}
@@ -137,11 +138,12 @@ const setM=(d,m)=>{const lp=bars('5m')[liveN('5m')-1][3];d.m=m;d.e=+(m?lp:(lp+d.
 A_.bmk=v=>{B.mk=+v;const d=D()[B.sel];if(d&&(d.k==='L'||d.k==='S')&&!B.done)setM(d,B.mk);sync()};
 A_.bap=v=>{B.ap=+v;sync()};
 A_.bnone=()=>{if(B.done)return;B.none=!B.none;sync()};
-A_.bgo=()=>{if(B.done||!(B.none||ps().length))return;const r=evalTrade();B.res=r;B.done=true;const m=r.money||0;
+A_.bgo=()=>{if(B.done||!(B.none||ps().length))return;const r=evalTrade();B.res=r;B.done=true;const m=r.money||0;ST.n++;for(const q of r.list||[])if(q.R!=null){ST.R+=q.R;q.R>0?ST.w++:ST.l++}
   if(G.prac){P.w=Math.max(0,P.w+m);save()}else{G.eq+=m;G.log.push({n:B.c.name+' '+B.c.code,d:B.c.date,pnl:m});G.n++}
   for(const v of TFS){const n=B.c.L[v];B.win[v]={s:Math.max(0,n-50),n:50+Math.min(B.c.full[v].length-n,SHOW[v])+10}}B.view='5m';B.sel=-1;
-  $('#wv').textContent=NT(wallet());ui();draw()};
+  ui();draw()};
 A_.bnext=()=>{if(!G.prac&&G.n>=NB)return A_.final();start()};
-A_.prac=async()=>{tab('prac');await need('I');if(P.w<5000)return view('<div class="card">資金不足 NT$5,000，去題海答題賺錢。</div><button class="p" data-a="sea" style="width:100%">去題海</button>');G={prac:1};B=null;start()};
-A_.fight=async()=>{await need('I');P.b.tries++;save();G={eq:CAP0,cap:CAP0,n:0,log:[]};B=null;start()};
+A_.prac=async()=>{tab('prac');await need('I');if(P.w<5000)return view(`<div class="card">資金不足 NT$5,000，無法下單。</div><button class="p" data-a="rb" style="width:100%">破產重來：資金回到 NT$${NT(me().w0)}（已買的策略保留）</button>`);G={prac:1};ST={n:0,R:0,w:0,l:0};B=null;start()};
+A_.rb=()=>{P.w=me().w0;save();$('#wl').textContent=' NT$ '+NT(P.w);A_.prac()};
+A_.fight=async()=>{await need('I');ST={n:0,R:0,w:0,l:0};P.b.tries++;save();G={eq:CAP0,cap:CAP0,n:0,log:[]};B=null;start()};
 })();

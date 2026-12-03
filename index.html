@@ -78,7 +78,7 @@ body[data-t=pixel] .story{border-left:6px solid var(--ac);border-radius:0}
 body[data-t=pixel] #nav{border-top:3px solid #f4f4f4}body[data-t=pixel] #nav button{border:0;box-shadow:none;background:none}body[data-t=pixel] #nav button.on{background:var(--s2);color:var(--ac)}
 body[data-t=pixel] #nav button:nth-child(1)::before{content:"♥"}body[data-t=pixel] #nav button:nth-child(2)::before{content:"◆"}body[data-t=pixel] #nav button:nth-child(3)::before{content:"▲"}body[data-t=pixel] #nav button:nth-child(4)::before{content:"●"}body[data-t=pixel] #nav button:nth-child(5)::before{content:"★"}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--bd2);padding:8px 14px;border-radius:8px;z-index:9;display:none}
-</style></head><body><div id="top"><b>盤感</b><span><small>資金</small><i id="wl"></i></span></div><div id="app"></div><nav id="nav"><button data-a="home">首頁</button><button data-a="shop">商店</button><button data-a="mine">我的策略</button><button data-a="sea">題海</button><button data-a="prac">實戰</button></nav><div id="toast"></div>
+</style></head><body><div id="top"><b>盤感</b><span><small>資金</small><i id="wl"></i></span></div><div id="app"></div><nav id="nav"><button data-a="home">首頁</button><button data-a="shop">商店</button><button data-a="mine">我的策略</button><button data-a="prac">實戰</button></nav><div id="toast"></div>
 <script src="courses1.js"></script><script src="courses2.js"></script>
 <script>
 'use strict';
@@ -313,11 +313,11 @@ function cvb(id,g){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const 
   return `<svg class="cvb" viewBox="0 0 104 46" preserveAspectRatio="none">${o}<polyline points="${pts.join(' ')}" fill="none" stroke="var(${g?'--ac':'--c20'},${C20})" stroke-width="1" opacity=".8"/></svg>`}
 const NEU={qm:{},wp:0,td:1,md:1,gm:1,lm:1,bf:1,sb:0};
 const CHARS=[
- {id:'lion',n:'阿豪',e:'🦁',bg:'豪門獨子，從小要什麼有什麼',pe:'自信衝動、不服輸',w0:300000,qm:{dma:.8,mr:.8,part:.8},lm:1.3,md:1.1,bf:.8},
- {id:'owl',n:'小哲',e:'🦉',bg:'醫師家庭，資源充足但期望很高',pe:'嚴謹、怕犯錯',w0:180000,lm:.85,gm:.8,wp:300},
+ {id:'lion',n:'阿豪',e:'🦁',bg:'豪門獨子，從小要什麼有什麼',pe:'自信衝動、不服輸',w0:300000,lm:1.3,td:1.2,md:1.2},
+ {id:'owl',n:'小哲',e:'🦉',bg:'醫師家庭，資源充足但期望很高',pe:'嚴謹、怕犯錯',w0:180000,lm:.85,gm:.8,td:1.15,md:1.15},
  {id:'cat',n:'阿誠',e:'🐱',bg:'一般上班族家庭',pe:'穩健均衡',w0:100000},
- {id:'fox',n:'小福',e:'🦊',bg:'小康商家，從小看帳本長大',pe:'精打細算',w0:130000,td:.8,md:.85,qm:{mr:.7},bf:1.6},
- {id:'rabbit',n:'小雨',e:'🐰',bg:'清寒家庭，半工半讀',pe:'吃苦耐勞、極度自律',w0:50000,qm:{dma:1.3,part:1.3,mr:.9},gm:.9,sb:1200}];
+ {id:'fox',n:'小福',e:'🦊',bg:'小康商家，從小看帳本長大',pe:'精打細算',w0:130000,td:.8,md:.85,bf:1.6,gm:.9},
+ {id:'rabbit',n:'小雨',e:'🐰',bg:'清寒家庭，半工半讀',pe:'吃苦耐勞、極度自律',w0:50000,lm:.85,bf:1.1}];
 const me=()=>({...NEU,w0:100000,...(CHARS.find(c=>c.id===P.who)||{})});
 const prc=(c,p)=>Math.round(p.pr*(c.g?me().md:me().td)/100)*100;
 const pct=v=>Math.round(Math.abs(v-1)*100)+'%',KN={dma:'雙均線題',mr:'看圖題',part:'單元題'};
@@ -336,16 +336,16 @@ function eff(c){const U=[],D=[],q=c.qm||{},ks=['dma','mr','part'],t=(c.td??1),m=
   return{U,D}}
 const RANKS=[[0,'韭菜見習'],[100,'看圖學徒'],[500,'盤感新手'],[2000,'紀律交易員'],[5000,'資深操盤手'],[12000,'市場老手'],[25000,'股神']];
 const rank=n=>RANKS.filter(r=>n>=r[0]).pop()[1];
-// 平衡：每項加成/缺點換算成點數（起始資金每 2 萬=1、答題獎金每 10%=2、策略折扣每 10%=2、獲利+10%=2、虧損−10%=2、手續費−20%=1、答錯扣款每 100=−1、連對獎金每 1,000=+1），每個角色總和必須為 0
-const PTS=c=>({資金:(c.w0-1e5)/2e4,學習:(((c.qm?.dma??1)+(c.qm?.part??1)+(c.qm?.mr??1))/3-1)*20,攻擊:((c.gm??1)-1)*20,防禦:(1-(c.lm??1))*20,節約:(1-((c.td??1)+(c.md??1))/2)*20+(1-(c.bf??1))*5,紀律:-(c.wp||0)/100+(c.sb||0)/1000});
+// 平衡：每項加成/缺點換算成點數（起始資金每 2 萬=1、策略價格每 10%=2、實戰獲利每 10%=2、實戰虧損每 10%=2、手續費每 20%=1），每個角色總和必須為 0
+const PTS=c=>({資金:(c.w0-1e5)/2e4,攻擊:((c.gm??1)-1)*20,防禦:(1-(c.lm??1))*20,節約:(1-((c.td??1)+(c.md??1))/2)*20,成本:(1-(c.bf??1))*5});
 const STAT=Object.keys(PTS({w0:1e5})).map(n=>[n,c=>50+4*PTS(c)[n]]);
 const stats=c=>STAT.map(([n,f])=>[n,Math.max(5,Math.min(100,Math.round(f(c))))]);
 const power=c=>stats(c).reduce((a,x)=>a+x[1],0);
 const sbars=c=>`<div class="sb">${stats(c).map(([n,v])=>`<span>${n}</span><i><b style="width:${v}%;background:${v>=55?'var(--ok2,#4ade80)':v>=45?'var(--ac)':'var(--no2,#f87171)'}"></b></i><em>${v}</em>`).join('')}</div>`;
 let WI=0,WT='s';
-function radar(c){const v=stats(c),R=62,cx=100,cy=84,pt=(i,r)=>{const a=-Math.PI/2+i*Math.PI/3;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
-  const ring=k=>[0,1,2,3,4,5].map(i=>pt(i,R*k).join(',')).join(' ');
-  return `<svg viewBox="0 0 200 170" style="width:100%;max-width:320px;display:block;margin:0 auto"><polygon points="${ring(1)}" fill="none" stroke="var(--bd2)"/><polygon points="${ring(.5)}" fill="none" stroke="var(--bd)"/>${[0,1,2,3,4,5].map(i=>`<line x1="${cx}" y1="${cy}" x2="${pt(i,R)[0]}" y2="${pt(i,R)[1]}" stroke="var(--bd)"/>`).join('')}<polygon points="${v.map((x,i)=>pt(i,R*x[1]/100).join(',')).join(' ')}" fill="var(--ac)" fill-opacity=".35" stroke="var(--ac)" stroke-width="2"/>${v.map((x,i)=>{const[a,b]=pt(i,R+16);return `<text x="${a}" y="${b+4}" text-anchor="middle" font-size="11" fill="var(--tx)">${x[0]} ${x[1]}</text>`}).join('')}</svg>`}
+function radar(c){const v=stats(c),R=62,cx=100,cy=84,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/v.length;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  const ring=k=>v.map((_,i)=>i).map(i=>pt(i,R*k).join(',')).join(' ');
+  return `<svg viewBox="0 0 200 170" style="width:100%;max-width:320px;display:block;margin:0 auto"><polygon points="${ring(1)}" fill="none" stroke="var(--bd2)"/><polygon points="${ring(.5)}" fill="none" stroke="var(--bd)"/>${v.map((_,i)=>i).map(i=>`<line x1="${cx}" y1="${cy}" x2="${pt(i,R)[0]}" y2="${pt(i,R)[1]}" stroke="var(--bd)"/>`).join('')}<polygon points="${v.map((x,i)=>pt(i,R*x[1]/100).join(',')).join(' ')}" fill="var(--ac)" fill-opacity=".35" stroke="var(--ac)" stroke-width="2"/>${v.map((x,i)=>{const[a,b]=pt(i,R+16);return `<text x="${a}" y="${b+4}" text-anchor="middle" font-size="11" fill="var(--tx)">${x[0]} ${x[1]}</text>`}).join('')}</svg>`}
 function whoScreen(){const first=!P.who;const c=CHARS[WI],{U,D}=eff(c),sel=P.who===c.id,star=Math.max(1,Math.min(5,Math.round(c.w0/60000)));
   const sb2=stats(c).map(([n,v])=>`<div class="s2"><span>${n}</span><i><b style="width:${v}%;background:${v>=55?'var(--ok2,#4ade80)':v>=45?'var(--ac)':'var(--no2,#f87171)'}"></b></i><em>${v}</em></div>`).join('');
   view(`<div class="hd" style="margin:2px 0 6px"><b>${first?'選擇角色':'換角色（NT$10,000）'}</b><small class="mut">${first?'':'<a href="#" class="qx" data-a="home">返回</a>　'}${WI+1}/${CHARS.length}</small></div><div class="cw"><div class="wg"><div class="pt"><button class="ar l" data-a="wn" data-v="-1">‹</button>${av(c.id,120)}<button class="ar r" data-a="wn" data-v="1">›</button><div class="nm2"><b>${c.n}</b><span class="st">${'★'.repeat(star)}<span style="opacity:.25">${'★'.repeat(5-star)}</span></span></div></div><div class="radar-w">${radar(c)}</div></div><div class="bd"><div class="sb2">${sb2}</div><div class="hd" style="margin:8px 0 4px"><small>戰力 <span class="pw">${power(c)}</span></small><b style="color:var(--ac)">NT$ ${NT(c.w0)}</b></div><small class="mut" style="display:block;margin-bottom:4px">${c.bg}・${c.pe}</small><div class="fx">${U.map(x=>`<span class="g">▲ ${x}</span>`).join('')}${D.map(x=>`<span class="r">▼ ${x}</span>`).join('')}${U.length+D.length?'':'<span class="mut">無加成、無劣勢</span>'}</div><button class="${sel?'':'p'}" data-a="cw" data-v="${c.id}" style="width:100%;margin-top:6px" ${sel?'disabled':''}>${sel?'目前角色':first?'確定選擇':'換成此角色'}</button></div></div>`)}
@@ -357,19 +357,18 @@ A.cw=id=>{const c=CHARS.find(x=>x.id===id);if(!c||P.who===id)return;
 
 function nextGoal(){let b=null;for(const c of COURSES)for(const p of c.parts){if(own(p.id))continue;if(!b||prc(c,p)<prc(b.c,b.p))b={c,p}}return b}
 document.body.dataset.t='pixel';
-const TOUR=[['盤感商店','選角色 → 買策略 → 實戰、答題賺錢 → 買更多策略。'],
+const TOUR=[['盤感商店','選角色 → 買策略 → 實戰賺錢 → 買更多策略。'],
  ['商店','每個策略都有標價，想買哪個就買哪個，沒有先後。越貴的越進階。'],
- ['實戰','直接用你剩下的錢交易。填下單金額、在圖上拉停損停利。'],
- ['題海','40,000 題，想練就練，答對賺錢，沒有限制。'],
- ['規則','每題只能答一次，不能重做。要重來只能從第 1 題開始。']];
+ ['實戰','停在盤中，看圖放多框／空框，拉停損止盈，送出看結果。'],
+ ['練習','每個策略 2 題練習，第一次答對有獎金。']];
 function tour(i=0){const[t,b]=TOUR[i],last=i===TOUR.length-1;let e=$('#tour');if(!e){e=document.createElement('div');e.id='tour';document.body.appendChild(e)}
   e.innerHTML=`<div class="tc"><small>導覽 ${i+1}/${TOUR.length}</small><h2>${t}</h2><p>${b}</p><div class="row"><button data-t="x">${last?'關閉':'略過'}</button><button class="p" data-t="${last?'go':i+1}">${last?(P.who?'開始':'選角色'):'下一步'}</button></div></div>`;
   e.onclick=ev=>{const v=ev.target.dataset.t;if(v==null)return;if(v==='x'||v==='go'){e.remove();P.tour=1;save();if(!P.who)whoScreen()}else tour(+v)}}
 A.tour=()=>tour(0);
 function home(){stopBattle();tab('home');const g=nextGoal(),n=COURSES.filter(cown).length,c=me();
-  let h=`<div class="hero"><div class="ci">${av(c.id,72)}<div><small>${c.n}・${rank(P.s.right)}　<a href="#" class="qx" data-a="who">換角色</a></small><div class="big">NT$ ${NT(P.w)}</div><small>策略 ${n}　答對 ${NT(P.s.right)} 題</small></div></div></div>`;
+  let h=`<div class="hero"><div class="ci">${av(c.id,72)}<div><small>${c.n}・${rank(P.s.right)}　<a href="#" class="qx" data-a="who">換角色</a></small><div class="big">NT$ ${NT(P.w)}</div><small>策略 ${n}</small></div></div></div>`;
   if(g){const pr=prc(g.c,g.p);h+=`<div class="card"><div class="hd"><span>下一個目標：<b>${g.c.parts.length>1?g.c.n+'・'+g.p.n:g.c.n}</b></span><span class="mut">NT$ ${NT(pr)}</span></div><div class="bar" style="margin:10px 0 6px"><i style="width:${Math.min(100,P.w/pr*100)}%"></i></div><small>${P.w>=pr?'可以購買':'還差 NT$ '+NT(pr-P.w)}</small></div>`}
-  h+=`<div class="tiles"><button data-a="sea">${ti("sea")}<b>題海</b><span>40,000 題</span></button><button data-a="prac">${ti("prac")}<b>單日實戰</b><span>拉框下單</span></button><button data-a="mine">${ti("mine")}<b>我的策略</b><span>圖解</span></button><button data-a="rules8">${ti("ch")}<b>股神挑戰</b><span>100 萬 · 10 場</span></button></div>
+  h+=`<div class="tiles"><button data-a="shop">${ti("sea")}<b>商店</b><span>買策略</span></button><button data-a="prac">${ti("prac")}<b>單日實戰</b><span>拉框下單</span></button><button data-a="mine">${ti("mine")}<b>我的策略</b><span>圖解</span></button><button data-a="rules8">${ti("ch")}<b>股神挑戰</b><span>100 萬 · 10 場</span></button></div>
   <div class="hd" style="margin-top:6px"><span></span><a href="#" class="qx" data-a="tour">新手導覽</a></div>
   <small class="mut">真實歷史行情，僅供訓練，不構成投資建議。　<a href="#" data-a="reset" style="color:var(--mu)">重置進度</a></small>`;view(h)}
 A.reset=()=>{if(confirm('確定清除所有進度與資金？')){localStorage.removeItem('gs2');location.reload()}};
@@ -389,13 +388,13 @@ function mine(){tab('mine');const L=COURSES.filter(cown);view(`<div class="sec" 
 A.mine=mine;
 function courseP(id){const c=CBY[id];if(!cown(c))return shop();tab('mine');
   let h=`<div class="hd" style="margin-top:4px"><h1 style="margin:0">${c.n}</h1><span class="lv" style="color:var(--ac);letter-spacing:2px">${stars(c.lv)}</span></div><div class="story"><b>起源</b><p>${c.story}</p></div>`;
-  if(id==='dma')h+=dmaList();else{h+=`<button class="p" data-a="prc" data-v="${id}" style="width:100%;margin:6px 0">去題海練習這個策略</button>`;for(const p of c.parts){const o=own(p.id);
+  if(id==='dma')h+=dmaList();else{h+=`<button class="p" data-a="drill" data-v="${id}" style="width:100%;margin:6px 0">練習（2 題）</button>`;for(const p of c.parts){const o=own(p.id);
     h+=`<div class="card"><div class="hd"><b style="font-size:15px">${p.n}</b><span class="mut">${o?'已購買':'NT$ '+NT(prc(c,p))}</span></div>${o?`<button class="p" data-a="pl" data-v="${p.id},0" style="width:100%;margin-top:10px">學習</button>`:`<div class="row" style="margin-top:8px"><small>未購買</small><button data-a="shop">去商店</button></div>`}</div>`}}
   view(h)}
 A.crs=courseP;A.dmap=()=>courseP('dma');
 // ---- 雙均線章節 ----
 const ORDER=[1,2,3,5,6,7],disp=i=>ORDER.indexOf(+i)+1;
-function dmaList(){let h=`<button class="p" data-a="prc" data-v="dma" style="width:100%;margin:6px 0">去題海練習雙均線</button>`;
+function dmaList(){let h=`<button class="p" data-a="drill" data-v="dma" style="width:100%;margin:6px 0">練習（2 題）</button>`;
   for(const i of ORDER){const c=CH[i];h+=`<div class="card ch"><div class="n">${disp(i)}</div><div class="m"><b>${c.t}</b><br><small class="mut">${c.s}</small></div><button class="p" data-a="go" data-v="${i}">學習</button></div>`}return h}
 A.go=async v=>{await need('');lesson(+v,0)};
 A.les=v=>lesson(+v,0);A.home=()=>home();
@@ -411,43 +410,28 @@ A.pl=async v=>{const[id,j]=v.split(','),p=PM[id],i=+j;if(i<0)return;if(i>=p.s.le
   view(`<small class="mut">${PC[id].n}・${p.n}　${i+1}/${p.s.length}</small><div class="dots">${Array.from({length:p.s.length},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div class="card lt"><h2>${x.t}</h2><p>${x.b}</p>${x.f?'<canvas id="fg" style="height:'+(x.f.sb?280:220)+'px"></canvas>':x.r?'<canvas id="fg" style="height:300px"></canvas><div id="cap" class="mut" style="margin-top:6px"></div><button data-a="pl" data-v="'+id+','+i+'" style="width:100%;margin-top:6px">換一張</button>':''}</div>
   <div class="row"><button data-a="pl" data-v="${id},${i-1}" ${i?'':'disabled'}>上一頁</button><button class="p" data-a="pl" data-v="${id},${i+1}">${i+1<p.s.length?'下一頁':'完成'}</button></div><button data-a="crs" data-v="${PC[id].id}" style="width:100%;margin-top:6px">回課程</button>`);
   if(x.f)fig($('#fg'),x.f);if(x.r){const G_=REAL[x.r]||MRK[x.r];let q;for(let t=0;t<800&&!q;t++){const si=Math.floor(Math.random()*S.length),L=S[si].cl.length;if(L<400)continue;const k=260+Math.floor(Math.random()*(L-270));q=x.r==='boll'?G_(si,k):G_.gen(si,k);if(q)q.src=S[si].n+'（'+S[si].c+'）'+new Date(S[si].t[k]*864e5).toISOString().slice(0,10)}if(q){q.draw([$('#fg')]);$('#cap').innerHTML=(q.t?'<b>題目：</b>'+q.t+'<br>':'')+'<b>答案：</b>'+(q.o?q.o[q.ans]+'。':'')+q.e+'<br><small>'+q.src+'</small>'}}};
-// ---- 題海：直接 40,000 題，不分測驗 ----
-const TOTAL=40000;let Z;
+// ---- 練習：每個策略 2 題；每題第一次答對才有獎金 ----
+let Z;
 function perm(n,seed){const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function sTypes(f){const T=[];
-  if(f==='all'||f==='dma')T.push({k:'dma',w:3});
-  for(const[k,m]of Object.entries(MRK))if(f==='all'||m.need.some(id=>PC[id].id===f))T.push({k:'mr',m:k,w:1});
-  for(const c of COURSES)if(c.id!=='dma'&&(f==='all'||f===c.id))for(const p of c.parts)if(p.q)T.push({k:'part',p:p.id,w:1});
-  return T}
-function sq(i,f){const T=sTypes(f);if(!T.length)return null;const R0=Math.random;Math.random=rng((i*40503+7)>>>0);
-  try{const r=rng((Math.imul(i+1,2654435761)>>>0)||1);let x=r()*T.reduce((a,t)=>a+t.w,0),t=T[0];for(const y of T){if((x-=y.w)<0){t=y;break}}
-    if(t.k==='dma'){const ch=['1','2','3','5','6'][Math.floor(r()*5)],row=BK[ch][Math.floor(r()*BK[ch].length)],q=mkQ(ch,row);q.kind='dma';return q}
-    if(t.k==='part'){const p=PM[t.p],j=Math.floor(r()*p.q.length),rw=p.q[j],o2=perm(rw.o.length,i*7+j+1);return{t:rw.t,o:o2.map(z=>rw.o[z]),ans:o2.indexOf(rw.a),scored:1,n:0,e:rw.e+`<br><small class="mut">${PC[t.p].n}</small>`,draw(){},kind:'part'}}
-    const m=MRK[t.m];for(let z=0;z<600;z++){const si=Math.floor(Math.random()*S.length),L=S[si].cl.length;if(L<400)continue;const kk=260+Math.floor(Math.random()*(L-270)),q=m.gen(si,kk);if(q){q.e+=`<br><small class="mut">${S[si].n}（${S[si].c}）${new Date(S[si].t[kk]*864e5).toISOString().slice(0,10)}</small>`;q.kind='mr';return q}}
-    return null}finally{Math.random=R0}}
-A.sea=()=>{tab('sea');
-  const s=P.s,f=P.f||'all',L=[['all','全部'],['dma','雙均線'],...COURSES.filter(c=>c.id!=='dma').map(c=>[c.id,c.n])],tot=s.right+s.wrong,c=me();
-  view(`<div class="hero"><small>題海　${rank(s.right)}</small><div class="big">${NT(s.qi)} / ${NT(TOTAL)}</div><div class="bar" style="margin:8px 0"><i style="width:${s.qi/TOTAL*100}%"></i></div><small>答對 ${NT(s.right)}　答錯 ${NT(s.wrong)}　正確率 ${tot?Math.round(s.right/tot*100):0}%　累計 +NT$ ${NT(s.earn)}</small></div>
-  <div class="card"><b>範圍</b><div class="chips" style="grid-template-columns:repeat(3,1fr)">${L.map(([k,n])=>`<button data-a="sf" data-v="${k}" class="${f===k?'on':''}">${n}</button>`).join('')}</div><small class="mut" style="display:block;margin-top:8px">答對：雙均線 +${Math.round(PAY.dma*(c.qm.dma??1))}　看圖 +${Math.round(PAY.mr*(c.qm.mr??1))}　單元 +${Math.round(PAY.part*(c.qm.part??1))}${c.wp?`　答錯 −${c.wp}`:''}</small></div>
-  <button class="p" data-a="go2" style="width:100%">${s.qi?'繼續':'開始'}（第 ${NT(s.qi+1)} 題）</button><button data-a="sreset" style="width:100%;margin-top:8px">從第 1 題重新開始</button>`)};
-A.sf=v=>{P.f=v;save();A.sea()};A.prc=v=>{P.f=v;save();A.sea()};
-A.sreset=()=>{if(confirm('從第 1 題重來，統計歸零（資金不變）？')){P.s={qi:0,right:0,wrong:0,streak:0,earn:0};save();A.sea()}};
-A.go2=async()=>{await need('');if(P.s.qi>=TOTAL)return toast('40,000 題已全部完成');Z={gen:()=>sq(P.s.qi,P.f||'all')};ask()};
-function ask(){const q=Z.q=Z.gen();if(!q)return view('<div class="card">這個範圍沒有題目，換一個範圍。</div><button data-a="sea" style="width:100%">返回</button>');
+function drillQs(id){if(id==='dma')return[['1',BK['1'][0]],['5',BK['5'][0]]].map(([ch,row],j)=>{const q=mkQ(ch,row);q.kind='dma';q.key='dma'+j;return q});
+  const c=CBY[id],L=c.parts.filter(p=>own(p.id)).map(p=>p.q||[]),out=[];for(let j=0;out.length<2&&j<5;j++)for(const q of L)if(q[j]&&out.length<2)out.push(q[j]);
+  return out.map((rw,j)=>{const o2=perm(rw.o.length,j+7);return{t:rw.t,o:o2.map(z=>rw.o[z]),ans:o2.indexOf(rw.a),n:0,e:rw.e,draw(){},kind:'part',key:id+j}})}
+A.drill=async id=>{await need('');const L=drillQs(id);if(!L.length)return toast('這個策略沒有練習題');P.dq=P.dq||{};for(const q of L)q.scored=P.dq[q.key]?0:1;Z={id,L,i:0,gen:()=>Z.L[Z.i]};ask()};
+function ask(){const q=Z.q=Z.gen();if(!q)return A.crs(Z.id);
   let cvs='';for(let j=0;j<q.n;j++)cvs+=`${q.labels?`<small class="mut">${q.labels[j]}</small>`:''}<canvas style="height:${q.n>1?140:240}px"></canvas>`;
-  view(`<div class="hd"><span>第 ${NT(P.s.qi+1)} / ${NT(TOTAL)} 題</span><span>NT$ ${NT(P.w)}　<a href="#" class="qx" data-a="sea">離開</a></span></div><div class="bar" style="margin:6px 0 10px"><i style="width:${P.s.qi/TOTAL*100}%"></i></div><div class="card">${q.scored?'':'<span class="tag">不計分</span>'}<div style="margin:6px 0">${q.t}</div>${cvs}</div>
+  view(`<div class="hd"><span>${CBY[Z.id].n}　練習 ${Z.i+1} / ${Z.L.length}</span><span>NT$ ${NT(P.w)}　<a href="#" class="qx" data-a="crs" data-v="${Z.id}">離開</a></span></div><div class="card">${q.scored?'':'<span class="tag">已答過，不再給獎金</span>'}<div style="margin:6px 0">${q.t}</div>${cvs}</div>
   ${q.num?'<div class="row"><input id="num" type="number" inputmode="numeric" placeholder="股數"><button class="p" data-a="num">送出</button></div>':`<div class="opts">${q.o.map((t,i)=>`<button data-a="pick" data-v="${i}">${t}</button>`).join('')}</div>`}<div id="fb"></div>`);
   document.body.classList.add('bare');q.cv=[...app.querySelectorAll('canvas')];q.draw(q.cv)}
 A.pick=(v,b)=>fin(+v);A.num=()=>{const x=+$('#num').value;if(!x)return;fin(x)};
-function fin(a){const q=Z.q;if(q.done)return;q.done=1;const ok=q.num?Math.abs(a-q.ans)<=1:a===q.ans,s=P.s,c=me();let note='';s.qi++;
+function fin(a){const q=Z.q;if(q.done)return;q.done=1;const ok=q.num?Math.abs(a-q.ans)<=1:a===q.ans,s=P.s,c=me();let note='';if(q.key)(P.dq=P.dq||{})[q.key]=1;
   if(q.scored){if(ok){const r0=rank(s.right);s.right++;s.streak++;const e=Math.round(PAY[q.kind||'dma']*(c.qm[q.kind||'dma']??1));P.w+=e;s.earn+=e;note=`+NT$${NT(e)}`;
       if(s.streak%5===0&&c.sb){P.w+=c.sb;s.earn+=c.sb;note+=`　連對 ${s.streak} 題 +NT$${NT(c.sb)}`}if(rank(s.right)!==r0)toast('升級！稱號：'+rank(s.right))}
     else{s.wrong++;s.streak=0;if(c.wp){const l=Math.min(P.w,c.wp);P.w-=l;note=`−NT$${NT(l)}`}}}
   save();$('#wl').textContent=' NT$ '+NT(P.w);
   app.querySelectorAll('.opts button').forEach((b,i)=>{b.disabled=true;if(i===q.ans)b.classList.add('ok');else if(i===a)b.classList.add('no')});
   if(q.num)$('#num').disabled=true;if(q.reveal)q.reveal(q.cv);
-  $('#fb').innerHTML=`<div class="fb"><b>${ok?'正確':'錯誤'}</b>${note?'　'+note:''}${q.num?`（你的答案 ${NT(a)}）`:''}<br>${q.e}</div><button class="p" style="width:100%;margin-top:8px" data-a="nx">下一題</button>`}
-A.nx=()=>{if(P.s.qi>=TOTAL)return A.sea();ask()};
+  $('#fb').innerHTML=`<div class="fb"><b>${ok?'正確':'錯誤'}</b>${note?'　'+note:''}${q.num?`（你的答案 ${NT(a)}）`:''}<br>${q.e}</div><button class="p" style="width:100%;margin-top:8px" data-a="nx">${Z.i+1<Z.L.length?'下一題':'完成'}</button>`}
+A.nx=()=>{Z.i++;ask()};
 
 // ---------- 實盤模擬 ----------
 const TARGET=.10,NB=10,CAP0=1e6,NT_=20;
