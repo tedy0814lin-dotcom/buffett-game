@@ -6,7 +6,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bh{display:flex;align-items:center;gap:5px;padding:5px 8px;font-size:12px;white-space:nowrap;flex-wrap:wrap;row-gap:4px}.bh b{font-size:15px}.bh .sp{flex:1}
 .bh button,.btb button{padding:5px 10px;font-size:12px;border-width:2px;box-shadow:2px 2px 0 #0d0f1a;flex:none;min-width:34px}.btb{display:flex;gap:4px;overflow-x:auto;padding:2px 6px 4px;white-space:nowrap;align-items:center}
 .btb button.on,.bh button.on{background:var(--ac);color:var(--pt)}.bf{height:3.6em;overflow:hidden;padding:4px 8px;font-size:12px;line-height:1.5;display:flex;gap:8px;align-items:center;justify-content:space-between}.bf .t{flex:1}
-.bh select{flex:none;width:auto;background:var(--s1);color:var(--tx);border:2px solid #e5e7eb;box-shadow:2px 2px 0 #0d0f1a;font:inherit;padding:5px 2px}#st .u,#bi b.u{color:#9fb4cc}#st .d,#bi b.d{color:#b8a9cf}.zm{position:absolute;right:62px;bottom:8px;display:flex;gap:6px;z-index:2}.zm button{width:34px;height:34px;padding:0}
+.bh select{flex:none;width:auto;background:var(--s1);color:var(--tx);border:2px solid #e5e7eb;box-shadow:2px 2px 0 #0d0f1a;font:inherit;padding:5px 2px}#st .u,#bi b.u{color:#00e676}#st .d,#bi b.d{color:#ff9f1c}#bi small.mut{color:#38bdf8;font-weight:700;font-size:12px}.zm{position:absolute;right:62px;bottom:8px;display:flex;gap:6px;z-index:2}.zm button{width:34px;height:34px;padding:0}
 </style>`);
 let ST={n:0,R:0,w:0,l:0},B=null,cv,cx,GX,drag=null,pinch=null,raf=0;const ptr=new Map();
 const wallet=()=>G.prac?P.w:G.eq,money=v=>(v>=0?'+':'−')+NT(Math.abs(v));
