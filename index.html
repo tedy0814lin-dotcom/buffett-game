@@ -3,10 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>盤感商店</title>
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body,body[data-t=gold]{--bg:#0a0d12;--s1:#11151c;--s2:#171c25;--bd:#1f2733;--bd2:#2b3544;--tx:#d9dfe8;--mu:#7f8b9c;--ac:#e3b341;--ac2:#f0c964;--pt:#1b1503;--tb:rgba(10,13,18,.9);--cv:#0b0f15;--r:10px;--ok:#0f3d1e;--no:#4a1514;--ff:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
-body[data-t=paper]{--bg:#f3efe6;--s1:#fbf9f4;--s2:#ebe6da;--bd:#ddd6c6;--bd2:#c9c0ab;--tx:#2a2620;--mu:#8a8272;--ac:#b8432a;--ac2:#d4573b;--pt:#fff;--tb:rgba(243,239,230,.92);--cv:#10151d;--r:4px;--ok:#d4ecda;--no:#f6d6d0;--ff:"Noto Serif TC","Songti TC",Georgia,serif}
-body[data-t=term]{--bg:#040806;--s1:#08100b;--s2:#0d1a12;--bd:#143022;--bd2:#1f4a33;--tx:#bfe8cf;--mu:#5f8f74;--ac:#35e08a;--ac2:#6af0aa;--pt:#03140b;--tb:rgba(4,8,6,.92);--cv:#030604;--r:2px;--ok:#0b3b22;--no:#40161a;--ff:ui-monospace,"SF Mono",Menlo,"Noto Sans TC",monospace}
-body[data-t=blue]{--bg:#0b1220;--s1:#111a2e;--s2:#17223a;--bd:#1d2a45;--bd2:#2c3d60;--tx:#dbe5f7;--mu:#7f93b5;--ac:#4c8dff;--ac2:#7aa9ff;--pt:#fff;--tb:rgba(11,18,32,.92);--cv:#0a1020;--r:14px;--ok:#0f3d2a;--no:#4a1a22;--ff:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+body,body[data-t=min]{--bg:#0a0d12;--s1:#11151c;--s2:#171c25;--bd:#1f2733;--bd2:#2b3544;--tx:#d9dfe8;--mu:#7f8b9c;--ac:#e3b341;--ac2:#f0c964;--pt:#1b1503;--tb:rgba(10,13,18,.9);--cv:#0b0f15;--r:10px;--ok:#0f3d1e;--no:#4a1514;--ff:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.7 var(--ff);font-variant-numeric:tabular-nums}
 #top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--tb);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
 #top b{font-size:17px;letter-spacing:.12em}#top i{font-style:normal;color:var(--ac);font-weight:700}#top small{margin-right:6px}
@@ -44,14 +41,85 @@ select,input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid 
 .story{border-left:3px solid var(--ac);background:var(--s1);border-radius:0 10px 10px 0;padding:12px 14px;margin:10px 0}.story>b{color:var(--ac);font-size:12px;letter-spacing:.16em}.story p{margin:6px 0 0;line-height:1.85;font-size:14.5px}
 .dots{display:flex;gap:5px;margin:2px 0 10px}.dots i{flex:1;height:3px;border-radius:2px;background:var(--bd2)}.dots i.on{background:var(--ac)}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--tb);backdrop-filter:blur(10px);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
-#nav button{flex:1;border:0;border-radius:0;padding:11px 0 10px;font-size:12.5px;color:var(--mu);position:relative;background:none}#nav button.on{color:var(--ac2)}#nav button.on:before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;background:var(--ac)}
+#nav button{flex:1;border:0;border-radius:0;padding:11px 0 10px;font-size:12.5px;color:var(--mu);position:relative;background:none}#nav button.on{color:var(--ac2)}#nav button.on{box-shadow:inset 0 2px 0 var(--ac)}
 body.bare #nav,body.bare #top{display:none}body.bare #app{padding-bottom:30px}
-.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.chips button{padding:8px 0;font-size:13px}.chips button.on{border-color:var(--ac);color:var(--ac2)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.chips button{padding:8px 0;font-size:13px}.chips button.on{border-color:var(--ac);color:var(--ac2)}
 #tour{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px}#tour .tc{background:var(--s1);border:1px solid var(--bd2);border-radius:calc(var(--r) + 4px);padding:20px;max-width:420px;width:100%}#tour h2{font-size:19px;margin:6px 0 8px}#tour p{margin:0 0 14px;line-height:1.85}
 .dtb{display:flex;gap:6px;margin:6px 0}.dtb button{flex:1;padding:7px 0;font-size:13px}
 .qx{color:var(--mu);font-size:12px;text-decoration:underline}
+/* ===== 風格 ===== */
+#nav button{display:flex;flex-direction:column;align-items:center;gap:1px}#nav button::before{font-size:16px;line-height:1.2;content:"·"}
+.hero,.tiles button{position:relative;overflow:hidden}
+body[data-t=min]{--cg:#243049}
+/* 賽博朋克 */
+body[data-t=cyber]{--bg:#07040f;--s1:#0e0820;--s2:#160c30;--bd:#3a1d6e;--bd2:#5b2a9e;--tx:#e6e0ff;--mu:#8f84c4;--ac:#ff2a6d;--ac2:#ff6b9d;--pt:#fff;--tb:rgba(7,4,15,.92);--cv:#04020a;--r:0;--ok:#06382f;--no:#3d0a22;--ff:ui-monospace,"SF Mono",Menlo,"Noto Sans TC",monospace;--cg:#2a1550;--cm:#8f84c4;--cf:#e6e0ff;--cu:#ff2a6d;--cd:#05d9e8;--c20:#f9f002;--c60:#05d9e8}
+body[data-t=cyber]{background:linear-gradient(rgba(255,42,109,.06) 1px,transparent 1px) 0 0/100% 30px,linear-gradient(90deg,rgba(5,217,232,.06) 1px,transparent 1px) 0 0/30px 100%,var(--bg);background-attachment:fixed}
+body[data-t=cyber]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+body[data-t=cyber] .card,body[data-t=cyber] .hero,body[data-t=cyber] .tiles button,body[data-t=cyber] .fb,body[data-t=cyber] #tour .tc{border:1px solid var(--bd2);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));box-shadow:inset 0 0 22px rgba(5,217,232,.07)}
+body[data-t=cyber] button{clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));border:1px solid #05d9e8;color:#05d9e8;text-transform:uppercase;letter-spacing:.06em;background:rgba(5,217,232,.06)}
+body[data-t=cyber] button.p{background:#ff2a6d;border-color:#ff2a6d;color:#fff;text-shadow:0 0 8px rgba(255,255,255,.6)}
+body[data-t=cyber] .opts button{color:var(--tx);border-color:var(--bd2)}body[data-t=cyber] .tiles button{color:var(--tx)}
+body[data-t=cyber] h1,body[data-t=cyber] h2,body[data-t=cyber] #top b{text-shadow:2px 0 #ff2a6d,-2px 0 #05d9e8}
+body[data-t=cyber] #top b::after{content:" //2077";color:#05d9e8;font-size:11px;text-shadow:none}
+body[data-t=cyber] .hero .big,body[data-t=cyber] #top i{color:#f9f002;text-shadow:0 0 14px rgba(249,240,2,.55)}
+body[data-t=cyber] .sc:before{background:#05d9e8;box-shadow:0 0 10px #05d9e8}body[data-t=cyber] .sc.m:before{background:#ff2a6d;box-shadow:0 0 10px #ff2a6d}
+body[data-t=cyber] .bar i{box-shadow:0 0 8px var(--ac)}body[data-t=cyber] #nav{border-top:1px solid #05d9e8;box-shadow:0 -4px 18px rgba(5,217,232,.18)}
+body[data-t=cyber] #nav button{border:0;clip-path:none;background:none}body[data-t=cyber] #nav button.on{color:#ff6b9d;text-shadow:0 0 8px #ff2a6d}
+body[data-t=cyber] #nav button:nth-child(1)::before{content:"◈"}body[data-t=cyber] #nav button:nth-child(2)::before{content:"◧"}body[data-t=cyber] #nav button:nth-child(3)::before{content:"◩"}body[data-t=cyber] #nav button:nth-child(4)::before{content:"◎"}body[data-t=cyber] #nav button:nth-child(5)::before{content:"⌁"}
+body[data-t=cyber] .hero::after{content:"SYS.ONLINE";position:absolute;right:12px;top:10px;font-size:10px;color:#05d9e8;letter-spacing:.2em}
+/* 可愛動物 */
+body[data-t=cute]{--bg:#fff3e3;--s1:#fff;--s2:#ffe8f0;--bd:#ffd6e0;--bd2:#ffb3c6;--tx:#5b4636;--mu:#a58b7a;--ac:#ff7aa2;--ac2:#ff95b5;--pt:#fff;--tb:rgba(255,243,227,.94);--cv:#fffaf2;--r:22px;--ok:#d6f5e3;--no:#ffd9d9;--ff:"Hiragino Maru Gothic ProN","Yuanti TC","Arial Rounded MT Bold","PingFang TC","Noto Sans TC",sans-serif;--cg:#f1dcc4;--cm:#b39a82;--cf:#5b4636;--cu:#ff6b81;--cd:#2ec4a0;--c20:#f59f00;--c60:#5c7cfa}
+body[data-t=cute]{background:radial-gradient(#ffd6e0 2px,transparent 2.6px) 0 0/24px 24px,var(--bg)}
+body[data-t=cute] .card,body[data-t=cute] .fb{border:2px solid var(--bd2);box-shadow:0 4px 0 var(--bd)}
+body[data-t=cute] button{border-radius:999px;border:2px solid var(--bd2);box-shadow:0 3px 0 var(--bd2);background:#fff;color:var(--tx)}body[data-t=cute] button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--bd2)}
+body[data-t=cute] button.p{background:var(--ac);border-color:#e0527f;box-shadow:0 3px 0 #e0527f;color:#fff}
+body[data-t=cute] .opts button{border-radius:18px}body[data-t=cute] .tiles button{border-radius:20px}
+body[data-t=cute] #top b::before{content:"🐾 "}body[data-t=cute] #top{border-bottom:2px dashed var(--bd2)}
+body[data-t=cute] .hero{background:var(--s2);border:2px solid var(--bd2);box-shadow:0 4px 0 var(--bd)}body[data-t=cute] .hero::after{content:"🐱";position:absolute;right:14px;top:8px;font-size:44px}
+body[data-t=cute] .sc:before{background:#ffb3c6;width:8px}body[data-t=cute] .sc.m:before{background:#ffc95c}body[data-t=cute] .sc::after{content:"🐾";position:absolute;right:12px;bottom:6px;opacity:.16;font-size:36px}
+body[data-t=cute] .dots i,body[data-t=cute] .bar,body[data-t=cute] .bar i{height:7px;border-radius:99px}body[data-t=cute] .dots i{height:6px}
+body[data-t=cute] #nav{border-top:2px dashed var(--bd2)}body[data-t=cute] #nav button{border:0;box-shadow:none;border-radius:0;background:none}body[data-t=cute] #nav button.on{background:var(--s2);border-radius:14px 14px 0 0;box-shadow:none}
+body[data-t=cute] #nav button:nth-child(1)::before{content:"🐱"}body[data-t=cute] #nav button:nth-child(2)::before{content:"🐰"}body[data-t=cute] #nav button:nth-child(3)::before{content:"🐻"}body[data-t=cute] #nav button:nth-child(4)::before{content:"🦊"}body[data-t=cute] #nav button:nth-child(5)::before{content:"🐼"}
+body[data-t=cute] .tiles button:nth-child(1)::after{content:"🦊"}body[data-t=cute] .tiles button:nth-child(2)::after{content:"🐰"}body[data-t=cute] .tiles button:nth-child(3)::after{content:"🐻"}body[data-t=cute] .tiles button:nth-child(4)::after{content:"🐯"}body[data-t=cute] .tiles button::after{position:absolute;right:10px;top:8px;font-size:26px}
+body[data-t=cute] #tour .tc::before{content:"🐱";font-size:44px;display:block}body[data-t=cute] .story{border-left:6px solid #ffb3c6;border-radius:0 18px 18px 0}
+/* 水墨國風 */
+body[data-t=ink]{--bg:#efe7d6;--s1:#f7f1e3;--s2:#e8dec7;--bd:#d3c7ab;--bd2:#1d1a16;--tx:#1d1a16;--mu:#8b7d62;--ac:#b8312f;--ac2:#cf4a47;--pt:#f7f1e3;--tb:rgba(239,231,214,.95);--cv:#f3ecda;--r:2px;--ok:#d7e8d0;--no:#f1d3cc;--ff:"Noto Serif TC","Songti TC","STSong",serif;--cg:#d9cdb0;--cm:#8b7d62;--cf:#1d1a16;--cu:#b8312f;--cd:#2f6b4f;--c20:#b8860b;--c60:#2c4a7a}
+body[data-t=ink]{background:linear-gradient(180deg,rgba(29,26,22,.09),transparent 220px),radial-gradient(rgba(0,0,0,.04) 1px,transparent 1px) 0 0/6px 6px,var(--bg);background-attachment:fixed}
+body[data-t=ink] .card,body[data-t=ink] .hero,body[data-t=ink] .fb,body[data-t=ink] #tour .tc{border:1px solid #1d1a16;box-shadow:inset 0 0 0 3px var(--s1),inset 0 0 0 4px #c9bd9f}
+body[data-t=ink] button{border:1px solid #1d1a16;letter-spacing:.18em;background:transparent;color:var(--tx)}body[data-t=ink] button.p{background:var(--ac);border-color:var(--ac);color:var(--pt)}
+body[data-t=ink] h1,body[data-t=ink] h2{letter-spacing:.14em}body[data-t=ink] #top{border-bottom:1px solid #1d1a16}
+body[data-t=ink] #top b{background:var(--ac);color:var(--pt);padding:1px 8px;letter-spacing:.25em}body[data-t=ink] #top i{color:var(--ac)}
+body[data-t=ink] .sec{display:flex;align-items:center;gap:10px}body[data-t=ink] .sec::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#1d1a16,transparent)}
+body[data-t=ink] .hero .big{color:var(--ac);letter-spacing:.06em}body[data-t=ink] .hero::before{content:"財";position:absolute;right:14px;top:-10px;font-size:96px;opacity:.07}
+body[data-t=ink] .sc:before{background:#1d1a16;width:3px}body[data-t=ink] .sc.m:before{background:var(--ac)}
+body[data-t=ink] .story{border-left:3px solid var(--ac);background:var(--s2)}body[data-t=ink] .story>b{letter-spacing:.3em}
+body[data-t=ink] #nav{border-top:1px solid #1d1a16}body[data-t=ink] #nav button{border:0;letter-spacing:.1em;background:none}body[data-t=ink] #nav button.on{color:var(--ac)}
+body[data-t=ink] #nav button:nth-child(1)::before{content:"壹"}body[data-t=ink] #nav button:nth-child(2)::before{content:"貳"}body[data-t=ink] #nav button:nth-child(3)::before{content:"參"}body[data-t=ink] #nav button:nth-child(4)::before{content:"肆"}body[data-t=ink] #nav button:nth-child(5)::before{content:"伍"}
+/* 像素復古 */
+body[data-t=pixel]{--bg:#1a1c2c;--s1:#262b44;--s2:#333c57;--bd:#566c86;--bd2:#f4f4f4;--tx:#f4f4f4;--mu:#94b0c2;--ac:#ffcd75;--ac2:#ffe29a;--pt:#1a1c2c;--tb:rgba(26,28,44,.96);--cv:#101226;--r:0;--ok:#1f5a3a;--no:#6a1f2e;--ff:"Courier New",ui-monospace,"Noto Sans TC",monospace;--cg:#2f3459;--cm:#94b0c2;--cf:#f4f4f4;--cu:#ef7d57;--cd:#a7f070;--c20:#ffcd75;--c60:#73eff7}
+body[data-t=pixel]{font-weight:600;background:linear-gradient(45deg,#1f2237 25%,transparent 25% 75%,#1f2237 75%) 0 0/16px 16px,linear-gradient(45deg,#1f2237 25%,transparent 25% 75%,#1f2237 75%) 8px 8px/16px 16px,var(--bg)}
+body[data-t=pixel] .card,body[data-t=pixel] .hero,body[data-t=pixel] .fb,body[data-t=pixel] #tour .tc{border:3px solid #f4f4f4;box-shadow:4px 4px 0 #000}
+body[data-t=pixel] button{border:3px solid #f4f4f4;box-shadow:3px 3px 0 #000;color:var(--tx);background:var(--s2)}body[data-t=pixel] button:active{transform:translate(3px,3px);box-shadow:none}
+body[data-t=pixel] button.p{background:var(--ac);color:var(--pt)}body[data-t=pixel] .opts button,body[data-t=pixel] .tiles button{background:var(--s1)}
+body[data-t=pixel] #top{border-bottom:3px solid #f4f4f4}body[data-t=pixel] #top b::before{content:"★ ";color:#ffcd75}
+body[data-t=pixel] .bar{height:12px;border:2px solid #f4f4f4;background:#000;border-radius:0}body[data-t=pixel] .bar i{border-radius:0;background:repeating-linear-gradient(90deg,var(--ac) 0 8px,#b8860b 8px 10px)}
+body[data-t=pixel] .dots i{border-radius:0;height:6px}body[data-t=pixel] .sc:before{background:#41a6f6;width:6px}body[data-t=pixel] .sc.m:before{background:#ffcd75;width:6px}
+body[data-t=pixel] .story{border-left:6px solid var(--ac);border-radius:0}
+body[data-t=pixel] #nav{border-top:3px solid #f4f4f4}body[data-t=pixel] #nav button{border:0;box-shadow:none;background:none}body[data-t=pixel] #nav button.on{background:var(--s2);color:var(--ac)}
+body[data-t=pixel] #nav button:nth-child(1)::before{content:"♥"}body[data-t=pixel] #nav button:nth-child(2)::before{content:"◆"}body[data-t=pixel] #nav button:nth-child(3)::before{content:"▲"}body[data-t=pixel] #nav button:nth-child(4)::before{content:"●"}body[data-t=pixel] #nav button:nth-child(5)::before{content:"★"}
+/* 報紙 */
+body[data-t=news]{--bg:#f4efe4;--s1:#faf6ec;--s2:#ebe4d3;--bd:#cfc6b0;--bd2:#111;--tx:#111;--mu:#6b6558;--ac:#111;--ac2:#333;--pt:#faf6ec;--tb:rgba(244,239,228,.95);--cv:#faf6ec;--r:0;--ok:#dcead3;--no:#f3d6d0;--ff:"Noto Serif TC","Songti TC",Georgia,serif;--cg:#d9d1bd;--cm:#6b6558;--cf:#111;--cu:#b3261e;--cd:#1b5e20;--c20:#a15c00;--c60:#0b4f8a}
+body[data-t=news] .card,body[data-t=news] .hero,body[data-t=news] .fb,body[data-t=news] #tour .tc{background:transparent;border:0;border-top:2px solid #111;border-bottom:1px solid #111;border-radius:0}
+body[data-t=news] #tour .tc{background:var(--s1)}
+body[data-t=news] button{border:1px solid #111;background:transparent;color:#111}body[data-t=news] button.p{background:#111;color:var(--pt)}
+body[data-t=news] h1,body[data-t=news] h2{font-weight:900}body[data-t=news] #top{border-bottom:4px double #111}
+body[data-t=news] #top b{font-size:22px;font-weight:900;letter-spacing:.3em}body[data-t=news] #top i{color:#b3261e}
+body[data-t=news] .hero .big{color:#111;font-weight:900}body[data-t=news] .sec{border-top:3px double #111;padding-top:6px;color:#111;font-weight:700}
+body[data-t=news] .sc:before{background:#111;width:2px}body[data-t=news] .sc.m:before{background:#b3261e;width:4px}body[data-t=news] .story{border-left:2px solid #111;background:transparent}body[data-t=news] .story>b{color:#111}
+body[data-t=news] #nav{border-top:3px double #111}body[data-t=news] #nav button{border:0;background:none;font-weight:700}body[data-t=news] #nav button.on{color:#111;text-decoration:underline}
+body[data-t=news] #nav button:nth-child(1)::before{content:"Ⅰ"}body[data-t=news] #nav button:nth-child(2)::before{content:"Ⅱ"}body[data-t=news] #nav button:nth-child(3)::before{content:"Ⅲ"}body[data-t=news] #nav button:nth-child(4)::before{content:"Ⅳ"}body[data-t=news] #nav button:nth-child(5)::before{content:"Ⅴ"}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--bd2);padding:8px 14px;border-radius:8px;z-index:9;display:none}
-</style></head><body><div id="top"><b>盤感</b><span><small>資金</small><i id="wl"></i></span></div><div id="app"></div><nav id="nav"><button data-a="home">首頁</button><button data-a="shop">商店</button><button data-a="mine">我的策略</button><button data-a="mr">解讀</button><button data-a="prac">實戰</button></nav><div id="toast"></div>
+</style></head><body><div id="top"><b>盤感</b><span><small>資金</small><i id="wl"></i></span></div><div id="app"></div><nav id="nav"><button data-a="home">首頁</button><button data-a="shop">商店</button><button data-a="mine">我的策略</button><button data-a="sea">題海</button><button data-a="prac">實戰</button></nav><div id="toast"></div>
 <script src="courses1.js"></script><script src="courses2.js"></script>
 <script>
 'use strict';
@@ -59,7 +127,7 @@ const $=s=>document.querySelector(s),app=$('#app'),UP='#ef4444',DN='#22c55e',C20
 const fp=c=>(c/100).toFixed(2),NT=n=>Math.round(n).toLocaleString('en-US'),pc=x=>(x*100).toFixed(2)+'%';
 const SN=['多頭排列','空頭排列','盤整'];
 let P;try{P=JSON.parse(localStorage.getItem('gs2'))}catch(e){}
-P=P||{w:100000,own:{},cp:{},ch:{},b:{tries:0,best:null,win:false}};
+P=P||{w:100000,own:{},cp:{},ch:{},b:{tries:0,best:null,win:false}};P.s=P.s||{qi:0,right:0,wrong:0,streak:0,earn:0};P.own=P.own||{};P.b=P.b||{tries:0,best:null,win:false};
 const save=()=>{try{localStorage.setItem('gs2',JSON.stringify(P))}catch(e){}};
 const ALL=/[?&]all/.test(location.search);if(ALL&&P.w<1e7)P.w=1e7;
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -99,32 +167,33 @@ function agg(A,min){const o=[],h=[],l=[],c=[];let last=-1;
 function chart(cv,d,o={}){
   const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const cs=getComputedStyle(cv),V=(k,x)=>cs.getPropertyValue(k).trim()||x,CG=V('--cg','#243049'),CM=V('--cm','#8b95a7'),CF=V('--cf','#e5e7eb'),CU=V('--cu',UP),CD=V('--cd',DN),K20=V('--c20',C20),K60=V('--c60',C60);
   const ax=o.ax!==false,n=d.c.length,R=ax?46:4,T=16,Bt=6,pw=W-R-2,ph=H-T-Bt,sub=o.sub,hm=sub?Math.round(ph*.64):ph,ex=o.lines||[],mas=o.no?[]:['m20','m60'],ov=o.ov||[],zs=o.zones||[],tls=o.tl||[],bars=o.bars||[],pm=o.pm||[];
   let lo=1e15,hi=-1e15;const ext=v=>{if(isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v}};
   for(let i=0;i<n;i++){ext(d.h[i]);ext(d.l[i]);for(const k of mas)ext(d[k][i]);for(const e of ov)ext(e.a[i])}
   for(const e of ex)ext(e.p);for(const z of zs){ext(z.lo);ext(z.hi)}for(const b of bars){ext(b.lo);ext(b.hi)}for(const t of tls){ext(t.p0);ext(t.p1)}
   const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;
   const Y=p=>T+(hi-p)/(hi-lo)*hm,N=n||1,st=pw/N;cv._m={lo,hi,T,hm,st};const X=i=>2+(i+.5)*st,line=(arr,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();let on=0;for(let i=0;i<arr.length;i++){const v=arr[i];if(!isFinite(v)){on=0;continue}on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));on=1}g.stroke()};
-  g.font='10px sans-serif';g.textBaseline='middle';g.lineWidth=1;g.strokeStyle='#243049';g.fillStyle='#8b95a7';
+  g.font='10px sans-serif';g.textBaseline='middle';g.lineWidth=1;g.strokeStyle=CG;g.fillStyle=CM;
   if(ax)for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);g.beginPath();g.moveTo(0,y);g.lineTo(pw+2,y);g.stroke();g.fillText(fp(p),pw+6,y)}
-  for(const z of zs){const x0=X(z.i0)-st/2,x1=X(z.i1)+st/2;g.fillStyle=z.c;g.fillRect(x0,Y(z.hi),x1-x0,Math.max(2,Y(z.lo)-Y(z.hi)));if(z.t){g.fillStyle='#c9d1d9';g.textAlign='left';g.fillText(z.t,x0+3,Y(z.hi)+8)}}
+  for(const z of zs){const x0=X(z.i0)-st/2,x1=X(z.i1)+st/2;g.fillStyle=z.c;g.fillRect(x0,Y(z.hi),x1-x0,Math.max(2,Y(z.lo)-Y(z.hi)));if(z.t){g.fillStyle=CF;g.textAlign='left';g.fillText(z.t,x0+3,Y(z.hi)+8)}}
   for(const b of bars){const w=Math.max(2,b.w*pw*(n?.3:.8));g.fillStyle='rgba(139,148,158,.38)';g.fillRect(pw+2-w,Y(b.hi)+1,w,Math.max(1,Y(b.lo)-Y(b.hi)-1))}
   const bw=Math.min(26,Math.max(1,st*.62));
-  for(let i=0;i<n;i++){g.strokeStyle=g.fillStyle=d.c[i]>=d.o[i]?UP:DN;const x=X(i),y1=Y(d.o[i]),y2=Y(d.c[i]);
+  for(let i=0;i<n;i++){g.strokeStyle=g.fillStyle=d.c[i]>=d.o[i]?CU:CD;const x=X(i),y1=Y(d.o[i]),y2=Y(d.c[i]);
     g.beginPath();g.moveTo(x,Y(d.h[i]));g.lineTo(x,Y(d.l[i]));g.stroke();g.fillRect(x-bw/2,Math.min(y1,y2),bw,Math.max(1,Math.abs(y1-y2)))}
-  if(!o.no){line(d.m20,C20,1.5);line(d.m60,C60,1.5)}
+  if(!o.no){line(d.m20,K20,1.5);line(d.m60,K60,1.5)}
   for(const e of ov)line(e.a,e.c,1.3);
   g.lineWidth=1;g.textAlign='left';
   for(const e of ex){const x0=e.i0!=null?X(e.i0):0;g.strokeStyle=g.fillStyle=e.c;g.setLineDash([5,3]);g.beginPath();g.moveTo(x0,Y(e.p));g.lineTo(pw+2,Y(e.p));g.stroke();g.setLineDash([]);if(e.t||!e.n)g.fillText(e.n?e.t:e.t+' '+fp(e.p),x0+4,Y(e.p)-7)}
   for(const t of tls){g.strokeStyle=g.fillStyle=t.c;g.lineWidth=1.5;g.beginPath();g.moveTo(X(t.i0),Y(t.p0));g.lineTo(X(t.i1),Y(t.p1));g.stroke();g.lineWidth=1;if(t.t){if(t.pos){g.textAlign='center';g.fillText(t.t,X(t.i0+(t.i1-t.i0)*.5),(Y(t.p0)+Y(t.p1))/2+(t.pos==='u'?-9:12))}else{g.textAlign='right';g.fillText(t.t,Math.min(pw,X(t.i1)+60),Y(t.p1)+(t.p1<t.p0?12:-10))}g.textAlign='left'}}
-  g.textAlign='center';g.fillStyle='#e5e7eb';for(const m of pm){const x=Math.max(34,Math.min(pw-34,X(m.i)));g.fillText(m.t,x,m.pos==='l'?Y(d.l[m.i])+11:Y(d.h[m.i])-9)}g.textAlign='left';
-  if(o.mark!=null){const x=X(o.mark)-st/2;g.strokeStyle='#e5e7eb';g.setLineDash([4,4]);g.beginPath();g.moveTo(x,T);g.lineTo(x,T+hm);g.stroke();g.setLineDash([]);if(o.mt){g.fillStyle='#e5e7eb';g.fillText(o.mt,x+4,T+6)}}
+  g.textAlign='center';g.fillStyle=CF;for(const m of pm){const x=Math.max(34,Math.min(pw-34,X(m.i)));g.fillText(m.t,x,m.pos==='l'?Y(d.l[m.i])+11:Y(d.h[m.i])-9)}g.textAlign='left';
+  if(o.mark!=null){const x=X(o.mark)-st/2;g.strokeStyle=CF;g.setLineDash([4,4]);g.beginPath();g.moveTo(x,T);g.lineTo(x,T+hm);g.stroke();g.setLineDash([]);if(o.mt){g.fillStyle=CF;g.fillText(o.mt,x+4,T+6)}}
   if(sub){const top=T+hm+14,sh=H-Bt-top;let a=sub.lo,b=sub.hi;if(a==null){a=1e15;b=-1e15;for(const s of sub.series)for(const v of s.a)if(isFinite(v)){a=Math.min(a,v);b=Math.max(b,v)}if(sub.hist)for(const v of sub.hist)if(isFinite(v)){a=Math.min(a,v);b=Math.max(b,v)}const q=(b-a)*.1||1;a-=q;b+=q}
-    const Ys=v=>top+(b-v)/(b-a)*sh;g.strokeStyle='#243049';g.strokeRect(0,top,pw+2,sh);
-    for(const v of sub.levels||[]){g.strokeStyle='#4b5563';g.setLineDash([3,3]);g.beginPath();g.moveTo(0,Ys(v));g.lineTo(pw+2,Ys(v));g.stroke();g.setLineDash([]);g.fillStyle='#8b95a7';g.fillText(String(v),pw+6,Ys(v))}
+    const Ys=v=>top+(b-v)/(b-a)*sh;g.strokeStyle=CG;g.strokeRect(0,top,pw+2,sh);
+    for(const v of sub.levels||[]){g.strokeStyle=CM;g.setLineDash([3,3]);g.beginPath();g.moveTo(0,Ys(v));g.lineTo(pw+2,Ys(v));g.stroke();g.setLineDash([]);g.fillStyle=CM;g.fillText(String(v),pw+6,Ys(v))}
     if(sub.hist)sub.hist.forEach((v,i)=>{if(!isFinite(v))return;g.fillStyle=v>=0?'rgba(239,68,68,.55)':'rgba(34,197,94,.55)';const y0=Ys(0),y1=Ys(v);g.fillRect(X(i)-bw/2,Math.min(y0,y1),bw,Math.max(1,Math.abs(y1-y0)))});
     for(const s of sub.series){g.strokeStyle=s.c;g.lineWidth=1.3;g.beginPath();let on=0;s.a.forEach((v,i)=>{if(!isFinite(v)){on=0;return}on?g.lineTo(X(i),Ys(v)):g.moveTo(X(i),Ys(v));on=1});g.stroke()}g.lineWidth=1;
-    if(sub.t){g.fillStyle='#8b95a7';g.fillText(sub.t,4,top+8)}}
+    if(sub.t){g.fillStyle=CM;g.fillText(sub.t,4,top+8)}}
   if(ax&&!o.nolast&&n){const li=o.li??n-1,y=Y(d.c[li]);g.fillStyle=o.lc||'#374151';g.fillRect(pw+2,y-8,R,16);g.fillStyle='#fff';g.fillText(fp(d.c[li]),pw+5,y)}
 }
 
@@ -262,112 +331,146 @@ const DMA={id:'dma',g:0,n:'雙均線',lv:2,pr:50000,
  parts:[{id:'dma',n:'完整課程：6 章教學＋題庫 4,045 題',pr:50000}]};
 COURSES.unshift(DMA);
 const PM={},PC={};for(const c of COURSES)for(const p of c.parts){PM[p.id]=p;PC[p.id]=c}
-const CBY=Object.fromEntries(COURSES.map(c=>[c.id,c])),PAY={dma:300,mr:500},MIN_STAKE=10000;
+const CBY=Object.fromEntries(COURSES.map(c=>[c.id,c])),PAY={dma:300,mr:500,part:400},MIN_STAKE=10000;
 const own=id=>!!P.own[id],cown=c=>c.parts.some(p=>own(p.id)),cprice=c=>c.parts.reduce((s,p)=>s+p.pr,0);
 const tradN=()=>COURSES.filter(c=>!c.g&&cown(c)).length,gateOpen=()=>ALL||tradN()>=GATE;
 const anyOwn=ids=>ids.some(own);
-function nextGoal(){let b=null;for(const c of COURSES)for(const p of c.parts){if(own(p.id)||(p.req&&!own(p.req))||(c.g&&!gateOpen())||(!own('dma')&&c.id!=='dma'))continue;if(!b||p.pr<b.p.pr)b={c,p}}return b}
-const THEMES=[['gold','夜盤金'],['paper','紙本'],['term','終端'],['blue','專業藍']];
-document.body.dataset.t=(()=>{try{return localStorage.getItem('gs2t')}catch(e){}})()||'gold';
+const NEU={qm:{},wp:0,td:1,md:1,gm:1,lm:1,bf:1,sb:0};
+const CHARS=[
+ {id:'lion',n:'阿豪',e:'🦁',bg:'豪門獨子，從小要什麼有什麼',pe:'自信衝動、不服輸',w0:300000,qm:{dma:.75,mr:.75,part:.75},lm:1.3,md:1.1,bf:.8},
+ {id:'owl',n:'小哲',e:'🦉',bg:'醫師家庭，資源充足但期望很高',pe:'嚴謹、怕犯錯',w0:180000,qm:{dma:1.1,mr:1.1,part:1.1},lm:.85,gm:.85,wp:150},
+ {id:'cat',n:'阿誠',e:'🐱',bg:'一般上班族家庭',pe:'穩健均衡',w0:100000},
+ {id:'fox',n:'小福',e:'🦊',bg:'小康商家，從小看帳本長大',pe:'精打細算',w0:140000,td:.8,md:.85,qm:{mr:.8},bf:1.4},
+ {id:'rabbit',n:'小雨',e:'🐰',bg:'清寒家庭，半工半讀',pe:'吃苦耐勞、極度自律',w0:60000,qm:{dma:1.4,part:1.4,mr:.9},lm:.8,sb:1000}];
+const me=()=>({...NEU,w0:100000,...(CHARS.find(c=>c.id===P.who)||{})});
+const prc=(c,p)=>Math.round(p.pr*(c.g?me().md:me().td)/100)*100;
+const pct=v=>Math.round(Math.abs(v-1)*100)+'%',KN={dma:'雙均線題',mr:'看圖題',part:'單元題'};
+function eff(c){const U=[],D=[],q=c.qm||{},ks=['dma','mr','part'],t=(c.td??1),m=(c.md??1);
+  if(c.w0>100000)U.push('起始資金 NT$'+NT(c.w0));if(c.w0<100000)D.push('起始資金只有 NT$'+NT(c.w0));
+  const same=ks.every(k=>(q[k]??1)===(q.dma??1));
+  if(same&&(q.dma??1)!==1)((q.dma>1)?U:D).push('答題獎金 '+(q.dma>1?'+':'−')+pct(q.dma));
+  else for(const k of ks)if((q[k]??1)!==1)((q[k]>1)?U:D).push(KN[k]+'獎金 '+(q[k]>1?'+':'−')+pct(q[k]));
+  if(c.wp)D.push('答錯每題扣 NT$'+c.wp);
+  if(t===m&&t!==1)(t<1?U:D).push('所有策略 '+(t<1?Math.round(t*10)+' 折':'+'+pct(t)));
+  else{if(t!==1)(t<1?U:D).push('傳統策略 '+(t<1?Math.round(t*10)+' 折':'+'+pct(t)));if(m!==1)(m<1?U:D).push('現代策略 '+(m<1?Math.round(m*10)+' 折':'+'+pct(m)))}
+  if((c.gm??1)!==1)(c.gm>1?U:D).push('實戰獲利 '+(c.gm>1?'+':'−')+pct(c.gm));
+  if((c.lm??1)!==1)(c.lm<1?U:D).push('實戰虧損 '+(c.lm<1?'−':'+')+pct(c.lm));
+  if((c.bf??1)!==1)(c.bf<1?U:D).push('實戰手續費 '+(c.bf<1?'−':'+')+pct(c.bf));
+  if(c.sb)U.push('每連對 5 題加碼 NT$'+NT(c.sb));
+  return{U,D}}
+const RANKS=[[0,'韭菜見習'],[100,'看圖學徒'],[500,'盤感新手'],[2000,'紀律交易員'],[5000,'資深操盤手'],[12000,'市場老手'],[25000,'股神']];
+const rank=n=>RANKS.filter(r=>n>=r[0]).pop()[1];
+function whoScreen(){const first=!P.who;
+  view(`<div class="sec" style="margin-top:6px">${first?'選擇你的角色':'換角色（NT$10,000，資金不變）'}</div><p class="mut" style="margin:0 2px 8px">出身環境與性格不同，起始資金和加成也不同——家境好的起始資金多，但常有負面效果。</p>`+CHARS.map(c=>{const{U,D}=eff(c);return `<div class="card"><div class="hd"><span style="font-size:17px"><b>${c.e} ${c.n}</b></span><b style="color:var(--ac)">NT$ ${NT(c.w0)}</b></div><small>${c.bg}・${c.pe}</small><div style="margin:8px 0;font-size:13.5px">${U.map(x=>`<div class="d">✓ ${x}</div>`).join('')||''}${D.map(x=>`<div class="u">✗ ${x}</div>`).join('')}${U.length+D.length?'':'<div class="mut">沒有加成，也沒有劣勢</div>'}</div><button class="${P.who===c.id?'':'p'}" data-a="cw" data-v="${c.id}" style="width:100%" ${P.who===c.id?'disabled':''}>${P.who===c.id?'目前角色':'選擇'}</button></div>`}).join('')+(first?'':'<button data-a="home" style="width:100%">返回</button>'))}
+A.who=whoScreen;
+A.cw=id=>{const c=CHARS.find(x=>x.id===id);if(!c||P.who===id)return;
+  if(!P.who){const fresh=!Object.keys(P.own).length&&P.w===100000;P.who=id;if(fresh&&!ALL)P.w=c.w0;save();home();toast('你是 '+c.e+c.n)}
+  else{if(P.w<10000)return toast('資金不足 NT$10,000');if(!confirm('換成 '+c.n+'？要花 NT$10,000，資金不會改變。'))return;P.w-=10000;P.who=id;save();home()}}
+
+function nextGoal(){let b=null;for(const c of COURSES)for(const p of c.parts){if(own(p.id)||(p.req&&!own(p.req))||(c.g&&!gateOpen())||(!own('dma')&&c.id!=='dma'))continue;if(!b||prc(c,p)<prc(b.c,b.p))b={c,p}}return b}
+const THEMES=[['cyber','賽博朋克'],['cute','可愛動物'],['ink','水墨國風'],['pixel','像素復古'],['news','報紙'],['min','極簡暗黑']];
+document.body.dataset.t=(()=>{let v;try{v=localStorage.getItem('gs2t')}catch(e){}return THEMES.some(t=>t[0]===v)?v:'min'})();
 A.th=v=>{document.body.dataset.t=v;try{localStorage.setItem('gs2t',v)}catch(e){}home()};
-const TOUR=[['歡迎來到盤感商店','你有 NT$100,000 的起始資金。目標：用「買來的策略」訓練看圖判斷，再靠答題與實戰賺錢，換更多策略。'],
+const TOUR=[['歡迎來到盤感商店','先選一個角色：出身環境與性格不同，起始資金和加成也不同——家境好的起始資金多，但常有負面效果。目標：用「買來的策略」訓練看圖判斷，再靠答題與實戰賺錢，換更多策略。'],
  ['商店：買策略','點下方「商店」。第一步先花 NT$50,000 買<b>雙均線</b>。之後可買傳統策略（MACD、KD、纏論…）；擁有 4 個傳統策略後，解鎖現代策略（SMC、CRT、訂單流…）。貴的策略可以分段買。'],
- ['怎麼賺錢','・雙均線題庫：每答對 1 題 +NT$300<br>・解讀：看真實圖表答題，每題 +NT$500<br>・單元測驗首次通過：拿價格的 40%<br>・單日實戰：用你的資金交易歷史交易日，賺賠都是真的'],
+ ['怎麼賺錢','・<b>題海</b>：直接作答 40,000 題真實圖表題，答對就賺（雙均線 +300、看圖題 +500、單元題 +400，再乘上角色加成）；連對、升稱號<br>・<b>單日實戰</b>：用你的資金交易歷史交易日，手續費、稅、跳價都跟現實一樣，下單金額自己決定'],
  ['圖上工具','實戰畫面有<b>畫線工具</b>：水平線、趨勢線、區間框（點圖即可畫，可復原、清除）。買了 KD／MACD／RSI 會多出<b>副圖</b>；買了維加斯、支撐壓力、FVG、成交量分布會自動標在圖上。'],
- ['規則','每一題只能作答一次，答完看解析。測驗沒過必須<b>整組重新開始</b>，不能單題重做；中途放棄也要重來。']];
+ ['規則','每一題只能作答一次，答完看解析、<b>不能重做</b>。想重來只能「從第 1 題重新開始」。']];
 function tour(i=0){const[t,b]=TOUR[i],last=i===TOUR.length-1;let e=$('#tour');if(!e){e=document.createElement('div');e.id='tour';document.body.appendChild(e)}
-  e.innerHTML=`<div class="tc"><small>導覽 ${i+1}/${TOUR.length}</small><h2>${t}</h2><p>${b}</p><div class="row"><button data-t="x">${last?'關閉':'略過'}</button><button class="p" data-t="${last?'shop':i+1}">${last?'去商店':'下一步'}</button></div></div>`;
-  e.onclick=ev=>{const v=ev.target.dataset.t;if(v==null)return;if(v==='x'||v==='shop'){e.remove();P.tour=1;save();if(v==='shop')shop()}else tour(+v)}}
+  e.innerHTML=`<div class="tc"><small>導覽 ${i+1}/${TOUR.length}</small><h2>${t}</h2><p>${b}</p><div class="row"><button data-t="x">${last?'關閉':'略過'}</button><button class="p" data-t="${last?'go':i+1}">${last?(P.who?'開始':'選角色'):'下一步'}</button></div></div>`;
+  e.onclick=ev=>{const v=ev.target.dataset.t;if(v==null)return;if(v==='x'||v==='go'){e.remove();P.tour=1;save();if(!P.who)whoScreen()}else tour(+v)}}
 A.tour=()=>tour(0);
-function home(){stopBattle();tab('home');const g=nextGoal(),n=COURSES.filter(cown).length;
-  let h=`<div class="hero"><small>目前資金</small><div class="big">NT$ ${NT(P.w)}</div><small>已擁有 ${n} 門策略　傳統 ${tradN()}／現代 ${COURSES.filter(c=>c.g&&cown(c)).length}</small></div>`;
-  if(!own('dma'))h+=`<div class="card"><b>第一步</b><p class="mut" style="margin:6px 0 10px">你有 NT$100,000。先花一半買「雙均線」，再靠答題與實戰賺錢，換更貴的策略。現代策略（SMC、CRT…）要先擁有 ${GATE} 個傳統策略才解鎖。</p><button class="p" data-a="shop" style="width:100%">去商店</button></div>`;
-  else if(g)h+=`<div class="card"><div class="hd"><span>下一個目標：<b>${g.c.parts.length>1?g.c.n+'・'+g.p.n:g.c.n}</b></span><span class="mut">NT$ ${NT(g.p.pr)}</span></div><div class="bar" style="margin:10px 0 6px"><i style="width:${Math.min(100,P.w/g.p.pr*100)}%"></i></div><small>${P.w>=g.p.pr?'資金足夠，可以購買':'還差 NT$ '+NT(g.p.pr-P.w)}</small></div>`;
-  h+=`<div class="card"><div class="hd"><span>介面風格</span><a href="#" class="qx" data-a="tour">重看新手導覽</a></div><div class="chips">${THEMES.map(([k,n])=>`<button data-a="th" data-v="${k}" class="${document.body.dataset.t===k?'on':''}">${n}</button>`).join('')}</div></div><div class="tiles"><button data-a="prac"><b>單日實戰</b><span>用你的資金交易一個歷史交易日</span></button><button data-a="mr"><b>市場解讀</b><span>真實圖表答題，每題 +${PAY.mr}</span></button><button data-a="mine"><b>我的策略</b><span>學習與測驗，賺取獎金</span></button><button data-a="rules8"><b>股神挑戰</b><span>固定 100 萬、10 場，目標 >+10%</span></button></div>
-  <small class="mut">資料為真實歷史行情，僅供訓練看圖與紀律，過去不代表未來，不構成投資建議。　<a href="#" data-a="reset" style="color:var(--mu)">重置進度</a></small>`;view(h)}
+function home(){stopBattle();tab('home');const g=nextGoal(),n=COURSES.filter(cown).length,c=me();
+  let h=`<div class="hero"><small>${c.e} ${c.n}・${rank(P.s.right)}　<a href="#" class="qx" data-a="who">換角色</a></small><div class="big">NT$ ${NT(P.w)}</div><small>策略 ${n} 門（傳統 ${tradN()}／現代 ${COURSES.filter(x=>x.g&&cown(x)).length}）　答對 ${NT(P.s.right)} 題</small></div>`;
+  if(!own('dma'))h+=`<div class="card"><b>第一步</b><p class="mut" style="margin:6px 0 10px">先買「雙均線」（NT$ ${NT(prc(DMA,DMA.parts[0]))}）。</p><button class="p" data-a="shop" style="width:100%">去商店</button></div>`;
+  else if(g){const pr=prc(g.c,g.p);h+=`<div class="card"><div class="hd"><span>下一個目標：<b>${g.c.parts.length>1?g.c.n+'・'+g.p.n:g.c.n}</b></span><span class="mut">NT$ ${NT(pr)}</span></div><div class="bar" style="margin:10px 0 6px"><i style="width:${Math.min(100,P.w/pr*100)}%"></i></div><small>${P.w>=pr?'可以購買':'還差 NT$ '+NT(pr-P.w)}</small></div>`}
+  h+=`<div class="tiles"><button data-a="sea"><b>題海</b><span>40,000 題，答對賺錢</span></button><button data-a="prac"><b>單日實戰</b><span>自訂金額下單</span></button><button data-a="mine"><b>我的策略</b><span>圖解教學</span></button><button data-a="rules8"><b>股神挑戰</b><span>100 萬、10 場、>+10%</span></button></div>
+  <div class="card"><div class="hd"><span>介面風格</span><a href="#" class="qx" data-a="tour">新手導覽</a></div><div class="chips">${THEMES.map(([k,n])=>`<button data-a="th" data-v="${k}" class="${document.body.dataset.t===k?'on':''}">${n}</button>`).join('')}</div></div>
+  <small class="mut">真實歷史行情，僅供訓練，不構成投資建議。　<a href="#" data-a="reset" style="color:var(--mu)">重置進度</a></small>`;view(h)}
 A.reset=()=>{if(confirm('確定清除所有進度與資金？')){localStorage.removeItem('gs2');location.reload()}};
 function start(){home()}
 // ---- 商店 ----
 const stars=n=>'●'.repeat(n)+'○'.repeat(5-n);
-function partRow(c,p,lock){const o=own(p.id),nd=!own('dma')&&c.id!=='dma',pre=p.req&&!own(p.req),need=P.w<p.pr;
-  const b=o?`<button data-a="crs" data-v="${c.id}">進入</button>`:lock?'<small>未解鎖</small>':nd?'<small>先買雙均線</small>':pre?`<small>先買「${PM[p.req].n}」</small>`:`<button class="p" data-a="bp" data-v="${p.id}" ${need?'disabled':''}>${need?'差 '+NT(p.pr-P.w):'買 '+NT(p.pr)}</button>`;
-  return `<div class="pr"><span>${c.parts.length>1?p.n:'完整課程'}<small>NT$ ${NT(p.pr)}</small></span>${b}</div>`}
+function partRow(c,p,lock){const o=own(p.id),nd=!own('dma')&&c.id!=='dma',pre=p.req&&!own(p.req),pr=prc(c,p),need=P.w<pr;
+  const b=o?`<button data-a="crs" data-v="${c.id}">進入</button>`:lock?'<small>未解鎖</small>':nd?'<small>先買雙均線</small>':pre?`<small>先買「${PM[p.req].n}」</small>`:`<button class="p" data-a="bp" data-v="${p.id}" ${need?'disabled':''}>${need?'差 '+NT(pr-P.w):'買 '+NT(pr)}</button>`;
+  return `<div class="pr"><span>${c.parts.length>1?p.n:'完整課程'}<small>NT$ ${NT(pr)}${pr!==p.pr?`　<s>${NT(p.pr)}</s>`:''}</small></span>${b}</div>`}
 function shop(keep){tab('shop');let h='';
-  for(const g of[0,1]){h+=`<div class="sec">${g?'現代策略　進階・昂貴':'傳統策略'}</div>`;const lock=g&&!gateOpen();
-    if(lock)h+=`<div class="card mut">再擁有 ${GATE-tradN()} 個傳統策略就會解鎖。現代策略都建立在傳統概念上，先打好基礎。</div>`;
+  for(const g of[0,1]){h+=`<div class="sec">${g?'現代策略':'傳統策略'}</div>`;const lock=g&&!gateOpen();
+    if(lock)h+=`<div class="card mut">再擁有 ${GATE-tradN()} 個傳統策略解鎖。</div>`;
     for(const c of COURSES.filter(c=>!!c.g===!!g))h+=`<div class="card sc ${g?'m':''} ${lock?'lock':''}"><div class="t"><b>${c.n}</b><span class="lv">${stars(c.lv)}</span></div><p>${c.intro}</p>${c.parts.map(p=>partRow(c,p,lock)).join('')}</div>`}
   view(h,keep)}
 A.shop=()=>shop();
-A.bp=id=>{const p=PM[id],c=PC[id];if(!own('dma')&&id!=='dma')return;if(own(id)||P.w<p.pr||(p.req&&!own(p.req))||(c.g&&!gateOpen()))return;P.w-=p.pr;P.own[id]=1;save();toast('已購買：'+(c.parts.length>1?p.n:c.n));shop(1)};
-function mine(){tab('mine');const L=COURSES.filter(cown);view(`<div class="sec" style="margin-top:6px">我的策略</div>${L.length?L.map(c=>{const d=c.parts.filter(p=>own(p.id)).length;return `<div class="card ch"><div class="m"><b>${c.n}</b><br><small>${stars(c.lv)}　已買 ${d}/${c.parts.length} 個階段</small></div><button class="p" data-a="crs" data-v="${c.id}">進入</button></div>`}).join(''):'<div class="card mut">還沒有策略。去商店買第一個。</div>'}`)}
+A.bp=id=>{const p=PM[id],c=PC[id],pr=prc(c,p);if(!own('dma')&&id!=='dma')return;if(own(id)||P.w<pr||(p.req&&!own(p.req))||(c.g&&!gateOpen()))return;P.w-=pr;P.own[id]=1;save();toast('已購買：'+(c.parts.length>1?p.n:c.n));shop(1)};
+function mine(){tab('mine');const L=COURSES.filter(cown);view(`<div class="sec" style="margin-top:6px">我的策略</div>${L.length?L.map(c=>{const d=c.parts.filter(p=>own(p.id)).length;return `<div class="card ch"><div class="m"><b>${c.n}</b><br><small>${stars(c.lv)}　${d}/${c.parts.length}</small></div><button class="p" data-a="crs" data-v="${c.id}">進入</button></div>`}).join(''):'<div class="card mut">還沒有策略。去商店買第一個。</div>'}`)}
 A.mine=mine;
 function courseP(id){const c=CBY[id];if(!cown(c))return shop();tab('mine');
-  let h=`<div class="hd" style="margin-top:4px"><h1 style="margin:0">${c.n}</h1><span class="lv" style="color:var(--ac);letter-spacing:2px">${stars(c.lv)}</span></div><div class="story"><b>起源故事</b><p>${c.story}</p></div>`;
-  if(id==='dma')h+=dmaList();else for(const p of c.parts){const o=own(p.id),done=P.cp[p.id]&&P.cp[p.id].pass,pre=p.req&&!own(p.req);
-    h+=`<div class="card"><div class="hd"><b style="font-size:15px">${p.n}</b><span class="mut">${o?(done?'✓ 已通過':'已購買'):'NT$ '+NT(p.pr)}</span></div>${o?`<div class="row" style="margin-top:10px"><button class="p" data-a="pl" data-v="${p.id},0">學習</button><button data-a="pq" data-v="${p.id}">測驗${done?'':`（首次 +${NT(Math.round(p.pr*.4))}）`}</button></div>`:`<div class="row" style="margin-top:8px"><small>${pre?'需先買前一階段':'未購買'}</small><button data-a="shop">去商店</button></div>`}</div>`}
+  let h=`<div class="hd" style="margin-top:4px"><h1 style="margin:0">${c.n}</h1><span class="lv" style="color:var(--ac);letter-spacing:2px">${stars(c.lv)}</span></div><div class="story"><b>起源</b><p>${c.story}</p></div>`;
+  if(id==='dma')h+=dmaList();else{h+=`<button class="p" data-a="prc" data-v="${id}" style="width:100%;margin:6px 0">去題海練習這個策略</button>`;for(const p of c.parts){const o=own(p.id),pre=p.req&&!own(p.req);
+    h+=`<div class="card"><div class="hd"><b style="font-size:15px">${p.n}</b><span class="mut">${o?'已購買':'NT$ '+NT(prc(c,p))}</span></div>${o?`<button class="p" data-a="pl" data-v="${p.id},0" style="width:100%;margin-top:10px">學習</button>`:`<div class="row" style="margin-top:8px"><small>${pre?'需先買前一階段':'未購買'}</small><button data-a="shop">去商店</button></div>`}</div>`}}
   view(h)}
 A.crs=courseP;A.dmap=()=>courseP('dma');
 // ---- 雙均線章節 ----
 const ORDER=[1,2,3,5,6,7],disp=i=>ORDER.indexOf(+i)+1;
-const cs=ch=>P.ch[ch]||(P.ch[ch]={cur:0,done:0,right:0,pass:false,best:0,seed:1+Math.floor(Math.random()*1e9)});
-const unlocked=n=>{const q=ORDER[ORDER.indexOf(n)-1];return ALL||n===1||(P.ch[q]&&P.ch[q].pass)};
-function dmaList(){const np=Object.values(P.ch).filter(x=>x.pass).length;
-  let h=`<div class="card"><div class="hd"><span>教學通關 ${np}/6</span><span class="mut">每答對 1 題 +NT$${PAY.dma}</span></div><div class="bar" style="margin-top:6px"><i style="width:${np/6*100}%"></i></div></div>`;
-  for(const i of ORDER){const c=CH[i],st=P.ch[i],ok=unlocked(i);
-    h+=`<div class="card ch ${ok?'':'lock'}"><div class="n">${st&&st.pass?'✓':disp(i)}</div><div class="m"><b>${c.t}</b><br><small class="mut">${c.s}${st?`　最佳 ${Math.round(st.best*100)}%　已答 ${st.done} 題`:''}</small></div>${ok?`<button class="p" data-a="go" data-v="${i}">${st&&st.pass?'加練':'開始'}</button>`:'<small class="mut">未解鎖</small>'}</div>`}
-  return h}
-A.go=async v=>{const i=+v,st=cs(i);await need(i>=7?'I':'');if(!st.done)return lesson(i,0);menu(i)};
-function menu(i){view(`<h2>第 ${disp(i)} 章　${CH[i].t}</h2><div class="card"><div class="opts"><button class="p" data-a="quiz" data-v="${i}">開始測驗（10 題，答對 ≥80% 過關）</button><button data-a="les" data-v="${i}">重看教學</button><button data-a="dmap">返回課程</button></div></div>`)}
+function dmaList(){let h=`<button class="p" data-a="prc" data-v="dma" style="width:100%;margin:6px 0">去題海練習雙均線</button>`;
+  for(const i of ORDER){const c=CH[i];h+=`<div class="card ch"><div class="n">${disp(i)}</div><div class="m"><b>${c.t}</b><br><small class="mut">${c.s}</small></div><button class="p" data-a="go" data-v="${i}">學習</button></div>`}return h}
+A.go=async v=>{await need('');lesson(+v,0)};
 A.les=v=>lesson(+v,0);A.home=()=>home();
 function lesson(i,p){const L=CH[i].les,x=L[p];
   view(`<small class="mut">第 ${disp(i)} 章　${CH[i].t}　教學 ${p+1}/${L.length}</small><div class="dots">${Array.from({length:L.length},(_,k)=>`<i class="${k<=p?'on':''}"></i>`).join('')}</div><div class="card lt"><h2>${x.t}</h2><p>${x.b}</p>${x.ex?'<canvas id="ex" style="height:230px"></canvas><small class="mut">黃線 MA20、藍線 MA60</small>':''}</div>
-  <div class="row"><button data-a="lp" data-v="${i},${p-1}" ${p?'':'disabled'}>上一頁</button><button class="p" data-a="lp" data-v="${i},${p+1}">${p+1<L.length?'下一頁':'去測驗'}</button></div>`);
+  <div class="row"><button data-a="lp" data-v="${i},${p-1}" ${p?'':'disabled'}>上一頁</button><button class="p" data-a="lp" data-v="${i},${p+1}">${p+1<L.length?'下一頁':'完成'}</button></div>`);
   if(x.ex){const e=x.ex,r=BK[e.ch].find(r=>r[5]===e.ans&&(e.sub==null||r[2]===e.sub));const d=dv(r[0],r[1],e.ch==='6'?60:70);
     const o={};if(e.ch==='6')Object.assign(o,{mark:d.k-39,mt:'40 根'});chart($('#ex'),d,o)}}
-A.lp=v=>{const[i,p]=v.split(',').map(Number);if(p<0)return;if(p>=CH[i].les.length)return A.quiz(i);lesson(i,p)};
+A.lp=v=>{const[i,p]=v.split(',').map(Number);if(p<0)return;if(p>=CH[i].les.length)return A.dmap();lesson(i,p)};
 // ---- 一般策略：學習與測驗 ----
 const REAL={boll(si,k){const{s,d,f}=win(si,k),m=sma(s.cl,20),sd=Array.from(s.cl.slice(k-69,k+1),(_,j)=>{const e=k-69+j;if(e<19)return NaN;let q=0;for(let z=e-19;z<=e;z++)q+=(s.cl[z]-m[e])**2;return Math.sqrt(q/20)}),mid=f(m).map(v=>v),up=mid.map((v,j)=>v+2*sd[j]),lo=mid.map((v,j)=>v-2*sd[j]);return{e:'帶寬（上軌−下軌）÷中軌＝'+((up[up.length-1]-lo[lo.length-1])/mid[mid.length-1]*100).toFixed(1)+'%。',draw:cv=>chart(cv[0],d,{no:1,ov:[{a:mid,c:'#fbbf24'},{a:up,c:'#a78bfa'},{a:lo,c:'#a78bfa'}]})}}};
-A.pl=async v=>{const[id,j]=v.split(','),p=PM[id],i=+j;if(i<0)return;if(i>=p.s.length)return A.pq(id);const x=p.s[i];if(x.r)await need('');
+A.pl=async v=>{const[id,j]=v.split(','),p=PM[id],i=+j;if(i<0)return;if(i>=p.s.length)return A.crs(PC[id].id);const x=p.s[i];if(x.r)await need('');
   view(`<small class="mut">${PC[id].n}・${p.n}　${i+1}/${p.s.length}</small><div class="dots">${Array.from({length:p.s.length},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div class="card lt"><h2>${x.t}</h2><p>${x.b}</p>${x.f?'<canvas id="fg" style="height:'+(x.f.sb?280:220)+'px"></canvas>':x.r?'<canvas id="fg" style="height:300px"></canvas><div id="cap" class="mut" style="margin-top:6px"></div><button data-a="pl" data-v="'+id+','+i+'" style="width:100%;margin-top:6px">換一張</button>':''}</div>
-  <div class="row"><button data-a="pl" data-v="${id},${i-1}" ${i?'':'disabled'}>上一頁</button><button class="p" data-a="pl" data-v="${id},${i+1}">${i+1<p.s.length?'下一頁':'去測驗'}</button></div><button data-a="crs" data-v="${PC[id].id}" style="width:100%;margin-top:6px">回課程</button>`);
+  <div class="row"><button data-a="pl" data-v="${id},${i-1}" ${i?'':'disabled'}>上一頁</button><button class="p" data-a="pl" data-v="${id},${i+1}">${i+1<p.s.length?'下一頁':'完成'}</button></div><button data-a="crs" data-v="${PC[id].id}" style="width:100%;margin-top:6px">回課程</button>`);
   if(x.f)fig($('#fg'),x.f);if(x.r){const G_=REAL[x.r]||MRK[x.r];let q;for(let t=0;t<800&&!q;t++){const si=Math.floor(Math.random()*S.length),L=S[si].cl.length;if(L<400)continue;const k=260+Math.floor(Math.random()*(L-270));q=x.r==='boll'?G_(si,k):G_.gen(si,k);if(q)q.src=S[si].n+'（'+S[si].c+'）'+new Date(S[si].t[k]*864e5).toISOString().slice(0,10)}if(q){q.draw([$('#fg')]);$('#cap').innerHTML=(q.t?'<b>題目：</b>'+q.t+'<br>':'')+'<b>答案：</b>'+(q.o?q.o[q.ans]+'。':'')+q.e+'<br><small>'+q.src+'</small>'}}};
-A.pq=id=>{const p=PM[id],od=perm(p.q.length,(Date.now()%1e9)|0);
-  Z={title:p.n,N:p.q.length,i:0,right:0,scored:0,gen:i=>{const r=p.q[od[i]],o2=perm(r.o.length,i*7+od[i]+1);return{t:r.t,o:o2.map(j=>r.o[j]),ans:o2.indexOf(r.a),scored:1,n:0,e:r.e,draw(){}}},end:()=>{
-    const pass=Z.right/Z.scored>=.8,first=pass&&!(P.cp[id]&&P.cp[id].pass),rw=first?Math.round(p.pr*.4):0;
-    if(pass)(P.cp[id]=P.cp[id]||{}).pass=true;P.w+=rw;save();
-    view(`<div class="stage"><h1>${pass?'通過':'未通過'}</h1><div class="say">${pass?'':'<small class="mut">沒過就整組重新開始，單題不能重做</small><br>'}答對 ${Z.right}/${Z.scored}${rw?`<br>獎金 <b class="u">+NT$${NT(rw)}</b>`:pass?'<br><small class="mut">已領過首次通過獎金</small>':''}</div><div class="opts"><button class="p" data-a="pq" data-v="${id}">再測一次</button><button data-a="pl" data-v="${id},0">重看教學</button><button data-a="crs" data-v="${PC[id].id}">回課程</button></div></div>`)}};ask()};
-// ---- 市場解讀 ----
-A.mr=async()=>{tab('mr');await need('');const L=Object.entries(MRK).filter(([k,m])=>anyOwn(m.need));
-  view(`<div class="hd"><h2>市場解讀</h2><b>NT$ ${NT(P.w)}</b></div><div class="card lt"><p>隨機抽真實台股日線，依你<b>已買的策略</b>出題，每答對 1 題 +NT$${PAY.mr}。10 題一組。</p></div>${L.length?'<div class="opts">'+L.map(([k,m])=>`<button class="p" data-a="mrq" data-v="${k}">${m.n}</button>`).join('')+'</div>':'<div class="card mut">目前沒有可出題的策略。買 KD、MACD、RSI、維加斯、道氏／SMC（結構）、SMC FVG 即可解鎖對應題型；雙均線題目在「我的策略」裡。</div>'}<button data-a="home" style="width:100%">返回</button>`)};
-A.mrq=k=>{const m=MRK[k];Z={title:m.n,N:10,i:0,right:0,scored:0,gen:()=>{for(let t=0;t<600;t++){const si=Math.floor(Math.random()*S.length),L=S[si].cl.length;if(L<400)continue;const kk=260+Math.floor(Math.random()*(L-270)),q=m.gen(si,kk);if(q){q.e+=`<br><small class="mut">${S[si].n}（${S[si].c}）${new Date(S[si].t[kk]*864e5).toISOString().slice(0,10)}</small>`;return q}}
-    return{t:'（出題失敗，請重試）',o:['好'],ans:0,scored:0,n:0,e:'',draw(){}}},end:()=>{const rw=Z.right*PAY.mr;P.w+=rw;save();
-    view(`<div class="stage"><h1>${Z.right>=8?'不錯':'再練'}</h1><div class="say">答對 ${Z.right}/${Z.scored}<br>獎金 <b class="u">+NT$${NT(rw)}</b>　資金 NT$ ${NT(P.w)}</div><div class="opts"><button class="p" data-a="mrq" data-v="${k}">再來 10 題</button><button data-a="mr">換題型</button><button data-a="home">返回</button></div></div>`)}};ask()};
-// ---- 測驗核心 ----
-let Z;
+// ---- 題海：直接 40,000 題，不分測驗 ----
+const TOTAL=40000;let Z;
 function perm(n,seed){const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-A.quiz=async v=>{const ch=String(v);await need(+ch>=7?'I':'');const st=cs(ch),n=BK[ch].length,pm=perm(n,st.seed),ids=[];
-  for(let j=0;j<10;j++)ids.push(pm[(st.cur+j)%n]);st.cur=(st.cur+10)%n;save();
-  Z={title:`第 ${disp(ch)} 章`,N:10,i:0,right:0,scored:0,gen:i=>mkQ(ch,BK[ch][ids[i]]),end:()=>{const st=cs(ch),r=Z.scored?Z.right/Z.scored:1,pass=r>=.8,rw=Z.right*PAY.dma;st.done+=10;st.right+=Z.right;st.best=Math.max(st.best,r);const first=pass&&!st.pass;if(pass)st.pass=true;P.w+=rw;save();
-    view(`<div class="stage"><h1>${pass?'通過':'未通過'}</h1><div class="say">${pass?'':'<small class="mut">沒過就整組重新開始，單題不能重做</small><br>'}答對 ${Z.right}/${Z.scored}（${Math.round(r*100)}%）<br>獎金 <b class="u">+NT$${NT(rw)}</b></div><div class="opts">${first?'<div class="mut">已解鎖下一章</div>':''}<button class="p" data-a="quiz" data-v="${ch}">再來 10 題</button><button data-a="les" data-v="${ch}">重看教學</button><button data-a="dmap">返回課程</button></div></div>`)}};ask()};
-function ask(){const q=Z.q=Z.gen(Z.i);
+function sTypes(f){const T=[];
+  if(own('dma')&&(f==='all'||f==='dma'))T.push({k:'dma',w:3});
+  for(const[k,m]of Object.entries(MRK))if(anyOwn(m.need)&&(f==='all'||m.need.some(id=>PC[id].id===f)))T.push({k:'mr',m:k,w:1});
+  for(const c of COURSES)if(c.id!=='dma'&&(f==='all'||f===c.id))for(const p of c.parts)if(own(p.id)&&p.q)T.push({k:'part',p:p.id,w:1});
+  return T}
+function sq(i,f){const T=sTypes(f);if(!T.length)return null;const R0=Math.random;Math.random=rng((i*40503+7)>>>0);
+  try{const r=rng((Math.imul(i+1,2654435761)>>>0)||1);let x=r()*T.reduce((a,t)=>a+t.w,0),t=T[0];for(const y of T){if((x-=y.w)<0){t=y;break}}
+    if(t.k==='dma'){const ch=['1','2','3','5','6'][Math.floor(r()*5)],row=BK[ch][Math.floor(r()*BK[ch].length)],q=mkQ(ch,row);q.kind='dma';return q}
+    if(t.k==='part'){const p=PM[t.p],j=Math.floor(r()*p.q.length),rw=p.q[j],o2=perm(rw.o.length,i*7+j+1);return{t:rw.t,o:o2.map(z=>rw.o[z]),ans:o2.indexOf(rw.a),scored:1,n:0,e:rw.e+`<br><small class="mut">${PC[t.p].n}</small>`,draw(){},kind:'part'}}
+    const m=MRK[t.m];for(let z=0;z<600;z++){const si=Math.floor(Math.random()*S.length),L=S[si].cl.length;if(L<400)continue;const kk=260+Math.floor(Math.random()*(L-270)),q=m.gen(si,kk);if(q){q.e+=`<br><small class="mut">${S[si].n}（${S[si].c}）${new Date(S[si].t[kk]*864e5).toISOString().slice(0,10)}</small>`;q.kind='mr';return q}}
+    return null}finally{Math.random=R0}}
+A.sea=()=>{tab('sea');if(!own('dma'))return view('<div class="card">先到商店買「雙均線」。</div><button class="p" data-a="shop" style="width:100%">去商店</button>');
+  const s=P.s,f=P.f||'all',L=[['all','全部'],['dma','雙均線'],...COURSES.filter(c=>c.id!=='dma'&&cown(c)).map(c=>[c.id,c.n])],tot=s.right+s.wrong,c=me();
+  view(`<div class="hero"><small>題海　${rank(s.right)}</small><div class="big">${NT(s.qi)} / ${NT(TOTAL)}</div><div class="bar" style="margin:8px 0"><i style="width:${s.qi/TOTAL*100}%"></i></div><small>答對 ${NT(s.right)}　答錯 ${NT(s.wrong)}　正確率 ${tot?Math.round(s.right/tot*100):0}%　累計 +NT$ ${NT(s.earn)}</small></div>
+  <div class="card"><b>範圍</b><div class="chips" style="grid-template-columns:repeat(3,1fr)">${L.map(([k,n])=>`<button data-a="sf" data-v="${k}" class="${f===k?'on':''}">${n}</button>`).join('')}</div><small class="mut" style="display:block;margin-top:8px">答對：雙均線 +${Math.round(PAY.dma*(c.qm.dma??1))}　看圖 +${Math.round(PAY.mr*(c.qm.mr??1))}　單元 +${Math.round(PAY.part*(c.qm.part??1))}${c.wp?`　答錯 −${c.wp}`:''}</small></div>
+  <button class="p" data-a="go2" style="width:100%">${s.qi?'繼續':'開始'}（第 ${NT(s.qi+1)} 題）</button><button data-a="sreset" style="width:100%;margin-top:8px">從第 1 題重新開始</button>`)};
+A.sf=v=>{P.f=v;save();A.sea()};A.prc=v=>{P.f=v;save();A.sea()};
+A.sreset=()=>{if(confirm('從第 1 題重來，統計歸零（資金不變）？')){P.s={qi:0,right:0,wrong:0,streak:0,earn:0};save();A.sea()}};
+A.go2=async()=>{await need('');if(P.s.qi>=TOTAL)return toast('40,000 題已全部完成');Z={gen:()=>sq(P.s.qi,P.f||'all')};ask()};
+function ask(){const q=Z.q=Z.gen();if(!q)return view('<div class="card">這個範圍沒有題目，換一個範圍。</div><button data-a="sea" style="width:100%">返回</button>');
   let cvs='';for(let j=0;j<q.n;j++)cvs+=`${q.labels?`<small class="mut">${q.labels[j]}</small>`:''}<canvas style="height:${q.n>1?140:240}px"></canvas>`;
-  view(`<div class="hd"><span>${Z.title}　${Z.i+1}/${Z.N}</span><span>答對 ${Z.right}/${Z.scored}　<a href="#" class="qx" data-a="quit">放棄</a></span></div><div class="dots">${Array.from({length:Z.N},(_,k)=>`<i class="${k<=Z.i?'on':''}"></i>`).join('')}</div><div class="card">${q.scored?'':'<span class="tag">盤感題・不計分</span>'}<div style="margin:6px 0">${q.t}</div>${cvs}</div>
+  view(`<div class="hd"><span>第 ${NT(P.s.qi+1)} / ${NT(TOTAL)} 題</span><span>NT$ ${NT(P.w)}　<a href="#" class="qx" data-a="sea">離開</a></span></div><div class="bar" style="margin:6px 0 10px"><i style="width:${P.s.qi/TOTAL*100}%"></i></div><div class="card">${q.scored?'':'<span class="tag">不計分</span>'}<div style="margin:6px 0">${q.t}</div>${cvs}</div>
   ${q.num?'<div class="row"><input id="num" type="number" inputmode="numeric" placeholder="股數"><button class="p" data-a="num">送出</button></div>':`<div class="opts">${q.o.map((t,i)=>`<button data-a="pick" data-v="${i}">${t}</button>`).join('')}</div>`}<div id="fb"></div>`);
   document.body.classList.add('bare');q.cv=[...app.querySelectorAll('canvas')];q.draw(q.cv)}
-A.quit=()=>{if(confirm('放棄本次測驗？已作答的題目不計獎金，重做必須從第一題整組重來。'))home()};A.pick=(v,b)=>fin(+v);A.num=()=>{const x=+$('#num').value;if(!x)return;fin(x)};
-function fin(a){const q=Z.q;if(q.done)return;q.done=1;let ok=q.num?Math.abs(a-q.ans)<=1:a===q.ans;
-  if(q.scored){Z.scored++;if(ok)Z.right++}
+A.pick=(v,b)=>fin(+v);A.num=()=>{const x=+$('#num').value;if(!x)return;fin(x)};
+function fin(a){const q=Z.q;if(q.done)return;q.done=1;const ok=q.num?Math.abs(a-q.ans)<=1:a===q.ans,s=P.s,c=me();let note='';s.qi++;
+  if(q.scored){if(ok){const r0=rank(s.right);s.right++;s.streak++;const e=Math.round(PAY[q.kind||'dma']*(c.qm[q.kind||'dma']??1));P.w+=e;s.earn+=e;note=`+NT$${NT(e)}`;
+      if(s.streak%5===0&&c.sb){P.w+=c.sb;s.earn+=c.sb;note+=`　連對 ${s.streak} 題 +NT$${NT(c.sb)}`}if(rank(s.right)!==r0)toast('升級！稱號：'+rank(s.right))}
+    else{s.wrong++;s.streak=0;if(c.wp){const l=Math.min(P.w,c.wp);P.w-=l;note=`−NT$${NT(l)}`}}}
+  save();$('#wl').textContent=' NT$ '+NT(P.w);
   app.querySelectorAll('.opts button').forEach((b,i)=>{b.disabled=true;if(i===q.ans)b.classList.add('ok');else if(i===a)b.classList.add('no')});
   if(q.num)$('#num').disabled=true;if(q.reveal)q.reveal(q.cv);
-  $('#fb').innerHTML=`<div class="fb"><b>${ok?'正確':'錯誤'}</b>${q.num?`（你的答案 ${NT(a)}）`:''}<br>${q.e}</div><button class="p" style="width:100%;margin-top:8px" data-a="nx">${Z.i<Z.N-1?'下一題':'看結果'}</button>`}
-A.nx=()=>{if(++Z.i<Z.N)return ask();Z.end()};
+  $('#fb').innerHTML=`<div class="fb"><b>${ok?'正確':'錯誤'}</b>${note?'　'+note:''}${q.num?`（你的答案 ${NT(a)}）`:''}<br>${q.e}</div><button class="p" style="width:100%;margin-top:8px" data-a="nx">下一題</button>`}
+A.nx=()=>{if(P.s.qi>=TOTAL)return A.sea();ask()};
 
 // ---------- 實盤模擬 ----------
 const TARGET=.10,NB=10,CAP0=1e6,NT_=20;
 let bt=null,G=null,timer=null;
 const tk=p=>p<1000?1:p<5000?5:p<10000?10:p<50000?50:p<100000?100:500;
 const snap=p=>{const t=tk(p);return Math.round(p/t)*t};
-const fee=v=>Math.max(20,Math.round(v*.001425*.6));
+const mod=()=>G&&G.prac?me():NEU,fee=v=>Math.max(20,Math.round(v*.001425*.6*mod().bf));
 A.rules8=async()=>{await need('I');rules8()};
 function rules8(){view(`<h2>實盤模擬　規則</h2><div class="card lt"><p>10 場真實歷史交易日（標的、日期戰後才揭曉），本金 NT$1,000,000，場與場之間資金滾動。10 場總報酬 > +10% 為達標。</p>
   <p>價格依真實 5 分 K 的高低，以台股升降單位逐筆跳動；可做多、放空（當沖），13:25 自動平倉。</p>
@@ -393,10 +496,10 @@ function step(){if(bt.done)return;const A=bt.A,j=A.C.length-1,p=bt.path[bt.ti];
   if(p>A.H[j])A.H[j]=p;if(p<A.L[j])A.L[j]=p;A.C[j]=p;
   const ps=bt.pos;if(ps){if(ps.side>0){if(p<=ps.stop)out(p,'停損');else if(ps.tp&&p>=ps.tp)out(ps.tp,'停利')}else{if(p>=ps.stop)out(p,'停損');else if(ps.tp&&p<=ps.tp)out(ps.tp,'停利')}}
   bt.sd=bt.rb();if(++bt.ti>=NT_){bt.ti=0;if(++bt.bi>=bt.n){bt.done=true;if(bt.pos)out(bt.last,'收盤平倉');clearInterval(timer);timer=null;return endDay()}newBar()}}
-function inn(side){if(bt.pos||bt.done)return;const p=side>0?bt.ask:bt.bid,sh=Math.floor(bt.eq*bt.pct/(p/100*1.003));if(sh<1)return toast('資金不足');
+function inn(side){if(bt.pos||bt.done)return;const p=side>0?bt.ask:bt.bid,amt=Math.min(+$('#amt').value||0,bt.eq),sh=Math.floor(amt/(p/100*1.003));if(sh<1)return toast('下單金額不足以買 1 股');
   const sp=+$('#sl').value/100,tp=+$('#tp').value/100;
   bt.pos={side,sh,p,fee:fee(p/100*sh),stop:snap(side>0?p*(1-sp):p*(1+sp)),tp:tp?snap(side>0?p*(1+tp):p*(1-tp)):0,bar:bt.bi};draw()}
-function out(p,why){const o=bt.pos;if(!o)return;const v=p/100*o.sh,sell=o.side>0?v:o.p/100*o.sh,pnl=(p-o.p)/100*o.sh*o.side-o.fee-fee(v)-sell*.0015;
+function out(p,why){const o=bt.pos;if(!o)return;const v=p/100*o.sh,sell=o.side>0?v:o.p/100*o.sh,pl0=(p-o.p)/100*o.sh*o.side-o.fee-fee(v)-sell*.0015,pnl=pl0>0?pl0*mod().gm:pl0*mod().lm;
   bt.eq+=pnl;bt.trades.push({side:o.side,sh:o.sh,in:o.p,out:p,pnl,why,b0:o.bar,b1:bt.bi});bt.pos=null;toast(`${why}：${pnl>=0?'+':''}${NT(pnl)}`);draw()}
 function timeStr(){const m=540+bt.bi*5+Math.floor(bt.ti*5/NT_);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 function ui(){view(`<div class="hd"><span id="b1"></span><span id="b2"></span></div><div class="hd"><b id="px" style="font-size:22px"></b><span id="pl"></span></div>
@@ -404,10 +507,10 @@ function ui(){view(`<div class="hd"><span id="b1"></span><span id="b2"></span></
  <div class="row" style="margin:6px 0">${[['D','日'],['60','1H'],['15','15m'],['5','5m']].map(([k,t])=>`<button data-a="tf" data-v="${k}" id="tf${k}">${t}</button>`).join('')}<button data-a="zm" data-v="-1">−</button><button data-a="zm" data-v="1">＋</button><button data-a="sub" id="sbt">副圖</button></div>
  <div class="dtb"><button data-a="dm" data-v="" id="dm_">游標</button><button data-a="dm" data-v="h" id="dm_h">水平線</button><button data-a="dm" data-v="t" id="dm_t">趨勢線</button><button data-a="dm" data-v="r" id="dm_r">區間框</button><button data-a="du">復原</button><button data-a="dc">清除</button></div><canvas id="cv" style="height:320px"></canvas><div id="ch" class="mut" style="font-size:13px;margin:4px 0"></div>
  <div class="card"><div class="row" style="margin-bottom:8px"><button class="up" data-a="buy">買進</button><button class="dn" data-a="sell">放空</button><button data-a="flat">平倉</button></div>
- <div class="row"><div><small>部位</small><select id="pct"><option value="1">全倉</option><option value=".5">50%</option><option value=".25">25%</option></select></div><div><small>停損 %</small><select id="sl"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option></select></div><div><small>停利 %</small><select id="tp"><option value="0">無</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></div></div><div id="po" class="mut" style="margin-top:6px;font-size:13px"></div></div>
+ <div class="row" style="margin-bottom:6px">${[[".1","10%"],[".25","25%"],[".5","50%"],["1","全部"]].map(([v,t])=>`<button data-a="qa" data-v="${v}">${t}</button>`).join("")}</div><div class="row"><div style="flex:1.6"><small>下單金額 NT$</small><input id="amt" type="number" inputmode="numeric" step="1000"></div><div><small>停損 %</small><select id="sl"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option></select></div><div><small>停利 %</small><select id="tp"><option value="0">無</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></div></div><div id="po" class="mut" style="margin-top:6px;font-size:13px"></div></div>
  <div class="card"><div class="book" id="bk"></div></div>
  <label class="mut" style="display:block;margin-top:8px"><input type="checkbox" id="co" checked style="width:auto"> 教練提示（顯示三時區型態）</label>`);
- document.body.classList.add('bare');$('#cv').onclick=cvClick;$('#pct').onchange=e=>bt.pct=+e.target.value;$('#co').onchange=e=>{bt.coach=e.target.checked;draw()};draw()}
+ document.body.classList.add('bare');$('#cv').onclick=cvClick;$('#amt').value=Math.floor(bt.eq*.25/1000)*1000||Math.floor(bt.eq);$('#co').onchange=e=>{bt.coach=e.target.checked;draw()};draw()}
 function ser(tf){const A=bt.A;if(tf==='5')return{o:A.O,h:A.H,l:A.L,c:A.C};if(tf!=='D')return agg(A,+tf);
   const j0=bt.t0,d=bt.D,h=bt.dh,H=Math.max(...A.H.slice(j0)),L=Math.min(...A.L.slice(j0));
   return{o:[...d.o.slice(0,h),A.O[j0]],h:[...d.h.slice(0,h),H],l:[...d.l.slice(0,h),L],c:[...d.cl.slice(0,h),A.C[A.C.length-1]]}}
@@ -426,7 +529,7 @@ const DRC='#f59e0b';
 function cvClick(e){const m=e.target._m;if(!m||!bt.dm)return;const r=e.target.getBoundingClientRect(),F=ser(bt.tf),L=F.c.length,n=Math.min(L,bt.V),a=L-n,
   i=a+Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-2)/m.st-.5))),pt=[i,m.hi-(e.clientY-r.top-m.T)/m.hm*(m.hi-m.lo)];
   if(bt.dm==='h')bt.dr.push({tf:bt.tf,k:'h',a:pt});else if(bt.pend){bt.dr.push({tf:bt.tf,k:bt.dm,a:bt.pend,b:pt});bt.pend=null}else{bt.pend=pt;toast('再點第二個點')}draw()}
-A.dm=v=>{bt.dm=v;bt.pend=null;draw()};A.du=()=>{const k=bt.dr.map(d=>d.tf).lastIndexOf(bt.tf);if(k>=0)bt.dr.splice(k,1);draw()};A.dc=()=>{bt.dr=bt.dr.filter(d=>d.tf!==bt.tf);draw()};
+A.qa=v=>{$('#amt').value=Math.floor(bt.eq*+v);draw()};A.dm=v=>{bt.dm=v;bt.pend=null;draw()};A.du=()=>{const k=bt.dr.map(d=>d.tf).lastIndexOf(bt.tf);if(k>=0)bt.dr.splice(k,1);draw()};A.dc=()=>{bt.dr=bt.dr.filter(d=>d.tf!==bt.tf);draw()};
 function drawings(F,V,T){const L=F.c.length,a=Math.max(0,L-V);for(const d of bt.dr){if(d.tf!==bt.tf)continue;const[i,p]=d.a;
   if(d.k==='h')T.lines.push({p,c:DRC,i0:i-a,n:1});
   else if(d.k==='t'){const[j,q]=d.b;if(j===i)continue;const sl=(q-p)/(j-i);T.tl=T.tl||[];T.tl.push({i0:i-a,p0:p,i1:L-1-a,p1:p+sl*(L-1-i),c:DRC})}
@@ -441,7 +544,7 @@ function draw(){if(!bt||!$('#cv'))return;const p=bt.last,col=p>bt.prev?'u':p<bt.
   for(const k of['','h','t','r'])$('#dm_'+k).classList.toggle('on',bt.dm===k);$('#sbt').textContent='副圖：'+({kd:'KD',macd:'MACD',rsi:'RSI'}[bt.sub]||'無');$('#ch').innerHTML=bt.coach?['D','60','15'].map((k,i)=>`${['日','1H','15m'][i]}：<b>${SN[stArr(ser(k).c)]}</b>`).join('　'):'';
   const t=tk(p),r=bt.rb||Math.random,rr=rng(bt.ii+bt.bi*131+bt.ti*7+1);let bk='';
   for(let i=0;i<5;i++)bk+=`<div><span>買${i+1} ${fp(bt.bid-i*t)}</span><b>${Math.round(rr()**2*400)+5}</b></div><div><span>賣${i+1} ${fp(bt.ask+i*t)}</span><b>${Math.round(rr()**2*400)+5}</b></div>`;
-  $('#bk').innerHTML=bk;$('#po').textContent=o?`停損 ${fp(o.stop)}${o.tp?`　停利 ${fp(o.tp)}`:''}`:'市價單：買在賣一、放空在買一'}
+  $('#bk').innerHTML=bk;$('#po').textContent=o?`停損 ${fp(o.stop)}${o.tp?`　停利 ${fp(o.tp)}`:''}`:'市價單：買在賣一、放空在買一　本單約 '+NT(Math.floor(Math.min(+$('#amt').value||0,bt.eq)/(bt.ask/100*1.003)))+' 股'}
 A.tf=v=>{bt.tf=v;draw()};A.zm=v=>{bt.V=Math.max(20,Math.min(150,bt.V+(+v>0?-10:10)*1));draw()};
 A.buy=()=>inn(1);A.sell=()=>inn(-1);A.flat=()=>{if(bt.pos)out(bt.pos.side>0?bt.bid:bt.ask,'手動平倉');else toast('目前空手')};
 A.spd=v=>{bt.speed=+v;clearInterval(timer);timer=null;if(bt.speed&&!bt.done)timer=setInterval(()=>{step();draw()},Math.max(15,400/bt.speed));draw()};
