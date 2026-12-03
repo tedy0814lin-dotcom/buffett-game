@@ -28,11 +28,13 @@ function build(){for(let n=0;n<80;n++){
     live:{'1D':liveD,'1H':liveH,'5m':r5.slice(0,L5)},full:{'1D':fullD,'1H':fullH,'5m':r5},L:{'1D':liveD.length,'1H':liveH.length,'5m':L5},f5:f,fd,last0:s.cl[cut]/100,d0:s.day[cut]}}
   return null}
 const bars=(v=B.view)=>B.done?B.c.full[v]:B.c.live[v],liveN=(v=B.view)=>B.c.L[v],D=()=>B.dr[B.view];
+// 股數＝打到停損時虧掉本金的 ap%（多單平分）；不限部位大小（遊戲當作可融資），跳空可能虧超過設定
+const qty=(e,s,n)=>Math.floor(wallet()*B.ap/n/(Math.abs(e-s)||1e9));
 const ps=()=>TFS.flatMap(v=>B.dr[v].filter(d=>d.k==='L'||d.k==='S'));
 function start(){const c=build();if(!c)return toast('資料不足，請稍後再試');B={c,mk:1,view:'5m',dr:EMPTY(),win:{},sel:-1,tool:'move',pend:null,done:false,none:false,ap:B?.ap||.25,sub:''};
   for(const v of TFS){const n=c.L[v];B.win[v]={s:Math.max(0,n-OPEN[v][0]),n:OPEN[v][1]}}render()}
 function render(){const f=!G.prac,vs=wallet();
-  view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a><b>${f?`第 ${G.n+1}/${NB} 題`:`第 ${ST.n+1} 題`}</b><span id="st"></span><span class="sp"></span><select id="bap" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}">使用資金 ${v}%</option>`).join('')}</select><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
+  view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a><b>${f?`第 ${G.n+1}/${NB} 題`:`第 ${ST.n+1} 題`}</b><span id="st"></span><span class="sp"></span><select id="bap" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}">停損＝本金 ${v}%</option>`).join('')}</select><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
 <div class="btb">${TFS.map(v=>`<button data-a="bv" data-v="${v}" id="v${v}">${{'1D':'日','1H':'1H','5m':'5m'}[v]}</button>`).join('')}|${[['move','移動'],['line','／'],['h','─'],['rect','▭'],['L','做多'],['S','做空'],['vp','成交量分布']].map(([k,t])=>`<button data-a="bt" data-v="${k}" id="t${k}" class="${k==='L'?'up':k==='S'?'dn':''}">${t}</button>`).join('')}|<button data-a="bmk" data-v="1" id="mk1">市價進場</button><button data-a="bmk" data-v="0" id="mk0">限價進場</button>|<button data-a="bdel">刪</button><button data-a="bclr">清</button><button data-a="bsub" id="bsb">副圖</button></div>
 <div id="fg"><canvas id="cv"></canvas><div class="zm"><button data-a="bz" data-v="1">−</button><button data-a="bz" data-v="-1">＋</button></div></div><div class="bf"><div class="t" id="bi"></div></div></div>`);
   document.body.classList.add('bare','bt');cv=$('#cv');cx=cv.getContext('2d');RO.disconnect();RO.observe($('#fg'));bind();ui();draw()}
@@ -42,8 +44,8 @@ function ui(){stat();const d=B.done;$('#bap').value=B.ap;$('#bap').disabled=d;$(
 function info(){const a=ps(),sd=D()[B.sel],p=sd&&(sd.k==='L'||sd.k==='S')?sd:a[a.length-1],el=$('#bi');if(B.done){const r=B.res,one=q=>q.R==null?'未觸發':`${q.k==='L'?'做多':'做空'} ${q.status} ${q.R>=0?'+':''}${q.R.toFixed(2)}R`;el.innerHTML=(r.status==='不做'?`你選擇不做。之後 5 個交易日收盤 ${r.move>=0?'+':''}${r.move.toFixed(2)}%`:`<b class="${r.money>=0?'u':'d'}">${r.list.map(one).join('；')}　NT$ ${money(r.money)}</b>`)+`　<small class="mut">${B.c.name} ${B.c.code}　${B.c.date}</small> <button class="p" data-a="bnext">${!G.prac&&G.n>=NB?'看總結':'下一題'}</button>`;return}
   if(B.none){el.textContent='這題不做（按送出看之後走勢）';return}
   if(!p){el.textContent='點「做多／做空」再點圖，預設現價進場；拖上下邊設止盈停損，可在不同週期各下一單';return}
-  const sh=Math.floor(wallet()*B.ap/a.length/(p.e*1.003)),ls=sh*Math.abs(p.e-p.s),gn=sh*Math.abs(p.t-p.e);
-  el.innerHTML=`${p.k==='L'?'做多':'做空'} 進場 ${p.e.toFixed(2)}${p.m?'(市價)':'(限價/停損單)'}　停損 ${p.s.toFixed(2)}（<span class="d">−${NT(ls)}</span>）　止盈 ${p.t.toFixed(2)}（<span class="u">+${NT(gn)}</span>）　約 ${NT(sh)} 股${a.length>1?`　共 ${a.length} 單，金額平分`:''}`}
+  const sh=qty(p.e,p.s,a.length),ls=sh*Math.abs(p.e-p.s),gn=sh*Math.abs(p.t-p.e);
+  el.innerHTML=`${p.k==='L'?'做多':'做空'} 進場 ${p.e.toFixed(2)}${p.m?'(市價)':'(限價/停損單)'}　停損 ${p.s.toFixed(2)}（<span class="d">−${NT(ls)}</span>）　止盈 ${p.t.toFixed(2)}（<span class="u">+${NT(gn)}</span>）　約 ${NT(sh)} 股${a.length>1?`　共 ${a.length} 單，風險平分`:''}`}
 const RO=new ResizeObserver(()=>draw());
 function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint()})}
 function paint(){if(!B||!cv||!cv.isConnected)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}cx.setTransform(dpr,0,0,dpr,0,0);
@@ -124,7 +126,7 @@ function evalTrade(){const a=ps(),c=B.c;if(B.none||!a.length){const f=c.f5;retur
 function ev1(p,n){const c=B.c,L=p.k==='L',sg=L?1:-1,f=c.f5.map(b=>L?b:[-b[0],-b[2],-b[1],-b[3]]),fd=c.fd,e=p.e*sg,s=p.s*sg,t=p.t*sg,last=c.last0*sg,rk=e-s,lim=e<=last,mk=!!p.m||Math.abs(e/last-1)<.0015;let k=-1,px=e;
   if(mk){k=0;px=f[0][0]}else for(let j=0;j<f.length;j++){const b=f[j];if(lim?b[2]<=e:b[1]>=e){k=j;px=lim?Math.min(e,b[0]):Math.max(e,b[0]);break}}
   if(k<0)return{k:p.k,status:'未觸發',R:null};
-  const fin=(v,j,why)=>{const inn=px*sg,out=v*sg,sh=Math.floor(wallet()*B.ap/n/(inn*1.003)),same=fd[k]===fd[j],sell=L?out*sh:inn*sh,gross=(out-inn)*sg*sh,cost=fee(inn*sh)+fee(out*sh)+sell*(same?.0015:.003),raw=gross-cost,m=raw>0?raw*mod().gm:raw*mod().lm;
+  const fin=(v,j,why)=>{const inn=px*sg,out=v*sg,sh=qty(p.e,p.s,n),same=fd[k]===fd[j],sell=L?out*sh:inn*sh,gross=(out-inn)*sg*sh,cost=fee(inn*sh)+fee(out*sh)+sell*(same?.0015:.003),raw=gross-cost,m=raw>0?raw*mod().gm:raw*mod().lm;
     return{k:p.k,status:why,R:(v-px)/rk-(same?.00435:.00585)*Math.abs(px)/rk,money:m,bars:j-k,inn,out}};
   for(let j=k;j<f.length;j++){const b=f[j];if(b[2]<=s)return fin(j===k?s:Math.min(s,b[0]),j,'停損');if(b[1]>=t&&(j>k||b[0]<t))return fin(j===k?t:Math.max(t,b[0]),j,'止盈')}
   const j=f.length-1;return fin(f[j][3],j,'到期平倉')}
