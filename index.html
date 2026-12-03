@@ -176,7 +176,7 @@ function mkQ(ch,r){
     if(sub===0){q.t='虛線右側（最近 8 根 K）內，MA20 與 MA60 發生了什麼？';q.o=['黃金交叉（MA20 由下穿過 MA60 向上）','死亡交叉（MA20 由上穿下）','沒有交叉'];
       const[g,dd]=crosses(s,k,8);q.e=`最近 8 根內：黃金交叉 ${g} 次、死亡交叉 ${dd} 次。`;q.draw=cv=>chart(cv[0],dv(x,k),{mark:dv(x,k).k-7,mt:'← 只看這之後'})}
     else{q.scored=false;q.t=`剛剛出現了${p1===1?'黃金':'死亡'}交叉。猜猜看：之後 10 根 K 的收盤，會比現在高還是低？（盤感題，不計分）`;q.o=['比現在高','比現在低'];
-      const f=s.cl[k+10];q.e=`10 根後收盤 ${fp(f)}（${((f/c-1)*100).toFixed(2)}%），${f>c?'比現在高':'比現在低'}。<br><b>誠實提醒</b>：本遊戲 125 檔台股近 8 年統計——黃金交叉後 10 根上漲機率 53.1%、死亡交叉後 56.5%，隨便一天是 53.3%。交叉本身幾乎沒有預測力，它只是兩條均線位置改變的通知。`;
+      const f=s.cl[k+10];q.e=`10 根後收盤 ${fp(f)}（${((f/c-1)*100).toFixed(2)}%），${f>c?'比現在高':'比現在低'}。`;
       q.reveal=cv=>{const d=dv(x,k,70,10);chart(cv[0],d,{mark:d.k,mt:'作答時點',li:d.c.length-1})}}
   }
   if(ch==='3')Object.assign(q,{t:'現在是哪一種型態？（多頭排列：收盤>MA20>MA60 且 MA20、MA60 都比 5 根前高；空頭排列相反；其他＝盤整）',o:SN,e:'判定：'+det()+`。→ <b>${SN[ans]}</b>`});
@@ -210,7 +210,7 @@ const CH=[null,
   {t:'雙均線的規則：看突破，不看交叉',b:'<b>收盤同時站上 MA20 與 MA60＝偏多（只找多單）；同時跌破兩條＝偏空（只找空單）；夾在兩條線之間＝觀望。</b><br>這和「黃金交叉／死亡交叉」無關——交叉看的是兩條線彼此的位置，突破看的是<b>價格有沒有離開成本區</b>。<br>輔助判讀：均線方向 5 根內變化 >+0.8% 算上彎、<−0.8% 算下彎、±0.25% 內算走平；上彎的線支撐力較強。'}]},
 {t:'交叉',s:'黃金交叉與死亡交叉',
  les:[{t:'兩種交叉',b:'<b>黃金交叉</b>：MA20 由下往上穿過 MA60（前一根 MA20≤MA60，這一根 >）。<br><b>死亡交叉</b>：MA20 由上往下穿過 MA60。',ex:{ch:'2',sub:0,ans:0}},
-  {t:'重要提醒（資料說話）',b:'本系統<b>不用交叉</b>當訊號（交叉是<b>落後</b>訊號，這章只是讓你認得它、知道它為什麼不可靠）。本遊戲 125 檔台股、近 8 年：黃金交叉後 10 根上漲 <b>53.1%</b>、死亡交叉後 <b>56.5%</b>，隨便一天也有 <b>53.3%</b>。<br>結論：交叉≠買賣訊號，只代表兩條均線的相對位置改變。第二章的「盤感題」不計分，讓你親自感受這件事。'}]},
+  {t:'重要提醒',b:'本系統<b>不用交叉</b>當訊號：交叉是<b>落後</b>訊號，只代表兩條均線的相對位置改變。這章的「盤感題」不計分，讓你親自感受。'}]},
 {t:'趨勢型態',s:'多頭排列、空頭排列、盤整',
  les:[{t:'多頭排列＝突破後的強勢確認',b:'<b>收盤 > MA20 > MA60，且兩線都比 5 根前高（上彎）</b>＝價格站上兩條線，而且兩條線也在推升。只考慮做多。',ex:{ch:'3',ans:0}},
   {t:'空頭排列',b:'<b>收盤 < MA20 < MA60，且兩線都比 5 根前低（下彎）</b>。只考慮做空或空手。',ex:{ch:'3',ans:1}},
@@ -233,7 +233,6 @@ const A={};
 const DMA={id:'dma',g:0,n:'雙均線',lv:2,pr:50000,
  intro:'價格同時站上／跌破 MA20 與 MA60，加上型態、風控與多時區。整個遊戲的第一個策略，也是賺錢工具（答對一題 +NT$300）。',
  story:'雙均線的源頭是 Richard Donchian（1905–1993），耶魯大學經濟系畢業，被稱為「趨勢追蹤之父」。他 1930 年代就用兩條均線建立趨勢追蹤系統，1960 年成為 Hayden Stone 商品研究部主管，每週發行《Commodity Trend Timing》，方法是 5 日與 20 日均線。他過世後成立的基金會至今仍用他的系統獲利捐贈給慈善。1963 年，Joseph Granville 的「葛蘭碧八大法則」把重點放在<b>價格與均線的關係</b>：價格由下往上突破上升中的均線，是第一條買進法則——這就是本課的核心。',
- hon:'本遊戲 125 檔台股、約 8 年日線的統計：價格首次同時站上 MA20 與 MA60 之後 10 根，上漲機率 51.8%（11,707 次）；首次同時跌破之後 10 根仍有 52.0% 上漲（10,100 次）；隨便一天是 53.3%。<b>突破本身沒有預測力</b>——它的價值是分辨環境、限制風險（站上只做多、跌破只做空或空手）。',
  parts:[{id:'dma',n:'完整課程：6 章教學＋題庫 4,045 題',pr:50000}]};
 COURSES.unshift(DMA);
 const PM={},PC={};for(const c of COURSES)for(const p of c.parts){PM[p.id]=p;PC[p.id]=c}
@@ -245,7 +244,7 @@ function home(){stopBattle();
   let h=`<h1>盤感商店</h1><div class="card"><div class="hd"><span>資金</span><b style="font-size:20px">NT$ ${NT(P.w)}</b></div><small class="mut">已買策略 ${COURSES.filter(cown).length} 門　傳統 ${tradN()}／現代 ${COURSES.filter(c=>c.g&&cown(c)).length}</small></div>`;
   if(!own('dma'))h+=`<div class="card"><b>開始</b><br>你只有 NT$100,000。先花一半買「雙均線」（NT$50,000），再靠<b>答題</b>與<b>實戰交易</b>賺錢，換更貴的策略。現代策略（SMC、CRT…）要先擁有 ${GATE} 個傳統策略才解鎖。</div>`;
   h+=`<div class="opts"><button class="p" data-a="shop">商店（買策略）</button><button data-a="mine">我的策略（學習・測驗）</button><button data-a="mr">市場解讀（真實圖表答題，每題 +${PAY.mr}）</button><button data-a="prac">單日實戰（用你的資金交易歷史交易日）</button><button data-a="rules8">股神挑戰（固定 100 萬，10 場，>+10%）</button></div>
-  <div class="card"><small class="mut">資料為真實歷史行情，僅供訓練看圖與紀律，過去不代表未來，不構成投資建議。每門策略都附本專案的真實回測結果——多數沒有穩定優勢，請當成工具箱而不是聖杯。<br><a href="#" data-a="reset" style="color:#8b949e">重置進度</a></small></div>`;view(h)}
+  <div class="card"><small class="mut">資料為真實歷史行情，僅供訓練看圖與紀律，過去不代表未來，不構成投資建議。<br><a href="#" data-a="reset" style="color:#8b949e">重置進度</a></small></div>`;view(h)}
 A.reset=()=>{if(confirm('確定清除所有進度與資金？')){localStorage.removeItem('gs2');location.reload()}};
 function start(){home()}
 // ---- 商店 ----
@@ -262,7 +261,7 @@ A.bp=id=>{const p=PM[id],c=PC[id];if(!own('dma')&&id!=='dma')return;if(own(id)||
 function mine(){const L=COURSES.filter(cown);view(`<div class="hd"><h2>我的策略</h2><b>NT$ ${NT(P.w)}</b></div>${L.length?L.map(c=>{const d=c.parts.filter(p=>own(p.id)).length;return `<div class="card ch"><div class="m"><b>${c.n}</b><br><small class="mut">${stars(c.lv)}　已買 ${d}/${c.parts.length} 個階段</small></div><button class="p" data-a="crs" data-v="${c.id}">進入</button></div>`}).join(''):'<div class="card mut">還沒有策略。去商店買第一個。</div>'}<div class="row"><button data-a="shop">商店</button><button data-a="home">返回</button></div>`)}
 A.mine=mine;
 function courseP(id){const c=CBY[id];if(!cown(c))return shop();
-  let h=`<div class="hd"><h2>${c.n}</h2><span class="mut">${stars(c.lv)}</span></div><div class="card lt"><b>起源故事</b><p>${c.story}</p></div><div class="card lt"><b>誠實的回測成績</b><p>${c.hon}</p></div>`;
+  let h=`<div class="hd"><h2>${c.n}</h2><span class="mut">${stars(c.lv)}</span></div><div class="card lt"><b>起源故事</b><p>${c.story}</p></div>`;
   if(id==='dma')h+=dmaList();else for(const p of c.parts){const o=own(p.id),done=P.cp[p.id]&&P.cp[p.id].pass,pre=p.req&&!own(p.req);
     h+=`<div class="card"><div class="hd"><b>${p.n}</b><span class="mut">${o?(done?'✓ 已通過':'已購買'):'NT$ '+NT(p.pr)}</span></div>${o?`<div class="row" style="margin-top:6px"><button class="p" data-a="pl" data-v="${p.id},0">學習</button><button data-a="pq" data-v="${p.id}">測驗${done?'':`（首次通過 +NT$${NT(Math.round(p.pr*.4))}）`}</button></div>`:`<small class="mut">${pre?'需先買前一階段':'未購買'}</small>　<button data-a="shop">去商店</button>`}</div>`}
   h+=`<button data-a="home" style="width:100%">返回首頁</button>`;view(h)}
