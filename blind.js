@@ -5,10 +5,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #fg{flex:1;min-height:0;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}#fg canvas{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
 .bh{display:flex;align-items:center;gap:5px;padding:5px 8px;font-size:12px;white-space:nowrap;overflow:hidden}.bh b{font-size:15px}.bh .sp{flex:1}
 .bh button,.btb button{padding:5px 10px;font-size:12px;border-width:2px;box-shadow:2px 2px 0 #0d0f1a;flex:none;min-width:34px}.btb{display:flex;gap:4px;overflow-x:auto;padding:2px 6px 4px;white-space:nowrap;align-items:center}
-.btb button.on,.bh button.on{background:var(--ac);color:var(--pt)}.bf{padding:5px 8px 7px;font-size:12px;line-height:1.5;display:flex;gap:8px;align-items:center;justify-content:space-between}.bf .t{flex:1}
-.zm{position:absolute;right:62px;bottom:8px;display:flex;gap:6px;z-index:2}.zm button{width:34px;height:34px;padding:0}
+.btb button.on,.bh button.on{background:var(--ac);color:var(--pt)}.bf{height:3.6em;overflow:hidden;padding:4px 8px;font-size:12px;line-height:1.5;display:flex;gap:8px;align-items:center;justify-content:space-between}.bf .t{flex:1}
+.bh select{background:var(--ac);color:var(--pt);border:2px solid #0d0f1a;font:inherit;padding:4px 2px}.zm{position:absolute;right:62px;bottom:8px;display:flex;gap:6px;z-index:2}.zm button{width:34px;height:34px;padding:0}
 </style>`);
-let B=null,cv,cx,GX,drag=null,pinch=null;const ptr=new Map();
+let B=null,cv,cx,GX,drag=null,pinch=null,raf=0;const ptr=new Map();
 const wallet=()=>G.prac?P.w:G.eq,money=v=>(v>=0?'+':'−')+NT(Math.abs(v));
 function aggRows(rows,keys){const out=[];let last=null;for(let i=0;i<rows.length;i++){const r=rows[i];if(keys[i]!==last){out.push(r.slice());last=keys[i]}else{const o=out[out.length-1];if(r[1]>o[1])o[1]=r[1];if(r[2]<o[2])o[2]=r[2];o[3]=r[3];o[4]+=r[4]}}return out}
 function build(){for(let n=0;n<80;n++){
@@ -32,21 +32,23 @@ const lastPos=()=>{for(const v of['5m','1H','1D']){const p=B.dr[v].filter(d=>d.k
 function start(){const c=build();if(!c)return toast('資料不足，請稍後再試');B={c,view:'5m',dr:EMPTY(),win:{},sel:-1,tool:'move',pend:null,done:false,none:false,ap:B?.ap||.25,sub:''};
   for(const v of TFS){const n=c.L[v];B.win[v]={s:Math.max(0,n-OPEN[v][0]),n:OPEN[v][1]}}render()}
 function render(){const f=!G.prac,vs=wallet();
-  view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a><b>${f?`${G.n+1}/${NB}`:'實戰'}</b><span>NT$ <span id="wv">${NT(vs)}</span></span><span class="sp"></span><button data-a="bap" id="bap"></button><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
+  view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a><b>${f?`${G.n+1}/${NB}`:'實戰'}</b><span>NT$ <span id="wv">${NT(vs)}</span></span><span class="sp"></span><select id="bap" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}">${v}%</option>`).join('')}</select><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
 <div class="btb">${TFS.map(v=>`<button data-a="bv" data-v="${v}" id="v${v}">${{'1D':'日','1H':'1H','5m':'5m'}[v]}</button>`).join('')}|${[['move','移動'],['line','／'],['h','─'],['rect','▭'],['L','多框'],['S','空框'],['vp','量分布']].map(([k,t])=>`<button data-a="bt" data-v="${k}" id="t${k}" class="${k==='L'?'up':k==='S'?'dn':''}">${t}</button>`).join('')}|<button data-a="bdel">刪</button><button data-a="bclr">清</button><button data-a="bsub" id="bsb">副圖</button></div>
 <div id="fg"><canvas id="cv"></canvas><div class="zm"><button data-a="bz" data-v="1">−</button><button data-a="bz" data-v="-1">＋</button></div></div><div class="bf"><div class="t" id="bi"></div></div></div>`);
-  document.body.classList.add('bare','bt');cv=$('#cv');cx=cv.getContext('2d');new ResizeObserver(draw).observe($('#fg'));bind();ui();draw()}
-function ui(){const d=B.done;$('#bap').textContent='金額 '+Math.round(B.ap*100)+'%';$('#bap').disabled=d;$('#bno').classList.toggle('on',B.none);$('#bno').disabled=d;$('#bgo').disabled=d||!(B.none||lastPos());$('#bgo').style.display=d?'none':'';
+  document.body.classList.add('bare','bt');cv=$('#cv');cx=cv.getContext('2d');RO.disconnect();RO.observe($('#fg'));bind();ui();draw()}
+function ui(){const d=B.done;$('#bap').value=B.ap;$('#bap').disabled=d;$('#bno').classList.toggle('on',B.none);$('#bno').disabled=d;$('#bgo').disabled=d||!(B.none||lastPos());$('#bgo').style.display=d?'none':'';
   for(const v of TFS)$('#v'+v).classList.toggle('on',B.view===v);for(const t of['move','line','h','rect','L','S','vp'])$('#t'+t).classList.toggle('on',B.tool===t);$('#bsb').textContent='副圖'+({kd:' KD',macd:' MACD',rsi:' RSI'}[B.sub]||'');info()}
 function info(){const p=lastPos(),el=$('#bi');if(B.done){const r=B.res;el.innerHTML=(r.status==='不做'?`你選擇不做。之後 5 個交易日收盤 ${r.move>=0?'+':''}${r.move.toFixed(2)}%`:r.R==null?'未觸發：價格沒有走到你的進場價':`<b class="${r.money>=0?'u':'d'}">${r.status} ${r.R>=0?'+':''}${r.R.toFixed(2)}R　NT$ ${money(r.money)}</b>`)+`　<small class="mut">${B.c.name} ${B.c.code}　${B.c.date}</small> <button class="p" data-a="bnext">${!G.prac&&G.n>=NB?'看總結':'下一題'}</button>`;return}
   if(B.none){el.textContent='這題不做（按送出看之後走勢）';return}
   if(!p){el.textContent='點「多框／空框」再點圖上價位，拖曳框的上下邊設停損止盈';return}
   const sh=Math.floor(wallet()*B.ap/(p.e*1.003)),ls=sh*Math.abs(p.e-p.s),gn=sh*Math.abs(p.t-p.e);
   el.innerHTML=`${p.k==='L'?'多':'空'}單 進場 ${p.e.toFixed(2)}${p.m?'(市價)':''}　停損 ${p.s.toFixed(2)}（<span class="d">−${NT(ls)}</span>）　止盈 ${p.t.toFixed(2)}（<span class="u">+${NT(gn)}</span>）　約 ${NT(sh)} 股`}
-function draw(){if(!B||!cv||!cv.isConnected)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+const RO=new ResizeObserver(()=>draw());
+function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint()})}
+function paint(){if(!B||!cv||!cv.isConnected)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}cx.setTransform(dpr,0,0,dpr,0,0);
   const cs=getComputedStyle(document.body),bg=cs.getPropertyValue('--cv').trim()||'#0f1316';cx.fillStyle=bg;cx.fillRect(0,0,W,H);
   const Bs=bars(),w=B.win[B.view],L=liveN(),pad=56,top=18,vh=H*.11,
-    F={o:Bs.slice(0,L).map(r=>r[0]),h:Bs.slice(0,L).map(r=>r[1]),l:Bs.slice(0,L).map(r=>r[2]),c:Bs.slice(0,L).map(r=>r[3])};globalThis.__sub=B.sub;const T=tools(F,L),sbH=T.sub?H*.2:0,bot=vh+8+sbH,cw=(W-pad)/w.n;
+    ck=B.view+'|'+B.sub+'|'+B.done,CC=(B.ch=B.ch||{})[ck]||(B.ch[ck]=(()=>{const F={o:Bs.slice(0,L).map(r=>r[0]),h:Bs.slice(0,L).map(r=>r[1]),l:Bs.slice(0,L).map(r=>r[2]),c:Bs.slice(0,L).map(r=>r[3])};globalThis.__sub=B.sub;const ma=n=>{const a=new Float64Array(Bs.length).fill(NaN);let s=0;for(let k=0;k<Bs.length;k++){s+=Bs[k][3];if(k>=n)s-=Bs[k-n][3];if(k>=n-1)a[k]=s/n}return a};return{T:tools(F,L),m20:ma(20),m60:ma(60)}})()),T=CC.T,sbH=T.sub?H*.2:0,bot=vh+8+sbH,cw=(W-pad)/w.n;
   const a0=Math.max(0,Math.floor(w.s)),a1=Math.min(Bs.length,Math.ceil(w.s+w.n));let lo=1e15,hi=-1e15,vmax=0;
   for(let k=a0;k<a1;k++){lo=Math.min(lo,Bs[k][2]);hi=Math.max(hi,Bs[k][1]);vmax=Math.max(vmax,Bs[k][4])}if(!isFinite(lo)){lo=90;hi=110}const m=(hi-lo)*.08;lo-=m;hi+=m;
   const X=k=>(k-w.s+.5)*cw,Y=p=>top+(hi-p)/(hi-lo)*(H-top-bot),K=x=>x/cw+w.s-.5,P=y=>hi-(y-top)/(H-top-bot)*(hi-lo);GX={X,Y,K,P,W,H,pad,cw};
@@ -57,7 +59,7 @@ function draw(){if(!B||!cv||!cv.isConnected)return;const W=cv.clientWidth,H=cv.c
   for(let k=a0;k<a1;k++){const b=Bs[k],x=X(k),up=b[3]>=b[0],f=k>=L,col=(up?UP:DN)+(f?'88':'');cx.strokeStyle=cx.fillStyle=col;cx.beginPath();cx.moveTo(x,Y(b[1]));cx.lineTo(x,Y(b[2]));cx.stroke();
     cx.fillRect(x-Math.max(.5,cw*.36),Math.min(Y(b[0]),Y(b[3])),Math.max(1,cw*.72),Math.max(1,Math.abs(Y(b[0])-Y(b[3]))));cx.fillStyle=(up?UP:DN)+'55';const vv=vmax?b[4]/vmax*(vh-4):0;cx.fillRect(x-Math.max(.5,cw*.36),H-vv,Math.max(1,cw*.72),vv)}
   cx.save();cx.beginPath();cx.rect(0,0,W-pad,H);cx.clip();cx.lineWidth=1.5;
-  for(const[n,col]of[[20,C20],[60,C60]]){cx.strokeStyle=col;cx.beginPath();let on=0;for(let k=Math.max(a0,n-1);k<a1;k++){let s=0;for(let j=k-n+1;j<=k;j++)s+=Bs[j][3];const x=X(k),y=Y(s/n);on?cx.lineTo(x,y):cx.moveTo(x,y);on=1}cx.stroke()}
+  for(const[a,col]of[[CC.m20,C20],[CC.m60,C60]]){cx.strokeStyle=col;cx.beginPath();let on=0;for(let k=a0;k<a1;k++){if(!isFinite(a[k]))continue;const x=X(k),y=Y(a[k]);on?cx.lineTo(x,y):cx.moveTo(x,y);on=1}cx.stroke()}
   for(const e of T.ov||[]){cx.strokeStyle=e.c;cx.lineWidth=1.2;cx.beginPath();let on=0;for(let k=a0;k<Math.min(a1,L);k++){const v=e.a[k];if(!isFinite(v)){on=0;continue}on?cx.lineTo(X(k),Y(v)):cx.moveTo(X(k),Y(v));on=1}cx.stroke()}
   for(const l of T.lines||[]){cx.strokeStyle=cx.fillStyle=l.c;cx.setLineDash([5,3]);cx.beginPath();cx.moveTo(X(l.i0||0),Y(l.p));cx.lineTo(W-pad,Y(l.p));cx.stroke();cx.setLineDash([]);cx.fillText(l.t||'',X(l.i0||0)+3,Y(l.p)-5)}
   cx.restore();
@@ -131,7 +133,7 @@ A_.bv=v=>{B.view=v;B.sel=-1;B.pend=null;ui();draw()};A_.bt=v=>{B.tool=v;B.pend=n
 A_.bdel=()=>{if(B.done||B.sel<0)return;D().splice(B.sel,1);B.sel=-1;sync()};A_.bclr=()=>{if(B.done||!D().length)return;B.dr[B.view]=[];B.sel=-1;sync()};
 A_.bz=v=>zoom(+v>0?1.3:1/1.3);
 A_.bsub=()=>{const Ls=['',...['kd','macd','rsi'].filter(k=>own(k+'1'))],i=Ls.indexOf(B.sub);B.sub=Ls[(i+1)%Ls.length];if(Ls.length===1)toast('買 KD／MACD／RSI 策略可開副圖');sync()};
-A_.bap=()=>{const L=[.1,.25,.5,1];B.ap=L[(L.indexOf(B.ap)+1)%4]||.25;sync()};
+A_.bap=v=>{B.ap=+v;sync()};
 A_.bnone=()=>{if(B.done)return;B.none=!B.none;sync()};
 A_.bgo=()=>{if(B.done||!(B.none||lastPos()))return;const r=evalTrade();B.res=r;B.done=true;const m=r.money||0;
   if(G.prac){P.w=Math.max(0,P.w+m);save()}else{G.eq+=m;G.log.push({n:B.c.name+' '+B.c.code,d:B.c.date,pnl:m});G.n++}
