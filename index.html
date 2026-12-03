@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>股神轉生：從零開始</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b0f17;color:#e5e7eb;font:15px/1.55 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+#app{max-width:560px;margin:0 auto;padding:12px 12px 40px}
+h1{font-size:24px;margin:8px 0}h2{font-size:18px;margin:6px 0}small,.mut{color:#8b95a7}
+.card{background:#141a26;border:1px solid #232c3d;border-radius:12px;padding:12px;margin:10px 0}
+button{font:inherit;color:#e5e7eb;background:#1f2a40;border:1px solid #2f3d5a;border-radius:10px;padding:10px 12px;cursor:pointer}
+button:disabled{opacity:.45}button.p{background:#b45309;border-color:#d97706;color:#fff;font-weight:700}
+button.up{background:#b91c1c;border-color:#ef4444}button.dn{background:#15803d;border-color:#22c55e}
+button.on{background:#334a7a;border-color:#60a5fa}
+.opts{display:grid;gap:8px;margin:10px 0}.opts button{text-align:left}
+.ok{background:#14532d!important;border-color:#22c55e!important}.no{background:#7f1d1d!important;border-color:#ef4444!important}
+canvas{width:100%;display:block;background:#0e1420;border-radius:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.stage{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:8px}
+.who{color:#fbbf24;font-weight:700;font-size:18px}.say{font-size:19px;line-height:1.8}.tap{color:#8b95a7;font-size:13px;text-align:right}
+.bar{height:8px;background:#1f2a40;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#d97706}
+.ch{display:flex;gap:10px;align-items:center}.ch .n{font-size:26px;width:34px;text-align:center}.ch .m{flex:1}
+.lock{opacity:.4}.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;background:#334a7a;margin-right:4px}
+.fb{margin-top:8px;padding:10px;border-radius:10px;background:#101828;border:1px solid #2f3d5a}
+.book{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.book div{display:flex;justify-content:space-between;padding:1px 6px;background:#101828;border-radius:4px}
+.hd{display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums;font-size:14px}
+select,input{font:inherit;color:#e5e7eb;background:#101828;border:1px solid #2f3d5a;border-radius:8px;padding:8px;width:100%}
+.u{color:#ef4444}.d{color:#22c55e}.lt p{margin:6px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:20px;z-index:9;display:none}
+</style></head><body><div id="app"></div><div id="toast"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),app=$('#app'),UP='#ef4444',DN='#22c55e',C20='#fbbf24',C60='#60a5fa';
+const fp=c=>(c/100).toFixed(2),NT=n=>Math.round(n).toLocaleString('en-US'),pc=x=>(x*100).toFixed(2)+'%';
+const SN=['多頭排列','空頭排列','盤整'];
+let P;try{P=JSON.parse(localStorage.getItem('gs1'))}catch(e){}
+P=P||{name:'',ch:{},b:{tries:0,best:null,win:false}};
+const save=()=>{try{localStorage.setItem('gs1',JSON.stringify(P))}catch(e){}};
+const ALL=/[?&]all/.test(location.search);
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',1800)};
+const view=h=>{app.innerHTML=h;scrollTo(0,0)};
+app.onclick=e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v,b)};
+
+// ---------- 資料 ----------
+let BK,S,I;
+async function load(name,prog){const r=await fetch('data/'+name+'.json');const len=+r.headers.get('content-length')||0,rd=r.body.getReader(),ch=[];let n=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;prog&&prog(n)}
+  return JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()))}
+async function need(what){
+  if(BK&&S&&(what!=='I'||I))return;
+  view('<div class="stage"><div class="who">載入市場資料中…</div><div class="bar"><i id="pg" style="width:5%"></i></div><small class="mut">首次載入約 3–10MB，之後會快取</small></div>');
+  const pg=v=>{const e=$('#pg');if(e)e.style.width=v+'%'};
+  if(!BK)BK=await load('bank');pg(10);if(!S)S=await load('daily',n=>pg(10+Math.min(40,n/4e5)));pg(50);
+  if(what==='I'&&!I){I=await load('intra',n=>pg(50+Math.min(48,n/2e5)))}
+}
+// 與題庫產生程式完全相同的 SMA（cumsum 差），確保判定一致
+function sma(a,n){const L=a.length,o=new Float64Array(L).fill(NaN),cs=new Float64Array(L+1);for(let i=0;i<L;i++)cs[i+1]=cs[i]+a[i];for(let i=n-1;i<L;i++)o[i]=(cs[i+1]-cs[i+1-n])/n;return o}
+const stt=(c,a,b,ap,bp)=>c>a&&a>b&&a>ap&&b>bp?0:c<a&&a<b&&a<ap&&b<bp?1:2;
+function stArr(cl){const m=sma(cl,20),n=sma(cl,60),k=cl.length-1;return stt(cl[k],m[k],n[k],m[k-5],n[k-5])}
+const pre=s=>{if(!s.m20){s.m20=sma(s.cl,20);s.m60=sma(s.cl,60)}return s};
+function crosses(s,k,n){let g=0,d=0;for(let j=k-n+1;j<=k;j++){const a=s.m20[j-1]-s.m60[j-1],b=s.m20[j]-s.m60[j];if(a<=0&&b>0)g++;else if(a>=0&&b<0)d++}return[g,d]}
+function ip(s){if(s.ud)return s;const N=s.t.length;s.day=new Int32Array(N);s.mod=new Int32Array(N);s.ud=[];s.dstart={};
+  for(let i=0;i<N;i++){const sec=s.t[i]*60+28800,d=Math.floor(sec/86400);s.day[i]=d;s.mod[i]=Math.floor((sec%86400)/60);if(!(d in s.dstart)){s.dstart[d]=i;s.ud.push(d)}}return s}
+const dayCount=(D,d)=>{let lo=0,hi=D.t.length;while(lo<hi){const m=lo+hi>>1;D.t[m]<d?lo=m+1:hi=m}return lo};
+function agg(A,min){const o=[],h=[],l=[],c=[];let last=-1;
+  for(let i=0;i<A.C.length;i++){const key=A.K[i]*10000+Math.floor(A.M[i]/min)*min;
+    if(key!==last){o.push(A.O[i]);h.push(A.H[i]);l.push(A.L[i]);c.push(A.C[i]);last=key}
+    else{const j=c.length-1;if(A.H[i]>h[j])h[j]=A.H[i];if(A.L[i]<l[j])l[j]=A.L[i];c[j]=A.C[i]}}
+  return{o,h,l,c}}
+
+// ---------- 圖 ----------
+function chart(cv,d,o={}){
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const n=d.c.length,R=46,T=8,Bt=6,pw=W-R-2,ph=H-T-Bt,ex=o.lines||[];let lo=1e15,hi=-1e15;
+  for(let i=0;i<n;i++)for(const v of[d.h[i],d.l[i],d.m20[i],d.m60[i]])if(isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v}
+  for(const e of ex){lo=Math.min(lo,e.p);hi=Math.max(hi,e.p)}
+  const pad=(hi-lo)*.06||1;lo-=pad;hi+=pad;
+  const Y=p=>T+(hi-p)/(hi-lo)*ph,st=pw/n,X=i=>2+(i+.5)*st;
+  g.font='10px sans-serif';g.textBaseline='middle';g.lineWidth=1;g.strokeStyle='#243049';g.fillStyle='#8b95a7';
+  for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);g.beginPath();g.moveTo(0,y);g.lineTo(pw+2,y);g.stroke();g.fillText(fp(p),pw+6,y)}
+  const bw=Math.max(1,st*.62);
+  for(let i=0;i<n;i++){g.strokeStyle=g.fillStyle=d.c[i]>=d.o[i]?UP:DN;const x=X(i),y1=Y(d.o[i]),y2=Y(d.c[i]);
+    g.beginPath();g.moveTo(x,Y(d.h[i]));g.lineTo(x,Y(d.l[i]));g.stroke();g.fillRect(x-bw/2,Math.min(y1,y2),bw,Math.max(1,Math.abs(y1-y2)))}
+  for(const[k,col]of[['m20',C20],['m60',C60]]){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();let on=0;
+    for(let i=0;i<n;i++){const v=d[k][i];if(!isFinite(v)){on=0;continue}on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));on=1}g.stroke()}
+  g.lineWidth=1;for(const e of ex){g.strokeStyle=g.fillStyle=e.c;g.setLineDash([5,3]);g.beginPath();g.moveTo(0,Y(e.p));g.lineTo(pw+2,Y(e.p));g.stroke();g.setLineDash([]);g.fillText(e.t+' '+fp(e.p),4,Y(e.p)-7)}
+  if(o.mark!=null){const x=X(o.mark)-st/2;g.strokeStyle='#e5e7eb';g.setLineDash([4,4]);g.beginPath();g.moveTo(x,T);g.lineTo(x,H-Bt);g.stroke();g.setLineDash([]);if(o.mt){g.fillStyle='#e5e7eb';g.fillText(o.mt,x+4,T+6)}}
+  if(!o.nolast){const li=o.li??n-1,y=Y(d.c[li]);g.fillStyle=o.lc||'#374151';g.fillRect(pw+2,y-8,R,16);g.fillStyle='#fff';g.fillText(fp(d.c[li]),pw+5,y)}
+}
+function dv(si,k,n=70,fut=0){const s=pre(S[si]),a=Math.max(0,k-n+1),b=k+1+fut,f=x=>Array.from(x.slice(a,b));
+  return{o:f(s.o),h:f(s.h),l:f(s.l),c:f(s.cl),m20:f(s.m20),m60:f(s.m60),k:k-a}}
+function tail(ser,V){const m20=sma(ser.c,20),m60=sma(ser.c,60),n=ser.c.length,a=Math.max(0,n-V),f=x=>Array.from(x.slice(a));
+  return{o:f(ser.o),h:f(ser.h),l:f(ser.l),c:f(ser.c),m20:f(m20),m60:f(m60)}}
+
+// ---------- 題目 ----------
+function mkQ(ch,r){
+  if(ch==='7')return q7(r);
+  const[x,k,sub,p1,p2,ans]=r,s=pre(S[x]),c=s.cl[k],a=s.m20[k],b=s.m60[k],ap=s.m20[k-5],bp=s.m60[k-5],
+    q={ans,scored:true,n:1,draw:cv=>chart(cv[0],dv(x,k),{})},
+    d$=(i,j)=>((i/j-1)*100).toFixed(2)+'%',T=s.n+'（'+s.c+'）';
+  const det=()=>`收盤 ${fp(c)}、MA20 ${fp(a)}、MA60 ${fp(b)}；MA20 比 5 根前${a>ap?'高':'低'}（${fp(ap)}→${fp(a)}），MA60 比 5 根前${b>bp?'高':'低'}（${fp(bp)}→${fp(b)}）`;
+  if(ch==='1'){
+    if(sub===0)Object.assign(q,{t:'收盤價（最後一根 K）在 MA20（黃線）的上方還是下方？',o:['上方','下方'],e:`收盤 ${fp(c)}，MA20 ${fp(a)}，${c>a?'高':'低'}於 MA20 ${d$(Math.max(c,a),Math.min(c,a))}。`});
+    if(sub===1)Object.assign(q,{t:'MA20（黃線）最近 5 根的方向？（5 根變化 >+0.8% 上彎、<−0.8% 下彎、±0.25% 內走平）',o:['上彎','走平','下彎'],e:`MA20 5 根前 ${fp(ap)} → 現在 ${fp(a)}，變化 ${((a/ap-1)*100).toFixed(2)}%。`});
+    if(sub===2)Object.assign(q,{t:'MA20（黃線）在 MA60（藍線）的上方還是下方？',o:['上方','下方'],e:`MA20 ${fp(a)}，MA60 ${fp(b)}，MA20 ${a>b?'高':'低'}於 MA60。`});
+    if(sub===3)Object.assign(q,{t:'收盤價在 MA60（藍線）的上方還是下方？',o:['上方','下方'],e:`收盤 ${fp(c)}，MA60 ${fp(b)}，${c>b?'高':'低'}於 MA60 ${d$(Math.max(c,b),Math.min(c,b))}。`});
+  }
+  if(ch==='2'){
+    if(sub===0){q.t='虛線右側（最近 8 根 K）內，MA20 與 MA60 發生了什麼？';q.o=['黃金交叉（MA20 由下穿過 MA60 向上）','死亡交叉（MA20 由上穿下）','沒有交叉'];
+      const[g,dd]=crosses(s,k,8);q.e=`最近 8 根內：黃金交叉 ${g} 次、死亡交叉 ${dd} 次。`;q.draw=cv=>chart(cv[0],dv(x,k),{mark:dv(x,k).k-7,mt:'← 只看這之後'})}
+    else{q.scored=false;q.t=`剛剛出現了${p1===1?'黃金':'死亡'}交叉。猜猜看：之後 10 根 K 的收盤，會比現在高還是低？（盤感題，不計分）`;q.o=['比現在高','比現在低'];
+      const f=s.cl[k+10];q.e=`10 根後收盤 ${fp(f)}（${((f/c-1)*100).toFixed(2)}%），${f>c?'比現在高':'比現在低'}。<br><b>誠實提醒</b>：本遊戲 125 檔台股近 8 年統計——黃金交叉後 10 根上漲機率 53.1%、死亡交叉後 56.5%，隨便一天是 53.3%。交叉本身幾乎沒有預測力，它只是「天氣換了」的通知。`;
+      q.reveal=cv=>{const d=dv(x,k,70,10);chart(cv[0],d,{mark:d.k,mt:'作答時點',li:d.c.length-1})}}
+  }
+  if(ch==='3')Object.assign(q,{t:'現在是哪一種型態？（多頭排列：收盤>MA20>MA60 且 MA20、MA60 都比 5 根前高；空頭排列相反；其他＝盤整）',o:SN,e:'判定：'+det()+`。→ <b>${SN[ans]}</b>`});
+  if(ch==='4'){
+    q.t='乖離率＝收盤／MA20−1。依目前的圖，你的決定是？';q.o=['貼近 MA20（多頭排列且乖離 ≤2.5%）：拉回區，可考慮做多','乖離過大（多頭排列且 >5%）：不追高，等拉回','不是多頭排列：不做多'];
+    q.e=`${SN[stt(c,a,b,ap,bp)]}；乖離率 ${((c/a-1)*100).toFixed(2)}%。`}
+  if(ch==='5'){
+    if(sub===0){const tg=Math.max(...s.h.slice(k-19,k+1)),rr=(tg-c)/(c-b);
+      Object.assign(q,{t:'做多計畫：進場＝收盤、停損＝MA60、目標＝近 20 根最高價。盈虧比 RR＝(目標−進場)÷(進場−停損)，落在哪一區？',o:['< 1（不划算）','1 ~ 2（普通）','> 2（划算）'],
+        e:`RR＝(${fp(tg)}−${fp(c)})÷(${fp(c)}−${fp(b)})＝${rr.toFixed(2)}。`,draw:cv=>chart(cv[0],dv(x,k),{lines:[{p:tg,c:'#f472b6',t:'目標'},{p:c,c:'#e5e7eb',t:'進場'},{p:b,c:'#60a5fa',t:'停損'}]})})}
+    else{const n=p1?60:20,[cap,rk]=p2,stop=Math.floor(s.cl.slice(k-n+1,k+1).reduce((u,v)=>u+v,0)/n),risk=Math.floor(cap*rk/100);
+      Object.assign(q,{num:true,t:`本金 NT$${NT(cap)}，單筆最多虧本金的 ${rk}%（＝NT$${NT(risk)}）。進場價＝收盤 ${fp(c)}，停損＝MA${n}（向下取整到 0.01）＝${fp(stop)}。最多可買幾股？（無條件捨去到 1 股，答案允許誤差 ±1 股）`,
+        e:`股數＝風險金額 ÷ 每股風險＝${NT(risk)} ÷ (${fp(c)}−${fp(stop)})＝<b>${NT(ans)}</b> 股。`,draw:cv=>chart(cv[0],dv(x,k),{lines:[{p:stop,c:'#60a5fa',t:'停損'},{p:c,c:'#e5e7eb',t:'進場'}]})})}}
+  if(ch==='6'){const[g,dd]=crosses(s,k,40),dr=cv=>{const d=dv(x,k,60);chart(cv[0],d,{mark:d.k-39,mt:'← 只算虛線右側 40 根'})};q.draw=dr;
+    if(sub===0)Object.assign(q,{t:'數一數：虛線右側 40 根內，MA20 與 MA60 總共交叉幾次？（黃金＋死亡）',o:['0 次','1 次','2 次','3 次以上'],e:`黃金交叉 ${g} 次＋死亡交叉 ${dd} 次＝${g+dd} 次。`});
+    else Object.assign(q,{t:'近 40 根交叉 ≤1 次＝趨勢市、≥3 次＝洗盤季。這張圖適合用雙均線嗎？',o:['適合（交叉少，趨勢清楚）','不適合（交叉多，假訊號多）'],e:`共交叉 ${g+dd} 次。`})}
+  q.e+=`<br><small class="mut">${T}　${new Date(s.t[k]*864e5).toISOString().slice(0,10)}</small>`;return q}
+function q7(r){
+  const[ii,di,p,sub,,ans]=r,s=ip(I[ii]),d=s.ud[di],a0=s.dstart[d],up=a0+p,D=pre(S[s.di]),h=dayCount(D,d),A0=Math.max(0,up-1800),
+    sl=x=>Array.from(x.slice(A0,up+1)),A={O:sl(s.o),H:sl(s.h),L:sl(s.l),C:sl(s.cl),K:sl(s.day),M:sl(s.mod)};
+  const td=[...Array(p+1).keys()].map(i=>a0+i),
+    day={o:[...D.o.slice(0,h),s.o[a0]],h:[...D.h.slice(0,h),Math.max(...td.map(i=>s.h[i]))],l:[...D.l.slice(0,h),Math.min(...td.map(i=>s.l[i]))],c:[...D.cl.slice(0,h),s.cl[up]]},
+    ser=[day,agg(A,60),agg(A,15)],st=ser.map(x=>stArr(x.c)),nm=['日線','1 小時','15 分'];
+  const q={ans,scored:true,n:3,labels:nm,draw:cv=>ser.forEach((x,i)=>chart(cv[i],tail(x,50),{}))};
+  q.t=['日線（含今天未收完的這根）是哪一種型態？','1 小時線是哪一種型態？','15 分線是哪一種型態？','日線與 1 小時線的關係？','日線、1 小時、15 分三個時區的關係？'][sub];
+  q.o=sub<3?SN:sub===3?['都是多頭排列','都是空頭排列','不同步']:['三個都是多頭排列：只做多','三個都是空頭排列：只做空','不同步：觀望'];
+  q.e=`日線：${SN[st[0]]}；1 小時：${SN[st[1]]}；15 分：${SN[st[2]]}。<br><small class="mut">${s.n}　${new Date(d*864e5).toISOString().slice(0,10)} ${String(Math.floor(s.mod[up]/60)).padStart(2,'0')}:${String(s.mod[up]%60).padStart(2,'0')}</small>`;return q}
+
+// ---------- 劇情與教學 ----------
+const CH=[null,
+{t:'重生第一天',s:'K 棒與兩條線',
+ intro:[['系統','2026 年。一位傳奇股神——世人稱他「奧馬哈老先生」——離世的消息傳遍全球。'],['系統','同一晚，台北一間小套房裡，一個年輕人猛然睜開眼睛。'],['你','（我……是誰？不對——我是那個老頭子？！）'],['你','（九十多年的記憶都在：價值、複利、耐心。可這具身體，帳戶只有 NT$100,000。）'],['老陳','小子，發什麼呆？我是老陳，對面券商的老營業員。看盤的第一課：先學會看 K 棒和兩條線。'],['老陳','這個市場說的是另一種語言——均線。八堂課學完，我帶你上「股神之戰」。贏過 10%，天下人都要叫你一聲股神。']],
+ les:[{t:'K 棒與收盤價',b:'每根 K 棒代表一段時間。台股慣例：<b class="u">紅＝收盤高於開盤</b>、<b class="d">綠＝收盤低於開盤</b>。最重要的價格是<b>收盤價</b>。'},
+  {t:'兩條線',b:'<span style="color:#fbbf24"><b>MA20（黃線）</b></span>＝最近 20 根收盤價的平均，代表短期成本。<br><span style="color:#60a5fa"><b>MA60（藍線）</b></span>＝最近 60 根收盤價的平均，代表中期成本。',ex:{ch:'1',sub:0,ans:0}},
+  {t:'三個判讀',b:'① 收盤在均線<b>上方</b>＝多方佔優；下方＝空方佔優。<br>② 均線方向：5 根內變化 >+0.8% 算上彎、<−0.8% 算下彎、±0.25% 內算走平。<br>③ MA20 在 MA60 上方＝短期成本高於中期成本，偏多。'}],
+ out:[['老陳','不錯嘛，看得懂線了。下一課：兩條線「交叉」是怎麼回事。']]},
+{t:'交叉路口',s:'黃金交叉與死亡交叉',
+ intro:[['老陳','兩條線會碰面。一條由下往上穿過另一條，大家叫它黃金交叉。'],['你','（前世我從不看這個……但這一世，我得先聽懂別人在講什麼。）']],
+ les:[{t:'兩種交叉',b:'<b>黃金交叉</b>：MA20 由下往上穿過 MA60（前一根 MA20≤MA60，這一根 >）。<br><b>死亡交叉</b>：MA20 由上往下穿過 MA60。',ex:{ch:'2',sub:0,ans:0}},
+  {t:'重要提醒（資料說話）',b:'交叉是<b>落後</b>訊號。本遊戲 125 檔台股、近 8 年：黃金交叉後 10 根上漲 <b>53.1%</b>、死亡交叉後 <b>56.5%</b>，隨便一天也有 <b>53.3%</b>。<br>結論：交叉≠買賣訊號，只是「換天氣」的通知。第二章的「盤感題」不計分，讓你親自感受這件事。'}],
+ out:[['老陳','記住：交叉不是水晶球。下一課：看「天氣」。']]},
+{t:'三種天氣',s:'多頭、空頭、盤整',
+ intro:[['老陳','市場只有三種天氣：晴、雨、陰。用兩條線，一眼就分得出來。']],
+ les:[{t:'多頭排列（晴）',b:'<b>收盤 > MA20 > MA60，且 MA20、MA60 都比 5 根前高（上彎）</b>。只考慮做多。',ex:{ch:'3',ans:0}},
+  {t:'空頭排列（雨）',b:'<b>收盤 < MA20 < MA60，且兩線都比 5 根前低（下彎）</b>。只考慮做空或空手。',ex:{ch:'3',ans:1}},
+  {t:'盤整（陰）',b:'不符合上面兩者，就是盤整：線纏在一起、方向不一致。少動手。',ex:{ch:'3',ans:2}}],
+ out:[['老陳','天氣分得清，就不會穿著雨衣去曬太陽。']]},
+{t:'別追高',s:'乖離率與拉回',
+ intro:[['老陳','就算是晴天，價格離均線太遠，也容易被拉回來——像橡皮筋。']],
+ les:[{t:'乖離率',b:'<b>乖離率＝收盤 ÷ MA20 − 1</b>。<br>多頭排列且乖離 <b>≤2.5%</b>：貼近均線，是拉回可考慮的區域。<br>多頭排列但乖離 <b>>5%</b>：過熱，不追。<br>不是多頭排列：不做多。（2.5%–5% 是灰區，題目不出。）',ex:{ch:'4',ans:1}}],
+ out:[['老陳','忍住不追，是這行最貴的功夫。']]},
+{t:'先想會虧多少',s:'停損、盈虧比、部位',
+ intro:[['你','（前世我最重視的是不虧錢。這個世界叫它「風控」。）'],['老陳','進場前先問：停在哪？賺幾倍？買幾股？']],
+ les:[{t:'盈虧比 RR',b:'本課設定：<b>進場＝收盤、停損＝MA60、目標＝近 20 根最高價</b>。<br>RR＝(目標−進場)÷(進場−停損)。<1 不划算、1–2 普通、>2 划算。',ex:{ch:'5',sub:0,ans:2}},
+  {t:'部位大小',b:'<b>股數＝(本金×可承受風險%)÷(進場價−停損價)</b>，捨去到整股。<br>例：本金 100 萬、風險 1%＝1 萬；進場 100、停損 95，每股風險 5 → 最多 2,000 股。<br>停損價用 MA 時向下取整到 0.01。'}],
+ out:[['老陳','先決定虧多少，再決定買多少。這是活得久的祕密。']]},
+{t:'洗盤季',s:'盤整時雙均線的陷阱',
+ intro:[['老陳','有些日子，兩條線像麻花一樣纏在一起。這時候照著交叉做，會被打到脫褲子。']],
+ les:[{t:'數交叉',b:'近 40 根內兩線交叉 <b>≤1 次</b>＝趨勢市，雙均線較能用；<b>≥3 次</b>＝洗盤季，假訊號多，少做或空手。',ex:{ch:'6',sub:0,ans:3}},
+  {t:'均線的真正用途',b:'雙均線最大的價值是<b>判斷環境、限制風險</b>，不是預測。分得出趨勢市與洗盤季，已經贏過大多數人。'}],
+ out:[['老陳','最後兩課了。學會「同時看三個時區」，你就能上場。']]},
+{t:'三個時區',s:'日線、1 小時、15 分同向',
+ intro:[['老陳','實盤上，大方向看日線，中間看 1 小時，進場看 15 分。三個時區同向，才有底氣。']],
+ les:[{t:'同向才出手',b:'<b>三個時區都是多頭排列→只做多；都是空頭排列→只做空；不同步→觀望。</b><br>1 小時、15 分線由 5 分 K 從 9:00 起合併而成；日線包含今天尚未收完的這一根。<br>每個時區的型態判定規則與第 3 章完全相同。'}],
+ out:[['老陳','好了，小子。明天開盤，是你的場子。']]},
+{t:'股神之戰',s:'10 場實盤逐筆重播',
+ intro:[['老陳','這是最後一戰：10 場真實的歷史交易日，標的與日期都先不告訴你。'],['老陳','本金 100 萬。10 場打完，總報酬超過 +10%，你就是新一代股神。'],['你','（上輩子我花了幾十年。這一次，十天。）']],
+ les:[],out:[]}];
+const TITLES=['路人','看盤新手','均線學徒','交叉觀察員','天氣預報員','紀律交易員','風控達人','多時區操盤手','準股神'];
+
+// ---------- 畫面 ----------
+const A={};
+const cs=ch=>P.ch[ch]||(P.ch[ch]={cur:0,done:0,right:0,pass:false,best:0,seed:1+Math.floor(Math.random()*1e9)});
+const unlocked=n=>ALL||n===1||(P.ch[n-1]&&P.ch[n-1].pass);
+function home(){
+  const np=Object.values(P.ch).filter(x=>x.pass).length,gs=P.b.win;
+  let h=`<h1>股神轉生</h1><div class="card"><div class="hd"><span>${P.name||'無名氏'}</span><span class="tag">${gs?'股神':TITLES[np]}</span></div><div class="bar"><i style="width:${np/7*100}%"></i></div><small class="mut">已通關 ${np}/7 章教學　題庫 ${BK?Object.keys(BK).filter(k=>k!=='8').reduce((u,k)=>u+BK[k].length,0).toLocaleString():'4,645'} 題 + 800 場戰役</small></div>`;
+  for(let i=1;i<=8;i++){const c=CH[i],st=P.ch[i],ok=unlocked(i);
+    h+=`<div class="card ch ${ok?'':'lock'}"><div class="n">${i<8?(st&&st.pass?'✅':i):'🏆'}</div><div class="m"><b>${c.t}</b><br><small class="mut">${c.s}${st&&i<8?`　最佳 ${Math.round(st.best*100)}%　累計答 ${st.done} 題`:''}${i===8&&P.b.tries?`　挑戰 ${P.b.tries} 次，最佳 ${P.b.best==null?'-':(P.b.best*100).toFixed(1)+'%'}`:''}</small></div>
+    ${ok?`<button class="p" data-a="go" data-v="${i}">${i===8?'開戰':st&&st.pass?'加練':'開始'}</button>`:'🔒'}</div>`}
+  h+=`<div class="card"><small class="mut">本遊戲只為訓練看圖與紀律，資料為真實歷史行情，過去不代表未來，不構成投資建議。<br><a href="#" data-a="reset" style="color:#8b95a7">重置進度</a></small></div>`;view(h)}
+A.reset=()=>{if(confirm('確定清除所有進度？')){localStorage.removeItem('gs1');location.reload()}};
+function dlg(lines,done){let i=0;const f=()=>{if(i>=lines.length)return done();const[w,t]=lines[i++];view(`<div class="stage"><div class="who">${w}</div><div class="say">${t}</div><div class="tap">點一下繼續 ▶ ${i}/${lines.length}</div></div>`);$('.stage').onclick=f};f()}
+function start(){
+  if(!P.name){view('<div class="stage"><h1>股神轉生</h1><div class="say">轉世的你，叫什麼名字？</div><input id="nm" maxlength="12" placeholder="你的名字"><button class="p" data-a="name">進入故事</button></div>');return}
+  home()}
+A.name=()=>{P.name=($('#nm').value||'無名氏').trim();save();A.go('1',null,true)};
+A.go=async(v,_,first)=>{const i=+v,c=CH[i],st=cs(i);
+  await need(i>=7?'I':'');
+  if(i===8){return dlg(c.intro,rules8)}
+  if(!st.done)return dlg(c.intro,()=>lesson(i,0));
+  menu(i)};
+function menu(i){view(`<h2>第 ${i} 章　${CH[i].t}</h2><div class="card"><div class="opts"><button class="p" data-a="quiz" data-v="${i}">開始測驗（10 題，答對 ≥80% 過關）</button><button data-a="les" data-v="${i}">重看教學</button><button data-a="home">返回地圖</button></div></div>`)}
+A.les=v=>lesson(+v,0);A.home=()=>{stopBattle();home()};
+function lesson(i,p){const L=CH[i].les,x=L[p];
+  view(`<small class="mut">第 ${i} 章　${CH[i].t}　教學 ${p+1}/${L.length}</small><div class="card lt"><h2>${x.t}</h2><p>${x.b}</p>${x.ex?'<canvas id="ex" style="height:230px"></canvas><small class="mut">黃線 MA20、藍線 MA60</small>':''}</div>
+  <div class="row"><button data-a="lp" data-v="${i},${p-1}" ${p?'':'disabled'}>上一頁</button><button class="p" data-a="lp" data-v="${i},${p+1}">${p+1<L.length?'下一頁':'去測驗'}</button></div>`);
+  if(x.ex){const e=x.ex,r=BK[e.ch].find(r=>r[5]===e.ans&&(e.sub==null||r[2]===e.sub));const d=dv(r[0],r[1],e.ch==='6'?60:70);
+    const o={};if(e.ch==='6')Object.assign(o,{mark:d.k-39,mt:'40 根'});chart($('#ex'),d,o)}}
+A.lp=v=>{const[i,p]=v.split(',').map(Number);if(p<0)return;if(p>=CH[i].les.length)return A.quiz(i);lesson(i,p)};
+// ---- 測驗 ----
+let Z;
+function perm(n,seed){const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+A.quiz=async v=>{const ch=String(v);await need(+ch>=7?'I':'');const st=cs(ch),n=BK[ch].length,pm=perm(n,st.seed),ids=[];
+  for(let j=0;j<10;j++)ids.push(pm[(st.cur+j)%n]);st.cur=(st.cur+10)%n;save();Z={ch,ids,i:0,right:0,scored:0};ask()};
+function ask(){const q=Z.q=mkQ(Z.ch,BK[Z.ch][Z.ids[Z.i]]);
+  let cvs='';for(let j=0;j<q.n;j++)cvs+=`${q.labels?`<small class="mut">${q.labels[j]}</small>`:''}<canvas style="height:${q.n>1?140:240}px"></canvas>`;
+  view(`<div class="hd"><span>第 ${Z.ch} 章　${Z.i+1}/10</span><span>答對 ${Z.right}/${Z.scored}</span></div><div class="card">${q.scored?'':'<span class="tag">盤感題・不計分</span>'}<div style="margin:6px 0">${q.t}</div>${cvs}</div>
+  ${q.num?'<div class="row"><input id="num" type="number" inputmode="numeric" placeholder="股數"><button class="p" data-a="num">送出</button></div>':`<div class="opts">${q.o.map((t,i)=>`<button data-a="pick" data-v="${i}">${t}</button>`).join('')}</div>`}<div id="fb"></div>`);
+  q.cv=[...app.querySelectorAll('canvas')];q.draw(q.cv)}
+A.pick=(v,b)=>fin(+v);A.num=()=>{const x=+$('#num').value;if(!x)return;fin(x)};
+function fin(a){const q=Z.q;let ok=q.num?Math.abs(a-q.ans)<=1:a===q.ans;
+  if(q.scored){Z.scored++;if(ok)Z.right++}
+  app.querySelectorAll('.opts button').forEach((b,i)=>{b.disabled=true;if(i===q.ans)b.classList.add('ok');else if(i===a)b.classList.add('no')});
+  if(q.num)$('#num').disabled=true;if(q.reveal)q.reveal(q.cv);
+  $('#fb').innerHTML=`<div class="fb"><b>${ok?'✅ 答對了':'❌ 答錯了'}</b>${q.num?`（你的答案 ${NT(a)}）`:''}<br>${q.e}</div><button class="p" style="width:100%;margin-top:8px" data-a="nx">${Z.i<9?'下一題':'看結果'}</button>`}
+A.nx=()=>{if(++Z.i<10)return ask();const st=cs(Z.ch),r=Z.scored?Z.right/Z.scored:1,pass=r>=.8;st.done+=10;st.right+=Z.right;st.best=Math.max(st.best,r);const first=pass&&!st.pass;if(pass)st.pass=true;save();
+  view(`<div class="stage"><h1>${pass?'過關！':'再練一次'}</h1><div class="say">答對 ${Z.right}/${Z.scored}（${Math.round(r*100)}%）</div>
+  <div class="opts">${first&&CH[+Z.ch].out.length?`<button class="p" data-a="out" data-v="${Z.ch}">繼續劇情</button>`:''}<button data-a="quiz" data-v="${Z.ch}">再來 10 題</button><button data-a="les" data-v="${Z.ch}">重看教學</button><button data-a="home">返回地圖</button></div></div>`)};
+A.out=v=>dlg(CH[+v].out,()=>{+v===7?A.go('8'):home()});
+
+// ---------- 股神之戰 ----------
+const TARGET=.10,NB=10,CAP0=1e6,NT_=20;
+let bt=null,G=null,timer=null;
+const tk=p=>p<1000?1:p<5000?5:p<10000?10:p<50000?50:p<100000?100:500;
+const snap=p=>{const t=tk(p);return Math.round(p/t)*t};
+const fee=v=>Math.max(20,Math.round(v*.001425*.6));
+function rules8(){view(`<h2>股神之戰　規則</h2><div class="card lt"><p>🎯 <b>10 場</b>真實歷史交易日（標的、日期戰後才揭曉），本金 <b>NT$1,000,000</b>，場與場之間資金滾動。</p><p>🏆 10 場打完<b>總報酬 > +10%</b> ＝ 股神。</p>
+  <p>📈 價格依真實 5 分 K 的最高最低，以台股<b>升降單位</b>逐筆跳動；可 <b>做多／放空</b>（當沖），收盤前（13:25）自動平倉。</p>
+  <p>💰 成本：手續費 0.1425%×6 折（單邊，最低 20 元）＋ 當沖證交稅 0.15%（賣出方）。市價單成交在最佳買／賣價（買在「賣一」、賣在「買一」）。</p>
+  <p>🧭 可切換 日／1 小時／15 分／5 分線，均線為 MA20／MA60。「教練提示」會顯示三個時區的型態。</p>
+  <p>⚠️ 這是訓練遊戲，不保證任何獲利；真實交易還有滑價、情緒與流動性風險。</p></div><div class="row"><button data-a="home">返回</button><button class="p" data-a="fight">出戰</button></div>`)}
+A.fight=()=>{P.b.tries++;save();G={eq:CAP0,n:0,log:[],eps:[]};const used=new Set();while(G.eps.length<NB){const e=BK['8'][Math.floor(Math.random()*BK['8'].length)];if(!used.has(e+''))used.add(e+''),G.eps.push(e)}nextBattle()};
+function nextBattle(){const[ii,di]=G.eps[G.n],s=ip(I[ii]),day=s.ud[di],a=s.dstart[day],n=(di+1<s.ud.length?s.dstart[s.ud[di+1]]:s.t.length)-a,h0=Math.max(0,a-2600),D=pre(S[s.di]),dh=dayCount(D,day);
+  const sl=x=>Array.from(x.slice(h0,a));
+  bt={s,ii,di,day,a,n,bi:0,ti:0,last:s.o[a],prev:D.cl[dh-1],pos:null,trades:[],eq0:G.eq,eq:G.eq,speed:0,tf:'5',V:60,coach:true,dir:1,path:null,pct:1,
+    A:{O:sl(s.o),H:sl(s.h),L:sl(s.l),C:sl(s.cl),K:sl(s.day),M:sl(s.mod)},t0:a-h0,D,dh,done:false};
+  bt.bid=bt.last-tk(bt.last);bt.ask=bt.last;newBar();ui()}
+function newBar(){const s=bt.s,i=bt.a+bt.bi,o=s.o[i],h=s.h[i],l=s.l[i],c=s.cl[i],r=rng(bt.ii*100003+bt.di*911+bt.bi+7),up=c>=o,
+    f=r()<.7?(up?l:h):(up?h:l),sec=f===l?h:l,W=[o,f,sec,c],dist=[0,1,2].map(j=>Math.abs(W[j+1]-W[j])+1),tot=dist[0]+dist[1]+dist[2],out=[o];
+  let left=NT_-1;for(let j=0;j<3;j++){const cnt=j===2?left:Math.max(1,Math.min(left-(2-j),Math.round((NT_-1)*dist[j]/tot)));left-=cnt;
+    for(let u=1;u<=cnt;u++){const fr=u/cnt;let p=W[j]+(W[j+1]-W[j])*fr;if(u<cnt)p=snap(Math.min(h,Math.max(l,p+(r()-.5)*(h-l)*.3)));else p=W[j+1];out.push(p)}}
+  bt.path=out;bt.rb=r;const A=bt.A;A.O.push(o);A.H.push(o);A.L.push(o);A.C.push(o);A.K.push(bt.day);A.M.push(s.mod[i])}
+function step(){if(bt.done)return;const A=bt.A,j=A.C.length-1,p=bt.path[bt.ti];
+  if(p!==bt.last)bt.dir=p>bt.last?1:-1;bt.last=p;const t=tk(p);if(bt.dir>0){bt.ask=p;bt.bid=p-t}else{bt.bid=p;bt.ask=p+t}
+  if(p>A.H[j])A.H[j]=p;if(p<A.L[j])A.L[j]=p;A.C[j]=p;
+  const ps=bt.pos;if(ps){if(ps.side>0){if(p<=ps.stop)out(p,'停損');else if(ps.tp&&p>=ps.tp)out(ps.tp,'停利')}else{if(p>=ps.stop)out(p,'停損');else if(ps.tp&&p<=ps.tp)out(ps.tp,'停利')}}
+  bt.sd=bt.rb();if(++bt.ti>=NT_){bt.ti=0;if(++bt.bi>=bt.n){bt.done=true;if(bt.pos)out(bt.last,'收盤平倉');clearInterval(timer);timer=null;return endDay()}newBar()}}
+function inn(side){if(bt.pos||bt.done)return;const p=side>0?bt.ask:bt.bid,sh=Math.floor(bt.eq*bt.pct/(p/100*1.003));if(sh<1)return toast('資金不足');
+  const sp=+$('#sl').value/100,tp=+$('#tp').value/100;
+  bt.pos={side,sh,p,fee:fee(p/100*sh),stop:snap(side>0?p*(1-sp):p*(1+sp)),tp:tp?snap(side>0?p*(1+tp):p*(1-tp)):0,bar:bt.bi};draw()}
+function out(p,why){const o=bt.pos;if(!o)return;const v=p/100*o.sh,sell=o.side>0?v:o.p/100*o.sh,pnl=(p-o.p)/100*o.sh*o.side-o.fee-fee(v)-sell*.0015;
+  bt.eq+=pnl;bt.trades.push({side:o.side,sh:o.sh,in:o.p,out:p,pnl,why,b0:o.bar,b1:bt.bi});bt.pos=null;toast(`${why}：${pnl>=0?'+':''}${NT(pnl)}`);draw()}
+function timeStr(){const m=540+bt.bi*5+Math.floor(bt.ti*5/NT_);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function ui(){view(`<div class="hd"><span id="b1"></span><span id="b2"></span></div><div class="hd"><b id="px" style="font-size:22px"></b><span id="pl"></span></div>
+ <div class="row" style="margin:6px 0"><button data-a="spd" data-v="0" id="s0">⏸</button><button data-a="spd" data-v="1" id="s1">1x</button><button data-a="spd" data-v="2" id="s2">2x</button><button data-a="spd" data-v="5" id="s5">5x</button><button data-a="spd" data-v="20" id="s20">20x</button><button data-a="skip">⏭</button></div>
+ <div class="row" style="margin:6px 0">${[['D','日'],['60','1H'],['15','15m'],['5','5m']].map(([k,t])=>`<button data-a="tf" data-v="${k}" id="tf${k}">${t}</button>`).join('')}<button data-a="zm" data-v="-1">−</button><button data-a="zm" data-v="1">＋</button></div>
+ <canvas id="cv" style="height:270px"></canvas><div id="ch" class="mut" style="font-size:13px;margin:4px 0"></div>
+ <div class="card"><div class="row" style="margin-bottom:8px"><button class="up" data-a="buy">買進</button><button class="dn" data-a="sell">放空</button><button data-a="flat">平倉</button></div>
+ <div class="row"><div><small>部位</small><select id="pct"><option value="1">全倉</option><option value=".5">50%</option><option value=".25">25%</option></select></div><div><small>停損 %</small><select id="sl"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option></select></div><div><small>停利 %</small><select id="tp"><option value="0">無</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></div></div><div id="po" class="mut" style="margin-top:6px;font-size:13px"></div></div>
+ <div class="card"><div class="book" id="bk"></div></div>
+ <label class="mut" style="display:block;margin-top:8px"><input type="checkbox" id="co" checked style="width:auto"> 教練提示（顯示三時區型態）</label>`);
+ $('#pct').onchange=e=>bt.pct=+e.target.value;$('#co').onchange=e=>{bt.coach=e.target.checked;draw()};draw()}
+function ser(tf){const A=bt.A;if(tf==='5')return{o:A.O,h:A.H,l:A.L,c:A.C};if(tf!=='D')return agg(A,+tf);
+  const j0=bt.t0,d=bt.D,h=bt.dh,H=Math.max(...A.H.slice(j0)),L=Math.min(...A.L.slice(j0));
+  return{o:[...d.o.slice(0,h),A.O[j0]],h:[...d.h.slice(0,h),H],l:[...d.l.slice(0,h),L],c:[...d.cl.slice(0,h),A.C[A.C.length-1]]}}
+function draw(){if(!bt||!$('#cv'))return;const p=bt.last,col=p>bt.prev?'u':p<bt.prev?'d':'',o=bt.pos;
+  $('#b1').textContent=`第 ${G.n+1}/${NB} 戰　${timeStr()}`;$('#b2').innerHTML=`淨值 ${NT(bt.eq)}　累計 ${((bt.eq/CAP0-1)*100).toFixed(2)}%`;
+  $('#px').className=col;$('#px').textContent=fp(p);const fl=o?(p-o.p)/100*o.sh*o.side:0;
+  $('#pl').innerHTML=o?`${o.side>0?'多':'空'} ${NT(o.sh)} 股 @${fp(o.p)}　浮盈 <b class="${fl>=0?'u':'d'}">${fl>=0?'+':''}${NT(fl)}</b>`:`空手　昨收 ${fp(bt.prev)}`;
+  for(const k of['D','60','15','5'])$('#tf'+k).classList.toggle('on',bt.tf===k);for(const k of[0,1,2,5,20])$('#s'+k).classList.toggle('on',bt.speed===k);
+  const d=tail(ser(bt.tf),bt.V),lines=[];if(o){lines.push({p:o.p,c:'#e5e7eb',t:'成本'},{p:o.stop,c:'#60a5fa',t:'停損'});if(o.tp)lines.push({p:o.tp,c:'#f472b6',t:'停利'})}
+  chart($('#cv'),d,{lines,lc:p>bt.prev?'#b91c1c':p<bt.prev?'#15803d':'#374151'});
+  $('#ch').innerHTML=bt.coach?['D','60','15'].map((k,i)=>`${['日','1H','15m'][i]}：<b>${SN[stArr(ser(k).c)]}</b>`).join('　'):'';
+  const t=tk(p),r=bt.rb||Math.random,rr=rng(bt.ii+bt.bi*131+bt.ti*7+1);let bk='';
+  for(let i=0;i<5;i++)bk+=`<div><span>買${i+1} ${fp(bt.bid-i*t)}</span><b>${Math.round(rr()**2*400)+5}</b></div><div><span>賣${i+1} ${fp(bt.ask+i*t)}</span><b>${Math.round(rr()**2*400)+5}</b></div>`;
+  $('#bk').innerHTML=bk;$('#po').textContent=o?`停損 ${fp(o.stop)}${o.tp?`　停利 ${fp(o.tp)}`:''}`:'市價單：買在賣一、放空在買一'}
+A.tf=v=>{bt.tf=v;draw()};A.zm=v=>{bt.V=Math.max(20,Math.min(150,bt.V+(+v>0?-10:10)*1));draw()};
+A.buy=()=>inn(1);A.sell=()=>inn(-1);A.flat=()=>{if(bt.pos)out(bt.pos.side>0?bt.bid:bt.ask,'手動平倉');else toast('目前空手')};
+A.spd=v=>{bt.speed=+v;clearInterval(timer);timer=null;if(bt.speed&&!bt.done)timer=setInterval(()=>{step();draw()},Math.max(15,400/bt.speed));draw()};
+A.skip=()=>{if(bt.done)return;const b=bt.bi;while(!bt.done&&bt.bi===b)step();draw()};
+function stopBattle(){clearInterval(timer);timer=null}
+function endDay(){const s=bt.s,pnl=bt.eq-bt.eq0;G.eq=bt.eq;G.log.push({n:s.n,d:new Date(bt.day*864e5).toISOString().slice(0,10),pnl,tr:bt.trades});
+  const last=G.n+1>=NB,tr=bt.trades.map(t=>`<div>${t.side>0?'多':'空'} ${NT(t.sh)} 股 ${fp(t.in)}→${fp(t.out)}（${t.why}）<b class="${t.pnl>=0?'u':'d'}">${t.pnl>=0?'+':''}${NT(t.pnl)}</b></div>`).join('')||'<div class="mut">今天沒有交易（空手也是一種實力）</div>';
+  view(`<h2>第 ${G.n+1} 戰結算</h2><div class="card"><div>標的：<b>${s.n}（${s.c}）</b>　${G.log[G.n].d}</div><div>當日損益 <b class="${pnl>=0?'u':'d'}">${pnl>=0?'+':''}${NT(pnl)}</b>（${(pnl/bt.eq0*100).toFixed(2)}%）</div><div>目前淨值 <b>${NT(G.eq)}</b>　累計 ${((G.eq/CAP0-1)*100).toFixed(2)}%</div><hr style="border-color:#232c3d">${tr}</div>
+  <button class="p" style="width:100%" data-a="${last?'final':'nb'}">${last?'看總結':'下一戰'}</button>`)}
+A.nb=()=>{G.n++;nextBattle()};
+function final(){const r=G.eq/CAP0-1,win=r>TARGET;if(P.b.best==null||r>P.b.best)P.b.best=r;if(win)P.b.win=true;save();
+  const rows=G.log.map((x,i)=>`<div class="hd"><span>${i+1}. ${x.n} ${x.d}</span><b class="${x.pnl>=0?'u':'d'}">${x.pnl>=0?'+':''}${NT(x.pnl)}</b></div>`).join('');
+  view(`<div class="stage"><h1>${win?'🏆 你是新一代股神':'差一點點'}</h1><div class="say">總報酬 <b class="${r>=0?'u':'d'}">${(r*100).toFixed(2)}%</b>（門檻 +10%）<br>期末資金 NT$${NT(G.eq)}</div><div class="card">${rows}</div>
+  ${win?`<div class="card lt">${P.name||'無名氏'}，從 NT$100,000 的小套房，到 10 場全勝的戰績——老陳遞上一杯茶：「老先生，歡迎回來。」</div>`:'<div class="card lt">門檻很高，因為真實市場就是這麼難。試試：只在三時區同向時出手、先設好停損、不追高。</div>'}
+  <div class="opts"><button class="p" data-a="fight">${win?'再挑戰一次':'重新挑戰（換 10 場新的日子）'}</button><button data-a="home">返回地圖</button></div></div>`)}
+A.final=final;
+start();
+</script></body></html>
