@@ -6,7 +6,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bh{display:flex;align-items:center;gap:5px;padding:5px 8px;font-size:12px;white-space:nowrap;flex-wrap:wrap;row-gap:4px}.bh b{font-size:15px}.bh .sp{flex:1}
 .bh button,.btb button{padding:5px 10px;font-size:12px;border-width:2px;box-shadow:2px 2px 0 #0d0f1a;flex:none;min-width:34px}.btb{display:flex;gap:4px;overflow-x:auto;padding:2px 6px 4px;white-space:nowrap;align-items:center}
 .btb button.on,.bh button.on{background:var(--ac);color:var(--pt)}.bf{height:3.6em;overflow:hidden;padding:4px 8px;font-size:12px;line-height:1.5;display:flex;gap:8px;align-items:center;justify-content:space-between}.bf .t{flex:1}
-.bh select{flex:none;width:auto;background:var(--s1);color:var(--tx);border:2px solid #e5e7eb;box-shadow:2px 2px 0 #0d0f1a;font:inherit;padding:5px 2px}.btb button.up{background:#3b5b8c;border-color:#3b5b8c;color:#e8f0ff}.btb button.dn{background:#6b4f86;border-color:#6b4f86;color:#f3ecff}#st .u,#bi b.u{color:#8ec5ff}#st .d,#bi b.d{color:#c9b6f2}.zm{position:absolute;right:62px;bottom:8px;display:flex;gap:6px;z-index:2}.zm button{width:34px;height:34px;padding:0}
+.bh select{flex:none;width:auto;background:var(--s1);color:var(--tx);border:2px solid #e5e7eb;box-shadow:2px 2px 0 #0d0f1a;font:inherit;padding:5px 2px}#st .u,#bi b.u{color:#9fb4cc}#st .d,#bi b.d{color:#b8a9cf}.zm{position:absolute;right:62px;bottom:8px;display:flex;gap:6px;z-index:2}.zm button{width:34px;height:34px;padding:0}
 </style>`);
 let ST={n:0,R:0,w:0,l:0},B=null,cv,cx,GX,drag=null,pinch=null,raf=0;const ptr=new Map();
 const wallet=()=>G.prac?P.w:G.eq,money=v=>(v>=0?'+':'−')+NT(Math.abs(v));
@@ -83,9 +83,9 @@ function shape(d,on){const{X,Y}=GX;cx.lineWidth=on?2:1.5;
   if(d.k==='line'){cx.strokeStyle='#5aa9ff';cx.beginPath();cx.moveTo(X(d.a[0]),Y(d.a[1]));cx.lineTo(X(d.b[0]),Y(d.b[1]));cx.stroke()}
   else if(d.k==='rect'){const x=Math.min(X(d.a[0]),X(d.b[0])),y=Math.min(Y(d.a[1]),Y(d.b[1]));cx.fillStyle='rgba(155,123,255,.15)';cx.strokeStyle='#9b7bff';cx.fillRect(x,y,Math.abs(X(d.a[0])-X(d.b[0])),Math.abs(Y(d.a[1])-Y(d.b[1])));cx.strokeRect(x,y,Math.abs(X(d.a[0])-X(d.b[0])),Math.abs(Y(d.a[1])-Y(d.b[1])))}
   else if(d.k==='vp')vp(d);
-  else{const x0=X(d.x0),x1=X(d.x1),ye=Y(d.e),yt=Y(d.t),ys=Y(d.s),r=Math.abs(d.e-d.s),rr=r?Math.abs(d.t-d.e)/r:0,L=d.k==='L';cx.fillStyle='rgba(239,68,68,.25)';cx.fillRect(x0,Math.min(ye,yt),x1-x0,Math.abs(yt-ye));cx.fillStyle='rgba(34,197,94,.25)';cx.fillRect(x0,Math.min(ye,ys),x1-x0,Math.abs(ys-ye));
+  else{const x0=X(d.x0),x1=X(d.x1),ye=Y(d.e),yt=Y(d.t),ys=Y(d.s),r=Math.abs(d.e-d.s),rr=r?Math.abs(d.t-d.e)/r:0,L=d.k==='L';cx.fillStyle='rgba(110,145,185,.28)';cx.fillRect(x0,Math.min(ye,yt),x1-x0,Math.abs(yt-ye));cx.fillStyle='rgba(185,150,115,.28)';cx.fillRect(x0,Math.min(ye,ys),x1-x0,Math.abs(ys-ye));
     cx.strokeStyle='#e5e7eb';cx.beginPath();cx.moveTo(x0,ye);cx.lineTo(x1,ye);cx.stroke();cx.font='12px system-ui';const tx=Math.max(4,x0+4);cx.fillStyle='#e5e7eb';cx.fillText(`${L?"做多":"做空"}${d.m?"・市價":""}  1 : ${rr.toFixed(2)}`,tx,ye+(L?14:-6));
-    cx.fillStyle='#ff9aa8';cx.fillText(`止盈 ${d.t.toFixed(2)}（${(Math.abs(d.t-d.e)/d.e*100).toFixed(2)}%）`,tx,yt+(L?-6:14));cx.fillStyle='#7ee0b5';cx.fillText(`停損 ${d.s.toFixed(2)}（${(r/d.e*100).toFixed(2)}%）`,tx,ys+(L?14:-6))}
+    cx.fillStyle='#b4c8de';cx.fillText(`止盈 ${d.t.toFixed(2)}（${(Math.abs(d.t-d.e)/d.e*100).toFixed(2)}%）`,tx,yt+(L?-6:14));cx.fillStyle='#d8c2a6';cx.fillText(`停損 ${d.s.toFixed(2)}（${(r/d.e*100).toFixed(2)}%）`,tx,ys+(L?14:-6))}
   if(on){cx.fillStyle='#f59e0b';for(const[,x,y]of handles(d)){cx.beginPath();cx.arc(x,y,7,0,7);cx.fill()}}}
 function vp(d){const{X,Y}=GX,Bs=bars(),a=Math.max(0,Math.round(Math.min(d.x0,d.x1))),b=Math.min(Bs.length-1,Math.round(Math.max(d.x0,d.x1)));if(b<=a)return;let lo=1e15,hi=-1e15;for(let k=a;k<=b;k++){lo=Math.min(lo,Bs[k][2]);hi=Math.max(hi,Bs[k][1])}
   const N=24,st=(hi-lo)/N||1,v=new Array(N).fill(0);for(let k=a;k<=b;k++){const[,h,l,,vol]=Bs[k],i0=Math.max(0,Math.floor((l-lo)/st)),i1=Math.min(N-1,Math.floor((h-lo)/st));for(let j=i0;j<=i1;j++)v[j]+=vol/(i1-i0+1)}
