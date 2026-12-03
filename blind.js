@@ -140,7 +140,7 @@ A_.bap=v=>{B.ap=+v;sync()};
 A_.bnone=()=>{if(B.done)return;B.none=!B.none;sync()};
 A_.bgo=()=>{if(B.done||!(B.none||ps().length))return;const r=evalTrade();B.res=r;B.done=true;const m=r.money||0;ST.n++;for(const q of r.list||[])if(q.R!=null){ST.R+=q.R;q.R>0?ST.w++:ST.l++}
   if(G.prac){P.w=Math.max(0,P.w+m);save()}else{G.eq+=m;G.log.push({n:B.c.name+' '+B.c.code,d:B.c.date,pnl:m});G.n++}
-  for(const v of TFS){const n=B.c.L[v];B.win[v]={s:Math.max(0,n-50),n:50+Math.min(B.c.full[v].length-n,SHOW[v])+10}}B.view='5m';B.sel=-1;
+  for(const v of TFS){const n=B.c.L[v];B.win[v]={s:Math.max(0,n-50),n:50+Math.min(B.c.full[v].length-n,SHOW[v])+10}}const has=v=>B.dr[v].some(d=>d.k==='L'||d.k==='S');if(!has(B.view))B.view=TFS.find(has)||B.view;B.sel=-1;
   ui();draw()};
 A_.bnext=()=>{if(!G.prac&&G.n>=NB)return A_.final();start()};
 A_.prac=async()=>{tab('prac');await need('I');if(P.w<5000)return view(`<div class="card">資金不足 NT$5,000，無法下單。</div><button class="p" data-a="rb" style="width:100%">破產重來：資金回到 NT$${NT(me().w0)}（已買的策略保留）</button>`);G={prac:1};ST={n:0,R:0,w:0,l:0};B=null;start()};
