@@ -19,6 +19,9 @@ button.on{background:var(--s2);border-color:var(--ac);color:var(--ac2)}
 .opts button.p{background:var(--ac);border-color:var(--ac);color:var(--pt)}
 .opts{display:grid;gap:8px;margin:10px 0}.opts button{text-align:left;padding:12px 14px;background:var(--s1)}
 .ok{background:var(--ok)!important;border-color:#238636!important}.no{background:var(--no)!important;border-color:#da3633!important}
+@media (min-width:800px){#app{max-width:1180px}.gr{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}.tiles{grid-template-columns:repeat(4,1fr)}.cw{display:grid;grid-template-columns:1.25fr 1fr}.cw .bd{padding:10px 14px}.cw .pt{min-height:200px}}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.gr>.card{margin:0}
+body.bt #app{padding:0;max-width:none}#bw{height:100vh;height:100dvh;display:flex;flex-direction:column}.tl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 8px;font-size:12px}.tl b{font-size:20px}.tb{display:flex;gap:4px;overflow-x:auto;padding:2px 6px;white-space:nowrap;align-items:center;color:var(--mu)}.tb button{padding:5px 9px;font-size:12px;border-width:2px;box-shadow:2px 2px 0 #0d0f1a;flex:none;min-width:34px}#cwp{flex:1;min-height:0;position:relative}#cwp canvas{position:absolute;inset:0;height:100%;border-radius:0}#st{padding:4px 8px 6px;font-size:12px;line-height:1.5}
 canvas{width:100%;display:block;background:var(--cv);border:1px solid var(--bd);border-radius:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
 .stage{min-height:50vh;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:8px}
@@ -88,7 +91,7 @@ const save=()=>{try{localStorage.setItem('gs2',JSON.stringify(P))}catch(e){}};
 const ALL=/[?&]all/.test(location.search);if(ALL&&P.w<1e7)P.w=1e7;
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',1800)};
-const view=(h,keep)=>{const y=scrollY;app.innerHTML=h;document.body.classList.remove('bare');$('#wl').textContent=' NT$ '+NT(P.w);scrollTo(0,keep?y:0)};
+const view=(h,keep)=>{const y=scrollY;app.innerHTML=h;document.body.classList.remove('bare','bt');$('#wl').textContent=' NT$ '+NT(P.w);scrollTo(0,keep?y:0)};
 const tab=t=>document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.a===t));
 $('#nav').onclick=app.onclick=e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v,b)};
 
@@ -113,18 +116,18 @@ function crosses(s,k,n){let g=0,d=0;for(let j=k-n+1;j<=k;j++){const a=s.m20[j-1]
 function ip(s){if(s.ud)return s;const N=s.t.length;s.day=new Int32Array(N);s.mod=new Int32Array(N);s.ud=[];s.dstart={};
   for(let i=0;i<N;i++){const sec=s.t[i]*60+28800,d=Math.floor(sec/86400);s.day[i]=d;s.mod[i]=Math.floor((sec%86400)/60);if(!(d in s.dstart)){s.dstart[d]=i;s.ud.push(d)}}return s}
 const dayCount=(D,d)=>{let lo=0,hi=D.t.length;while(lo<hi){const m=lo+hi>>1;D.t[m]<d?lo=m+1:hi=m}return lo};
-function agg(A,min){const o=[],h=[],l=[],c=[];let last=-1;
+function agg(A,min){const o=[],h=[],l=[],c=[],st=[];let last=-1;
   for(let i=0;i<A.C.length;i++){const key=A.K[i]*10000+Math.floor(A.M[i]/min)*min;
-    if(key!==last){o.push(A.O[i]);h.push(A.H[i]);l.push(A.L[i]);c.push(A.C[i]);last=key}
+    if(key!==last){o.push(A.O[i]);h.push(A.H[i]);l.push(A.L[i]);c.push(A.C[i]);st.push(i);last=key}
     else{const j=c.length-1;if(A.H[i]>h[j])h[j]=A.H[i];if(A.L[i]<l[j])l[j]=A.L[i];c[j]=A.C[i]}}
-  return{o,h,l,c}}
+  return{o,h,l,c,s:st}}
 
 // ---------- 圖 ----------
 function chart(cv,d,o={}){
   const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
   const cs=getComputedStyle(cv),V=(k,x)=>cs.getPropertyValue(k).trim()||x,CG=V('--cg','#243049'),CM=V('--cm','#8b95a7'),CF=V('--cf','#e5e7eb'),CU=V('--cu',UP),CD=V('--cd',DN),K20=V('--c20',C20),K60=V('--c60',C60);
-  const ax=o.ax!==false,n=d.c.length,R=ax?46:4,T=16,Bt=6,pw=W-R-2,ph=H-T-Bt,sub=o.sub,hm=sub?Math.round(ph*.64):ph,ex=o.lines||[],mas=o.no?[]:['m20','m60'],ov=o.ov||[],zs=o.zones||[],tls=o.tl||[],bars=o.bars||[],pm=o.pm||[];
+  const ax=o.ax!==false,n=d.c.length,R=ax?46:4,T=16,Bt=6,pw=W-R-2,ph=H-T-Bt,sub=o.sub,hm=sub?Math.round(ph*.64):ph,ex=o.lines||[],mas=o.no?[]:['m20','m60'],ov=o.ov||[],zs=o.zones||[],tls=o.tl||[],bars=o.bars||[],pm=o.pm||[],vps=o.vps||[];
   let lo=1e15,hi=-1e15;const ext=v=>{if(isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v}};
   for(let i=0;i<n;i++){ext(d.h[i]);ext(d.l[i]);for(const k of mas)ext(d[k][i]);for(const e of ov)ext(e.a[i])}
   for(const e of ex)ext(e.p);for(const z of zs){ext(z.lo);ext(z.hi)}for(const b of bars){ext(b.lo);ext(b.hi)}for(const t of tls){ext(t.p0);ext(t.p1)}
@@ -133,6 +136,9 @@ function chart(cv,d,o={}){
   g.font='10px sans-serif';g.textBaseline='middle';g.lineWidth=1;g.strokeStyle=CG;g.fillStyle=CM;
   if(ax)for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);g.beginPath();g.moveTo(0,y);g.lineTo(pw+2,y);g.stroke();g.fillText(fp(p),pw+6,y)}
   for(const z of zs){const x0=X(z.i0)-st/2,x1=X(z.i1)+st/2;g.fillStyle=z.c;g.fillRect(x0,Y(z.hi),x1-x0,Math.max(2,Y(z.lo)-Y(z.hi)));if(z.t){g.fillStyle=CF;g.textAlign='left';g.fillText(z.t,x0+3,Y(z.hi)+8)}}
+  for(const v of vps){const x0=X(v.i0)-st/2,x1=X(v.i1)+st/2,wd=Math.max(20,x1-x0);g.strokeStyle=CM;g.setLineDash([3,3]);g.beginPath();g.moveTo(x0,T);g.lineTo(x0,T+hm);g.moveTo(x1,T);g.lineTo(x1,T+hm);g.stroke();g.setLineDash([]);
+    for(const b of v.bars){g.fillStyle=b.poc?'rgba(250,204,21,.55)':'rgba(96,165,250,.35)';g.fillRect(x0,Y(b.hi)+1,b.w*wd*.9,Math.max(1,Y(b.lo)-Y(b.hi)-1))}
+    g.strokeStyle='#facc15';g.beginPath();g.moveTo(x0,Y(v.poc));g.lineTo(x1,Y(v.poc));g.stroke();g.fillStyle='#facc15';g.fillText('POC '+fp(v.poc),x0+3,Y(v.poc)-7)}
   for(const b of bars){const w=Math.max(2,b.w*pw*(n?.3:.8));g.fillStyle='rgba(139,148,158,.38)';g.fillRect(pw+2-w,Y(b.hi)+1,w,Math.max(1,Y(b.lo)-Y(b.hi)-1))}
   const bw=Math.min(26,Math.max(1,st*.62));
   for(let i=0;i<n;i++){g.strokeStyle=g.fillStyle=d.c[i]>=d.o[i]?CU:CD;const x=X(i),y1=Y(d.o[i]),y2=Y(d.c[i]);
@@ -372,8 +378,8 @@ function partRow(c,p){const o=own(p.id),pr=prc(c,p),need=P.w<pr;
   const b=o?`<button data-a="crs" data-v="${c.id}">進入</button>`:`<button class="p" data-a="bp" data-v="${p.id}" ${need?'disabled':''}>${need?'差 '+NT(pr-P.w):'買 '+NT(pr)}</button>`;
   return `<div class="pr"><span>${c.parts.length>1?p.n:'完整課程'}<small>NT$ ${NT(pr)}${pr!==p.pr?`　<s>${NT(p.pr)}</s>`:''}</small></span>${b}</div>`}
 function shop(keep){tab('shop');let h='';
-  for(const g of[0,1]){h+=`<div class="sec">${g?'現代策略':'傳統策略'}</div>`;
-    for(const c of COURSES.filter(c=>!!c.g===!!g))h+=`<div class="card sc ${g?'m':''}">${cvb(c.id,g)}<div class="t"><b>${c.n}</b><span class="lv">${stars(c.lv)}</span></div><p>${c.intro}</p>${c.parts.map(p=>partRow(c,p)).join('')}</div>`}
+  for(const g of[0,1]){h+=`<div class="sec">${g?'現代策略':'傳統策略'}</div><div class="gr">`;
+    for(const c of COURSES.filter(c=>!!c.g===!!g))h+=`<div class="card sc ${g?'m':''}">${cvb(c.id,g)}<div class="t"><b>${c.n}</b><span class="lv">${stars(c.lv)}</span></div><p>${c.intro}</p>${c.parts.map(p=>partRow(c,p)).join('')}</div>`;h+='</div>'}
   view(h,keep)}
 A.shop=()=>shop();
 A.bp=id=>{const p=PM[id],c=PC[id],pr=prc(c,p);if(own(id)||P.w<pr)return;P.w-=pr;P.own[id]=1;save();toast('已購買：'+(c.parts.length>1?p.n:c.n));shop(1)};
@@ -458,37 +464,30 @@ A.pst=v=>{const st=Math.min(+v,P.w),e=BK['8'][Math.floor(Math.random()*BK['8'].l
 A.fight=()=>{P.b.tries++;save();G={eq:CAP0,cap:CAP0,n:0,log:[],eps:[]};const used=new Set();while(G.eps.length<NB){const e=BK['8'][Math.floor(Math.random()*BK['8'].length)];if(!used.has(e+''))used.add(e+''),G.eps.push(e)}nextBattle()};
 function nextBattle(){const[ii,di]=G.eps[G.n],s=ip(I[ii]),day=s.ud[di],a=s.dstart[day],n=(di+1<s.ud.length?s.dstart[s.ud[di+1]]:s.t.length)-a,h0=Math.max(0,a-2600),D=pre(S[s.di]),dh=dayCount(D,day);
   const sl=x=>Array.from(x.slice(h0,a));
-  bt={pre:null,dr:[],dm:'',pend:null,s,ii,di,day,a,n,bi:0,ti:0,last:s.o[a],prev:D.cl[dh-1],pos:null,trades:[],eq0:G.eq,eq:G.eq,speed:0,tf:'5',V:60,coach:true,dir:1,path:null,pct:1,
-    A:{O:sl(s.o),H:sl(s.h),L:sl(s.l),C:sl(s.cl),K:sl(s.day),M:sl(s.mod)},t0:a-h0,D,dh,done:false};
+  bt={ap:G.ap||.25,lim:null,dr:[],dm:'',pend:null,s,ii,di,day,a,n,bi:0,ti:0,last:s.o[a],prev:D.cl[dh-1],pos:null,trades:[],eq0:G.eq,eq:G.eq,speed:0,tf:'5',V:60,coach:true,dir:1,path:null,pct:1,
+    A:{O:sl(s.o),H:sl(s.h),L:sl(s.l),C:sl(s.cl),K:sl(s.day),M:sl(s.mod),V:sl(s.v)},t0:a-h0,D,dh,done:false};
   bt.bid=bt.last-tk(bt.last);bt.ask=bt.last;newBar();ui()}
 function newBar(){const s=bt.s,i=bt.a+bt.bi,o=s.o[i],h=s.h[i],l=s.l[i],c=s.cl[i],r=rng(bt.ii*100003+bt.di*911+bt.bi+7),up=c>=o,
     f=r()<.7?(up?l:h):(up?h:l),sec=f===l?h:l,W=[o,f,sec,c],dist=[0,1,2].map(j=>Math.abs(W[j+1]-W[j])+1),tot=dist[0]+dist[1]+dist[2],out=[o];
   let left=NT_-1;for(let j=0;j<3;j++){const cnt=j===2?left:Math.max(1,Math.min(left-(2-j),Math.round((NT_-1)*dist[j]/tot)));left-=cnt;
     for(let u=1;u<=cnt;u++){const fr=u/cnt;let p=W[j]+(W[j+1]-W[j])*fr;if(u<cnt)p=snap(Math.min(h,Math.max(l,p+(r()-.5)*(h-l)*.3)));else p=W[j+1];out.push(p)}}
-  bt.path=out;bt.rb=r;const A=bt.A;A.O.push(o);A.H.push(o);A.L.push(o);A.C.push(o);A.K.push(bt.day);A.M.push(s.mod[i])}
+  bt.path=out;bt.rb=r;const A=bt.A;A.O.push(o);A.H.push(o);A.L.push(o);A.C.push(o);A.K.push(bt.day);A.M.push(s.mod[i]);A.V.push(0)}
 function step(){if(bt.done)return;const A=bt.A,j=A.C.length-1,p=bt.path[bt.ti];
   if(p!==bt.last)bt.dir=p>bt.last?1:-1;bt.last=p;const t=tk(p);if(bt.dir>0){bt.ask=p;bt.bid=p-t}else{bt.bid=p;bt.ask=p+t}
-  if(p>A.H[j])A.H[j]=p;if(p<A.L[j])A.L[j]=p;A.C[j]=p;
+  if(p>A.H[j])A.H[j]=p;if(p<A.L[j])A.L[j]=p;A.C[j]=p;A.V[j]=bt.s.v[bt.a+bt.bi]*(bt.ti+1)/NT_;
+  const l=bt.lim;if(l&&!bt.pos&&(l.up?p>=l.p:p<=l.p)){const sh=Math.floor(bt.eq*bt.ap/(l.p/100*1.003));bt.lim=null;if(sh>=1){bt.pos={side:l.side,sh,p:l.p,fee:fee(l.p/100*sh),stop:l.stop,tp:l.tp,bar:bt.bi};toast('限價成交 @'+fp(l.p))}}
   const ps=bt.pos;if(ps){if(ps.side>0){if(p<=ps.stop)out(p,'停損');else if(ps.tp&&p>=ps.tp)out(ps.tp,'停利')}else{if(p>=ps.stop)out(p,'停損');else if(ps.tp&&p<=ps.tp)out(ps.tp,'停利')}}
   bt.sd=bt.rb();if(++bt.ti>=NT_){bt.ti=0;if(++bt.bi>=bt.n){bt.done=true;if(bt.pos)out(bt.last,'收盤平倉');clearInterval(timer);timer=null;return endDay()}newBar()}}
-function preO(side){if(bt.pos||bt.done)return;const p=side>0?bt.ask:bt.bid,sp=+$('#sl').value/100,tp=+$('#tp').value/100;
-  bt.pre={side,stop:snap(side>0?p*(1-sp):p*(1+sp)),tp:tp?snap(side>0?p*(1+tp):p*(1-tp)):snap(side>0?p*1.03:p*.97)};draw()}
-A.ok=()=>{const r=bt.pre;if(!r||bt.pos||bt.done)return;const side=r.side,p=side>0?bt.ask:bt.bid,amt=Math.min(+$('#amt').value||0,bt.eq),sh=Math.floor(amt/(p/100*1.003));
-  if(sh<1)return toast('下單金額不足以買 1 股');if(side>0?(r.stop>=p||r.tp<=p):(r.stop<=p||r.tp>=p))return toast('停損／停利位置已在現價錯誤的一側，請重拉');
-  bt.pos={side,sh,p,fee:fee(p/100*sh),stop:r.stop,tp:r.tp,bar:bt.bi};bt.pre=null;draw()};
-A.no=()=>{bt.pre=null;draw()};
+function enter(side){if(bt.pos||bt.done)return toast('已有持倉');const p=side>0?bt.ask:bt.bid,sh=Math.floor(bt.eq*bt.ap/(p/100*1.003));if(sh<1)return toast('金額不足以買 1 股');
+  bt.pos={side,sh,p,fee:fee(p/100*sh),stop:snap(side>0?p*.99:p*1.01),tp:snap(side>0?p*1.03:p*.97),bar:bt.bi};draw()}
 function out(p,why){const o=bt.pos;if(!o)return;const v=p/100*o.sh,sell=o.side>0?v:o.p/100*o.sh,pl0=(p-o.p)/100*o.sh*o.side-o.fee-fee(v)-sell*.0015,pnl=pl0>0?pl0*mod().gm:pl0*mod().lm;
   bt.eq+=pnl;bt.trades.push({side:o.side,sh:o.sh,in:o.p,out:p,pnl,why,b0:o.bar,b1:bt.bi});bt.pos=null;toast(`${why}：${pnl>=0?'+':''}${NT(pnl)}`);draw()}
 function timeStr(){const m=540+bt.bi*5+Math.floor(bt.ti*5/NT_);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
-function ui(){view(`<div class="hd"><span id="b1"></span><span id="b2"></span></div><div class="hd"><b id="px" style="font-size:22px"></b><span id="pl"></span></div>
- <div class="row" style="margin:6px 0"><button data-a="spd" data-v="0" id="s0">⏸</button><button data-a="spd" data-v="1" id="s1">1x</button><button data-a="spd" data-v="2" id="s2">2x</button><button data-a="spd" data-v="5" id="s5">5x</button><button data-a="spd" data-v="20" id="s20">20x</button><button data-a="skip">⏭</button></div>
- <div class="row" style="margin:6px 0">${[['D','日'],['60','1H'],['15','15m'],['5','5m']].map(([k,t])=>`<button data-a="tf" data-v="${k}" id="tf${k}">${t}</button>`).join('')}<button data-a="zm" data-v="-1">−</button><button data-a="zm" data-v="1">＋</button><button data-a="sub" id="sbt">副圖</button></div>
- <div class="dtb"><button data-a="dm" data-v="" id="dm_">游標</button><button data-a="dm" data-v="h" id="dm_h">水平線</button><button data-a="dm" data-v="t" id="dm_t">趨勢線</button><button data-a="dm" data-v="r" id="dm_r">區間框</button><button data-a="du">復原</button><button data-a="dc">清除</button></div><canvas id="cv" style="height:320px"></canvas><div id="ch" class="mut" style="font-size:13px;margin:4px 0"></div>
- <div class="card"><div class="row" style="margin-bottom:8px"><button class="up" data-a="buy">買進</button><button class="dn" data-a="sell">放空</button><button data-a="flat">平倉</button></div><div class="row" id="cf" style="margin-bottom:8px;display:none"><button class="p" data-a="ok">確認下單</button><button data-a="no">取消</button></div>
- <div class="row" style="margin-bottom:6px">${[[".1","10%"],[".25","25%"],[".5","50%"],["1","全部"]].map(([v,t])=>`<button data-a="qa" data-v="${v}">${t}</button>`).join("")}</div><div class="row"><div style="flex:1.6"><small>下單金額 NT$</small><input id="amt" type="number" inputmode="numeric" step="1000"></div><div><small>預設停損 %</small><select id="sl"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option></select></div><div><small>停利 %</small><select id="tp"><option value="0">無</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></div></div><div id="po" class="mut" style="margin-top:6px;font-size:13px"></div></div>
- <div class="card"><div class="book" id="bk"></div></div>
- <label class="mut" style="display:block;margin-top:8px"><input type="checkbox" id="co" checked style="width:auto"> 教練提示（顯示三時區型態）</label>`);
- document.body.classList.add('bare');$('#cv').onclick=cvClick;dragInit($('#cv'));$('#amt').value=Math.floor(bt.eq*.25/1000)*1000||Math.floor(bt.eq);$('#co').onchange=e=>{bt.coach=e.target.checked;draw()};draw()}
+function ui(){view(`<div id="bw"><div class="tl"><b id="px"></b><span id="b1"></span><span id="b2"></span></div>
+ <div class="tb"><button data-a="spd" data-v="0" id="s0">⏸</button><button data-a="spd" data-v="1" id="s1">1x</button><button data-a="spd" data-v="5" id="s5">5x</button><button data-a="spd" data-v="20" id="s20">20x</button><button data-a="skip">⏭</button>|${[['D','日'],['60','1H'],['15','15m'],['5','5m']].map(([k,t])=>`<button data-a="tf" data-v="${k}" id="tf${k}">${t}</button>`).join('')}<button data-a="zm" data-v="-1">−</button><button data-a="zm" data-v="1">＋</button><button data-a="sub" id="sbt">副圖</button></div>
+ <div class="tb"><button class="up" data-a="buy">多</button><button class="dn" data-a="sell">空</button><button data-a="flat">平</button><button data-a="qa" id="qb"></button>|<button class="up" data-a="dm" data-v="L" id="dm_L">多框</button><button class="dn" data-a="dm" data-v="S" id="dm_S">空框</button><button data-a="dm" data-v="" id="dm_">游標</button><button data-a="dm" data-v="h" id="dm_h">─</button><button data-a="dm" data-v="t" id="dm_t">／</button><button data-a="dm" data-v="r" id="dm_r">▭</button><button data-a="dm" data-v="v" id="dm_v">量分布</button><button data-a="du">↶</button><button data-a="dc">✕</button>|<button data-a="leave">離場</button></div>
+ <div id="cwp"><canvas id="cv"></canvas></div><div id="st"><div id="pl"></div><div id="po" class="mut"></div><div id="ch" class="mut"></div></div></div>`);
+ document.body.classList.add('bare','bt');$('#cv').onclick=cvClick;dragInit($('#cv'));draw()}
 function ser(tf){const A=bt.A;if(tf==='5')return{o:A.O,h:A.H,l:A.L,c:A.C};if(tf!=='D')return agg(A,+tf);
   const j0=bt.t0,d=bt.D,h=bt.dh,H=Math.max(...A.H.slice(j0)),L=Math.min(...A.L.slice(j0));
   return{o:[...d.o.slice(0,h),A.O[j0]],h:[...d.h.slice(0,h),H],l:[...d.l.slice(0,h),L],c:[...d.cl.slice(0,h),A.C[A.C.length-1]]}}
@@ -504,39 +503,47 @@ function tools(F,V){const n=F.c.length,a=Math.max(0,n-V),sl=x=>Array.from(x.slic
   return o}
 A.sub=()=>{const L=['',...['kd','macd','rsi'].filter(k=>own(k+'1'))],i=L.indexOf(bt.sub||'');bt.sub=L[(i+1)%L.length];if(L.length===1)toast('買 KD／MACD／RSI 策略可開副圖');draw()};
 const DRC='#f59e0b';
-function dragInit(cv){const tgt=()=>bt.pos||bt.pre,cur=()=>{const o=tgt();return bt.pos?o.p:(o.side>0?bt.ask:bt.bid)},
-  yy=(e,m)=>e.clientY-cv.getBoundingClientRect().top,Y=(p,m)=>m.T+(m.hi-p)/(m.hi-m.lo)*m.hm;
-  cv.onpointerdown=e=>{const o=tgt(),m=cv._m;if(!o||!m)return;const y=yy(e,m),c=[['stop',Math.abs(y-Y(o.stop,m))]];if(o.tp)c.push(['tp',Math.abs(y-Y(o.tp,m))]);c.sort((a,b)=>a[1]-b[1]);
+function dragInit(cv){const tgt=()=>bt.pos||bt.lim,yy=e=>e.clientY-cv.getBoundingClientRect().top,Y=(p,m)=>m.T+(m.hi-p)/(m.hi-m.lo)*m.hm;
+  cv.onpointerdown=e=>{const o=tgt(),m=cv._m;if(!o||!m)return;const y=yy(e),c=[['stop',Math.abs(y-Y(o.stop,m))]];if(o.tp)c.push(['tp',Math.abs(y-Y(o.tp,m))]);if(bt.lim&&!bt.pos)c.push(['p',Math.abs(y-Y(o.p,m))]);c.sort((a,b)=>a[1]-b[1]);
     if(c[0][1]<28){bt.drag=c[0][0];cv.setPointerCapture(e.pointerId);e.preventDefault()}};
-  cv.onpointermove=e=>{if(!bt.drag)return;const o=tgt(),m=cv._m;if(!o||!m)return;const t=tk(cur()),pr=snap(m.hi-(yy(e,m)-m.T)/m.hm*(m.hi-m.lo)),c=cur(),L=o.side>0;
-    o[bt.drag]=bt.drag==='stop'?(L?Math.min(pr,c-t):Math.max(pr,c+t)):(L?Math.max(pr,c+t):Math.min(pr,c-t));draw()};
+  cv.onpointermove=e=>{if(!bt.drag)return;const o=tgt(),m=cv._m;if(!o||!m)return;const t=tk(o.p),pr=snap(m.hi-(yy(e)-m.T)/m.hm*(m.hi-m.lo)),L=o.side>0;
+    if(bt.drag==='p'){o.p=pr;o.up=pr>(L?bt.ask:bt.bid)}else o[bt.drag]=pr;
+    if(L){o.stop=Math.min(o.stop,o.p-t);o.tp=Math.max(o.tp,o.p+t)}else{o.stop=Math.max(o.stop,o.p+t);o.tp=Math.min(o.tp,o.p-t)}draw()};
   cv.onpointerup=cv.onpointercancel=()=>{if(bt.drag){bt.drag=null;bt.moved=1;setTimeout(()=>bt.moved=0,50)}}}
 function cvClick(e){const m=e.target._m;if(!m||!bt.dm||bt.moved)return;const r=e.target.getBoundingClientRect(),F=ser(bt.tf),L=F.c.length,n=Math.min(L,bt.V),a=L-n,
   i=a+Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-2)/m.st-.5))),pt=[i,m.hi-(e.clientY-r.top-m.T)/m.hm*(m.hi-m.lo)];
+  if(bt.dm==='L'||bt.dm==='S'){const side=bt.dm==='L'?1:-1,P=snap(pt[1]),cu=side>0?bt.ask:bt.bid;bt.dm='';if(bt.pos)return toast('已有持倉');if(Math.abs(P-cu)/cu<=.0015)return enter(side);
+    bt.lim={side,p:P,up:P>cu,stop:snap(side>0?P*.99:P*1.01),tp:snap(side>0?P*1.03:P*.97)};toast('限價單：價格碰到才成交，可拖曳三條線');return draw()}
+  if(bt.dm==='v'&&bt.tf==='D'){bt.dm='';return toast('量分布請在 5m／15m／1H 使用')}
   if(bt.dm==='h')bt.dr.push({tf:bt.tf,k:'h',a:pt});else if(bt.pend){bt.dr.push({tf:bt.tf,k:bt.dm,a:bt.pend,b:pt});bt.pend=null}else{bt.pend=pt;toast('再點第二個點')}draw()}
-A.qa=v=>{$('#amt').value=Math.floor(bt.eq*+v);draw()};A.dm=v=>{bt.dm=v;bt.pend=null;draw()};A.du=()=>{const k=bt.dr.map(d=>d.tf).lastIndexOf(bt.tf);if(k>=0)bt.dr.splice(k,1);draw()};A.dc=()=>{bt.dr=bt.dr.filter(d=>d.tf!==bt.tf);draw()};
+A.qa=()=>{const L=[.1,.25,.5,1];bt.ap=L[(L.indexOf(bt.ap)+1)%4]||.25;G.ap=bt.ap;draw()};A.dm=v=>{bt.dm=v;bt.pend=null;draw()};A.du=()=>{const k=bt.dr.map(d=>d.tf).lastIndexOf(bt.tf);if(k>=0)bt.dr.splice(k,1);draw()};A.dc=()=>{bt.dr=bt.dr.filter(d=>d.tf!==bt.tf);draw()};
 function drawings(F,V,T){const L=F.c.length,a=Math.max(0,L-V);for(const d of bt.dr){if(d.tf!==bt.tf)continue;const[i,p]=d.a;
+  if(d.k==='v'){const[j]=d.b,lo_=Math.min(i,j),hi_=Math.max(i,j),A=bt.A,i0=F.s?F.s[lo_]:lo_,i1=F.s?(hi_+1<F.s.length?F.s[hi_+1]-1:A.C.length-1):hi_;let lo=1e15,hi=-1e15;
+    for(let k=i0;k<=i1;k++){if(A.L[k]<lo)lo=A.L[k];if(A.H[k]>hi)hi=A.H[k]}const K=28,st=(hi-lo)/K||1,w=new Array(K).fill(0);
+    for(let k=i0;k<=i1;k++){const b0=Math.max(0,Math.floor((A.L[k]-lo)/st)),b1=Math.min(K-1,Math.floor((A.H[k]-lo)/st)),v=(A.V[k]||0)/(b1-b0+1);for(let b=b0;b<=b1;b++)w[b]+=v}
+    const mx=Math.max(...w)||1,pi=w.indexOf(mx);T.vps=T.vps||[];T.vps.push({i0:lo_-a,i1:hi_-a,poc:lo+(pi+.5)*st,bars:w.map((x,b)=>({lo:lo+b*st,hi:lo+(b+1)*st,w:x/mx,poc:b===pi}))});continue}
   if(d.k==='h')T.lines.push({p,c:DRC,i0:i-a,n:1});
   else if(d.k==='t'){const[j,q]=d.b;if(j===i)continue;const sl=(q-p)/(j-i);T.tl=T.tl||[];T.tl.push({i0:i-a,p0:p,i1:L-1-a,p1:p+sl*(L-1-i),c:DRC})}
   else{const[j,q]=d.b;T.zones=T.zones||[];T.zones.push({i0:Math.min(i,j)-a,i1:Math.max(i,j)-a,lo:Math.min(p,q),hi:Math.max(p,q),c:'rgba(245,158,11,.16)'})}}}
 function draw(){if(!bt||!$('#cv'))return;const p=bt.last,col=p>bt.prev?'u':p<bt.prev?'d':'',o=bt.pos;
-  $('#b1').textContent=`${G.prac?'單日實戰':`第 ${G.n+1}/${NB} 戰`}　${timeStr()}`;$('#b2').innerHTML=`淨值 ${NT(bt.eq)}　累計 ${((bt.eq/G.cap-1)*100).toFixed(2)}%`;
-  $('#px').className=col;$('#px').textContent=fp(p);const fl=o?(p-o.p)/100*o.sh*o.side:0;
-  $('#pl').innerHTML=o?`${o.side>0?'多':'空'} ${NT(o.sh)} 股 @${fp(o.p)}　浮盈 <b class="${fl>=0?'u':'d'}">${fl>=0?'+':''}${NT(fl)}</b>`:`空手　昨收 ${fp(bt.prev)}`;
-  for(const k of['D','60','15','5'])$('#tf'+k).classList.toggle('on',bt.tf===k);for(const k of[0,1,2,5,20])$('#s'+k).classList.toggle('on',bt.speed===k);
-  const F=ser(bt.tf),d=tail(F,bt.V),T=tools(F,bt.V),lines=T.lines;drawings(F,bt.V,T);const q=o||bt.pre;if(q){const e0=o?o.p:(q.side>0?bt.ask:bt.bid),nn=d.c.length,i0=Math.max(0,nn-14);T.zones=T.zones||[];
-    lines.push({p:e0,c:'#e5e7eb',t:o?'成本':'現價'},{p:q.stop,c:'#60a5fa',t:'停損 ↕'});if(q.tp)lines.push({p:q.tp,c:'#f472b6',t:'停利 ↕'});
-    T.zones.push({i0,i1:nn-1,lo:Math.min(e0,q.stop),hi:Math.max(e0,q.stop),c:'rgba(239,68,68,.18)'});if(q.tp)T.zones.push({i0,i1:nn-1,lo:Math.min(e0,q.tp),hi:Math.max(e0,q.tp),c:'rgba(34,197,94,.18)'})}
-  $('#cf').style.display=bt.pre?'flex':'none';$('#cv').style.touchAction=(bt.pre||bt.pos)?'none':'pan-y';
-  chart($('#cv'),d,{lines,tl:T.tl,ov:T.ov,sub:T.sub,zones:T.zones,bars:T.bars,lc:p>bt.prev?'#b91c1c':p<bt.prev?'#15803d':'#374151'});
-  for(const k of['','h','t','r'])$('#dm_'+k).classList.toggle('on',bt.dm===k);$('#sbt').textContent='副圖：'+({kd:'KD',macd:'MACD',rsi:'RSI'}[bt.sub]||'無');$('#ch').innerHTML=bt.coach?['D','60','15'].map((k,i)=>`${['日','1H','15m'][i]}：<b>${SN[stArr(ser(k).c)]}</b>`).join('　'):'';
-  const t=tk(p),r=bt.rb||Math.random,rr=rng(bt.ii+bt.bi*131+bt.ti*7+1);let bk='';
-  for(let i=0;i<5;i++)bk+=`<div><span>買${i+1} ${fp(bt.bid-i*t)}</span><b>${Math.round(rr()**2*400)+5}</b></div><div><span>賣${i+1} ${fp(bt.ask+i*t)}</span><b>${Math.round(rr()**2*400)+5}</b></div>`;
-  $('#bk').innerHTML=bk;{const q=o||bt.pre;if(q){const e0=o?o.p:(q.side>0?bt.ask:bt.bid),sh=o?o.sh:Math.floor(Math.min(+$('#amt').value||0,bt.eq)/(e0/100*1.003)),ls=sh*Math.abs(e0-q.stop)/100,gn=q.tp?sh*Math.abs(q.tp-e0)/100:0;
-    $('#po').innerHTML=`${o?'':(q.side>0?'買進':'放空')+' '+NT(sh)+' 股　'}停損 ${fp(q.stop)}（<span class="d">−${NT(ls)}</span>）${q.tp?`　停利 ${fp(q.tp)}（<span class="u">+${NT(gn)}</span>）　賺賠比 ${(gn/ls||0).toFixed(1)}`:''}<br><small class="mut">${o?'':'拖曳圖上的藍線（停損）、粉線（停利）調整，再按確認下單'}</small>`}
-  else $('#po').textContent='先填下單金額，按「買進／放空」，再到圖上拉停損停利'}}
+  $('#b1').textContent=`${G.prac?'實戰':`第 ${G.n+1}/${NB} 戰`} ${timeStr()}`;$('#b2').innerHTML=`淨值 ${NT(bt.eq)}　${((bt.eq/G.cap-1)*100).toFixed(2)}%`;
+  $('#px').className=col;$('#px').textContent=fp(p);const fl=o?(p-o.p)/100*o.sh*o.side:0;$('#qb').textContent='金額 '+Math.round(bt.ap*100)+'%';
+  for(const k of['D','60','15','5'])$('#tf'+k).classList.toggle('on',bt.tf===k);for(const k of[0,1,5,20])$('#s'+k).classList.toggle('on',bt.speed===k);
+  const F=ser(bt.tf),d=tail(F,bt.V),T=tools(F,bt.V),lines=T.lines;drawings(F,bt.V,T);
+  const bx=o||bt.lim;if(bx){const o=bx,nn=d.c.length,i0=Math.max(0,nn-14);T.zones=T.zones||[];
+    lines.push({p:o.p,c:'#e5e7eb',t:bt.pos?'成本':'限價 ↕'},{p:o.stop,c:'#60a5fa',t:'停損 ↕'});if(o.tp)lines.push({p:o.tp,c:'#f472b6',t:'停利 ↕'});
+    T.zones.push({i0,i1:nn-1,lo:Math.min(o.p,o.stop),hi:Math.max(o.p,o.stop),c:'rgba(239,68,68,.2)'});if(o.tp)T.zones.push({i0,i1:nn-1,lo:Math.min(o.p,o.tp),hi:Math.max(o.p,o.tp),c:'rgba(34,197,94,.2)'})}
+  $('#cv').style.touchAction=bx?'none':'pan-y';
+  chart($('#cv'),d,{lines,tl:T.tl,ov:T.ov,sub:T.sub,zones:T.zones,bars:T.bars,vps:T.vps,lc:p>bt.prev?'#b91c1c':p<bt.prev?'#15803d':'#374151'});
+  for(const k of['','h','t','r','L','S','v'])$('#dm_'+k).classList.toggle('on',bt.dm===k);$('#sbt').textContent='副圖'+({kd:' KD',macd:' MACD',rsi:' RSI'}[bt.sub]||'');
+  $('#ch').innerHTML=['D','60','15'].map((k,i)=>`${['日','1H','15m'][i]}<b>${SN[stArr(ser(k).c)]}</b>`).join('　');
+  if(o){const ls=o.sh*Math.abs(o.p-o.stop)/100,gn=o.tp?o.sh*Math.abs(o.tp-o.p)/100:0;
+    $('#pl').innerHTML=`${o.side>0?'多':'空'} ${NT(o.sh)} 股 @${fp(o.p)}　浮盈 <b class="${fl>=0?'u':'d'}">${fl>=0?'+':''}${NT(fl)}</b>`;
+    $('#po').innerHTML=`停損 ${fp(o.stop)}（<span class="d">−${NT(ls)}</span>）　停利 ${fp(o.tp)}（<span class="u">+${NT(gn)}</span>）　賺賠比 ${(gn/ls||0).toFixed(1)}`}
+  else if(bt.lim){const l=bt.lim,sh=Math.floor(bt.eq*bt.ap/(l.p/100*1.003));$('#pl').textContent=`${l.side>0?'多':'空'}限價單 ${NT(sh)} 股 @${fp(l.p)}（等價格碰到）`;$('#po').innerHTML=`停損 ${fp(l.stop)}（<span class="d">−${NT(sh*Math.abs(l.p-l.stop)/100)}</span>）　停利 ${fp(l.tp)}（<span class="u">+${NT(sh*Math.abs(l.tp-l.p)/100)}</span>）　按「平」取消`}
+  else{$('#pl').textContent=`空手　昨收 ${fp(bt.prev)}`;$('#po').textContent=`點「多框／空框」再點圖上價位下單（現價附近＝市價），或按「多／空」市價進場；進場後拖曳停損停利線`}}
 A.tf=v=>{bt.tf=v;draw()};A.zm=v=>{bt.V=Math.max(20,Math.min(150,bt.V+(+v>0?-10:10)*1));draw()};
-A.buy=()=>preO(1);A.sell=()=>preO(-1);A.flat=()=>{if(bt.pos)out(bt.pos.side>0?bt.bid:bt.ask,'手動平倉');else toast('目前空手')};
+A.buy=()=>enter(1);A.sell=()=>enter(-1);A.leave=()=>{if(!confirm('離場？持倉以現價平倉，本日直接結算。'))return;if(bt.pos)out(bt.last,'離場平倉');while(!bt.done)step()};A.flat=()=>{if(bt.pos)out(bt.pos.side>0?bt.bid:bt.ask,'手動平倉');else if(bt.lim){bt.lim=null;draw()}else toast('目前空手')};
 A.spd=v=>{bt.speed=+v;clearInterval(timer);timer=null;if(bt.speed&&!bt.done)timer=setInterval(()=>{step();draw()},Math.max(15,400/bt.speed));draw()};
 A.skip=()=>{if(bt.done)return;const b=bt.bi;while(!bt.done&&bt.bi===b)step();draw()};
 function stopBattle(){clearInterval(timer);timer=null}
