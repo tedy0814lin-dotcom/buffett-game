@@ -114,9 +114,6 @@ function mkQ(ch,r){
       q.reveal=cv=>{const d=dv(x,k,70,10);chart(cv[0],d,{mark:d.k,mt:'作答時點',li:d.c.length-1})}}
   }
   if(ch==='3')Object.assign(q,{t:'現在是哪一種型態？（多頭排列：收盤>MA20>MA60 且 MA20、MA60 都比 5 根前高；空頭排列相反；其他＝盤整）',o:SN,e:'判定：'+det()+`。→ <b>${SN[ans]}</b>`});
-  if(ch==='4'){
-    q.t='乖離率＝收盤／MA20−1。依目前的圖，你的決定是？';q.o=['貼近 MA20（多頭排列且乖離 ≤2.5%）：拉回區，可考慮做多','乖離過大（多頭排列且 >5%）：不追高，等拉回','不是多頭排列：不做多'];
-    q.e=`${SN[stt(c,a,b,ap,bp)]}；乖離率 ${((c/a-1)*100).toFixed(2)}%。`}
   if(ch==='5'){
     if(sub===0){const tg=Math.max(...s.h.slice(k-19,k+1)),rr=(tg-c)/(c-b);
       Object.assign(q,{t:'做多計畫：進場＝收盤、停損＝MA60、目標＝近 20 根最高價。盈虧比 RR＝(目標−進場)÷(進場−停損)，落在哪一區？',o:['< 1（不划算）','1 ~ 2（普通）','> 2（划算）'],
@@ -152,8 +149,7 @@ const CH=[null,
  les:[{t:'多頭排列',b:'<b>收盤 > MA20 > MA60，且 MA20、MA60 都比 5 根前高（上彎）</b>。只考慮做多。',ex:{ch:'3',ans:0}},
   {t:'空頭排列',b:'<b>收盤 < MA20 < MA60，且兩線都比 5 根前低（下彎）</b>。只考慮做空或空手。',ex:{ch:'3',ans:1}},
   {t:'盤整',b:'不符合上面兩者，就是盤整：線纏在一起、方向不一致。少動手。',ex:{ch:'3',ans:2}}]},
-{t:'乖離率',s:'拉回與追高',
- les:[{t:'乖離率',b:'<b>乖離率＝收盤 ÷ MA20 − 1</b>。<br>多頭排列且乖離 <b>≤2.5%</b>：貼近均線，是拉回可考慮的區域。<br>多頭排列但乖離 <b>>5%</b>：過熱，不追。<br>不是多頭排列：不做多。（2.5%–5% 是灰區，題目不出。）',ex:{ch:'4',ans:1}}]},
+null,
 {t:'停損與部位',s:'盈虧比、停損、股數',
  les:[{t:'盈虧比 RR',b:'本課設定：<b>進場＝收盤、停損＝MA60、目標＝近 20 根最高價</b>。<br>RR＝(目標−進場)÷(進場−停損)。<1 不划算、1–2 普通、>2 划算。',ex:{ch:'5',sub:0,ans:2}},
   {t:'部位大小',b:'<b>股數＝(本金×可承受風險%)÷(進場價−停損價)</b>，捨去到整股。<br>例：本金 100 萬、風險 1%＝1 萬；進場 100、停損 95，每股風險 5 → 最多 2,000 股。<br>停損價用 MA 時向下取整到 0.01。'}]},
@@ -166,14 +162,14 @@ const CH=[null,
  les:[]}];
 
 // ---------- 畫面 ----------
-const A={};
+const A={},ORDER=[1,2,3,5,6,7,8],disp=i=>ORDER.indexOf(+i)+1;
 const cs=ch=>P.ch[ch]||(P.ch[ch]={cur:0,done:0,right:0,pass:false,best:0,seed:1+Math.floor(Math.random()*1e9)});
-const unlocked=n=>ALL||n===1||(P.ch[n-1]&&P.ch[n-1].pass);
+const unlocked=n=>{const q=ORDER[ORDER.indexOf(n)-1];return ALL||n===1||(P.ch[q]&&P.ch[q].pass)};
 function home(){
   const np=Object.values(P.ch).filter(x=>x.pass).length;
-  let h=`<h1>雙均線盤感訓練</h1><div class="card"><div class="hd"><span>教學通關 ${np}/7</span><span class="mut">題庫 4,645 題 + 800 場歷史交易日</span></div><div class="bar" style="margin-top:6px"><i style="width:${np/7*100}%"></i></div></div>`;
-  for(let i=1;i<=8;i++){const c=CH[i],st=P.ch[i],ok=unlocked(i);
-    h+=`<div class="card ch ${ok?'':'lock'}"><div class="n">${i<8?(st&&st.pass?'✓':i):'實'}</div><div class="m"><b>${c.t}</b><br><small class="mut">${c.s}${st&&i<8?`　最佳 ${Math.round(st.best*100)}%　已答 ${st.done} 題`:''}${i===8&&P.b.tries?`　挑戰 ${P.b.tries} 次，最佳 ${P.b.best==null?'-':(P.b.best*100).toFixed(1)+'%'}`:''}</small></div>
+  let h=`<h1>雙均線盤感訓練</h1><div class="card"><div class="hd"><span>教學通關 ${np}/6</span><span class="mut">題庫 4,045 題 + 800 場歷史交易日</span></div><div class="bar" style="margin-top:6px"><i style="width:${np/6*100}%"></i></div></div>`;
+  for(const i of ORDER){const c=CH[i],st=P.ch[i],ok=unlocked(i);
+    h+=`<div class="card ch ${ok?'':'lock'}"><div class="n">${i<8?(st&&st.pass?'✓':disp(i)):'實'}</div><div class="m"><b>${c.t}</b><br><small class="mut">${c.s}${st&&i<8?`　最佳 ${Math.round(st.best*100)}%　已答 ${st.done} 題`:''}${i===8&&P.b.tries?`　挑戰 ${P.b.tries} 次，最佳 ${P.b.best==null?'-':(P.b.best*100).toFixed(1)+'%'}`:''}</small></div>
     ${ok?`<button class="p" data-a="go" data-v="${i}">${i===8?'開始':st&&st.pass?'加練':'開始'}</button>`:'<small class="mut">未解鎖</small>'}</div>`}
   h+=`<div class="card"><small class="mut">資料為真實歷史行情，僅供訓練看圖與紀律，過去不代表未來，不構成投資建議。<br><a href="#" data-a="reset" style="color:#8b949e">重置進度</a></small></div>`;view(h)}
 A.reset=()=>{if(confirm('確定清除所有進度？')){localStorage.removeItem('gs1');location.reload()}};
@@ -183,10 +179,10 @@ A.go=async v=>{const i=+v,c=CH[i],st=cs(i);
   if(i===8)return rules8();
   if(!st.done)return lesson(i,0);
   menu(i)};
-function menu(i){view(`<h2>第 ${i} 章　${CH[i].t}</h2><div class="card"><div class="opts"><button class="p" data-a="quiz" data-v="${i}">開始測驗（10 題，答對 ≥80% 過關）</button><button data-a="les" data-v="${i}">重看教學</button><button data-a="home">返回地圖</button></div></div>`)}
+function menu(i){view(`<h2>第 ${disp(i)} 章　${CH[i].t}</h2><div class="card"><div class="opts"><button class="p" data-a="quiz" data-v="${i}">開始測驗（10 題，答對 ≥80% 過關）</button><button data-a="les" data-v="${i}">重看教學</button><button data-a="home">返回地圖</button></div></div>`)}
 A.les=v=>lesson(+v,0);A.home=()=>{stopBattle();home()};
 function lesson(i,p){const L=CH[i].les,x=L[p];
-  view(`<small class="mut">第 ${i} 章　${CH[i].t}　教學 ${p+1}/${L.length}</small><div class="card lt"><h2>${x.t}</h2><p>${x.b}</p>${x.ex?'<canvas id="ex" style="height:230px"></canvas><small class="mut">黃線 MA20、藍線 MA60</small>':''}</div>
+  view(`<small class="mut">第 ${disp(i)} 章　${CH[i].t}　教學 ${p+1}/${L.length}</small><div class="card lt"><h2>${x.t}</h2><p>${x.b}</p>${x.ex?'<canvas id="ex" style="height:230px"></canvas><small class="mut">黃線 MA20、藍線 MA60</small>':''}</div>
   <div class="row"><button data-a="lp" data-v="${i},${p-1}" ${p?'':'disabled'}>上一頁</button><button class="p" data-a="lp" data-v="${i},${p+1}">${p+1<L.length?'下一頁':'去測驗'}</button></div>`);
   if(x.ex){const e=x.ex,r=BK[e.ch].find(r=>r[5]===e.ans&&(e.sub==null||r[2]===e.sub));const d=dv(r[0],r[1],e.ch==='6'?60:70);
     const o={};if(e.ch==='6')Object.assign(o,{mark:d.k-39,mt:'40 根'});chart($('#ex'),d,o)}}
@@ -198,7 +194,7 @@ A.quiz=async v=>{const ch=String(v);await need(+ch>=7?'I':'');const st=cs(ch),n=
   for(let j=0;j<10;j++)ids.push(pm[(st.cur+j)%n]);st.cur=(st.cur+10)%n;save();Z={ch,ids,i:0,right:0,scored:0};ask()};
 function ask(){const q=Z.q=mkQ(Z.ch,BK[Z.ch][Z.ids[Z.i]]);
   let cvs='';for(let j=0;j<q.n;j++)cvs+=`${q.labels?`<small class="mut">${q.labels[j]}</small>`:''}<canvas style="height:${q.n>1?140:240}px"></canvas>`;
-  view(`<div class="hd"><span>第 ${Z.ch} 章　${Z.i+1}/10</span><span>答對 ${Z.right}/${Z.scored}</span></div><div class="card">${q.scored?'':'<span class="tag">盤感題・不計分</span>'}<div style="margin:6px 0">${q.t}</div>${cvs}</div>
+  view(`<div class="hd"><span>第 ${disp(Z.ch)} 章　${Z.i+1}/10</span><span>答對 ${Z.right}/${Z.scored}</span></div><div class="card">${q.scored?'':'<span class="tag">盤感題・不計分</span>'}<div style="margin:6px 0">${q.t}</div>${cvs}</div>
   ${q.num?'<div class="row"><input id="num" type="number" inputmode="numeric" placeholder="股數"><button class="p" data-a="num">送出</button></div>':`<div class="opts">${q.o.map((t,i)=>`<button data-a="pick" data-v="${i}">${t}</button>`).join('')}</div>`}<div id="fb"></div>`);
   q.cv=[...app.querySelectorAll('canvas')];q.draw(q.cv)}
 A.pick=(v,b)=>fin(+v);A.num=()=>{const x=+$('#num').value;if(!x)return;fin(x)};
