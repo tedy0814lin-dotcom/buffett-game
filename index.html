@@ -317,7 +317,7 @@ const CHARS=[
  {id:'owl',n:'小哲',e:'🦉',bg:'醫師家庭，資源充足但期望很高',pe:'嚴謹、怕犯錯',w0:180000,lm:.85,gm:.8,wp:300},
  {id:'cat',n:'阿誠',e:'🐱',bg:'一般上班族家庭',pe:'穩健均衡',w0:100000},
  {id:'fox',n:'小福',e:'🦊',bg:'小康商家，從小看帳本長大',pe:'精打細算',w0:130000,td:.8,md:.85,qm:{mr:.7},bf:1.6},
- {id:'rabbit',n:'小雨',e:'🐰',bg:'清寒家庭，半工半讀',pe:'吃苦耐勞、極度自律',w0:50000,qm:{dma:1.3,part:1.3,mr:.9},gm:.9,sb:1000}];
+ {id:'rabbit',n:'小雨',e:'🐰',bg:'清寒家庭，半工半讀',pe:'吃苦耐勞、極度自律',w0:50000,qm:{dma:1.3,part:1.3,mr:.9},gm:.9,sb:1200}];
 const me=()=>({...NEU,w0:100000,...(CHARS.find(c=>c.id===P.who)||{})});
 const prc=(c,p)=>Math.round(p.pr*(c.g?me().md:me().td)/100)*100;
 const pct=v=>Math.round(Math.abs(v-1)*100)+'%',KN={dma:'雙均線題',mr:'看圖題',part:'單元題'};
