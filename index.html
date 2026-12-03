@@ -313,11 +313,11 @@ function cvb(id,g){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const 
   return `<svg class="cvb" viewBox="0 0 104 46" preserveAspectRatio="none">${o}<polyline points="${pts.join(' ')}" fill="none" stroke="var(${g?'--ac':'--c20'},${C20})" stroke-width="1" opacity=".8"/></svg>`}
 const NEU={qm:{},wp:0,td:1,md:1,gm:1,lm:1,bf:1,sb:0};
 const CHARS=[
- {id:'lion',n:'阿豪',e:'🦁',bg:'豪門獨子，從小要什麼有什麼',pe:'自信衝動、不服輸',w0:300000,qm:{dma:.75,mr:.75,part:.75},lm:1.3,md:1.1,bf:.8},
- {id:'owl',n:'小哲',e:'🦉',bg:'醫師家庭，資源充足但期望很高',pe:'嚴謹、怕犯錯',w0:180000,qm:{dma:1.1,mr:1.1,part:1.1},lm:.85,gm:.85,wp:150},
+ {id:'lion',n:'阿豪',e:'🦁',bg:'豪門獨子，從小要什麼有什麼',pe:'自信衝動、不服輸',w0:300000,qm:{dma:.8,mr:.8,part:.8},lm:1.3,md:1.1,bf:.8},
+ {id:'owl',n:'小哲',e:'🦉',bg:'醫師家庭，資源充足但期望很高',pe:'嚴謹、怕犯錯',w0:180000,lm:.85,gm:.8,wp:300},
  {id:'cat',n:'阿誠',e:'🐱',bg:'一般上班族家庭',pe:'穩健均衡',w0:100000},
- {id:'fox',n:'小福',e:'🦊',bg:'小康商家，從小看帳本長大',pe:'精打細算',w0:140000,td:.8,md:.85,qm:{mr:.8},bf:1.4},
- {id:'rabbit',n:'小雨',e:'🐰',bg:'清寒家庭，半工半讀',pe:'吃苦耐勞、極度自律',w0:60000,qm:{dma:1.4,part:1.4,mr:.9},lm:.8,sb:1000}];
+ {id:'fox',n:'小福',e:'🦊',bg:'小康商家，從小看帳本長大',pe:'精打細算',w0:130000,td:.8,md:.85,qm:{mr:.7},bf:1.6},
+ {id:'rabbit',n:'小雨',e:'🐰',bg:'清寒家庭，半工半讀',pe:'吃苦耐勞、極度自律',w0:50000,qm:{dma:1.3,part:1.3,mr:.9},gm:.9,sb:1000}];
 const me=()=>({...NEU,w0:100000,...(CHARS.find(c=>c.id===P.who)||{})});
 const prc=(c,p)=>Math.round(p.pr*(c.g?me().md:me().td)/100)*100;
 const pct=v=>Math.round(Math.abs(v-1)*100)+'%',KN={dma:'雙均線題',mr:'看圖題',part:'單元題'};
@@ -336,7 +336,9 @@ function eff(c){const U=[],D=[],q=c.qm||{},ks=['dma','mr','part'],t=(c.td??1),m=
   return{U,D}}
 const RANKS=[[0,'韭菜見習'],[100,'看圖學徒'],[500,'盤感新手'],[2000,'紀律交易員'],[5000,'資深操盤手'],[12000,'市場老手'],[25000,'股神']];
 const rank=n=>RANKS.filter(r=>n>=r[0]).pop()[1];
-const STAT=[['資金',c=>c.w0/3000],['學習',c=>50*(((c.qm?.dma??1)+(c.qm?.part??1)+(c.qm?.mr??1))/3)],['攻擊',c=>50*(c.gm??1)],['防禦',c=>50/(c.lm??1)],['節約',c=>50/((((c.td??1)+(c.md??1))/2)*(c.bf??1))],['紀律',c=>50-(c.wp||0)/10+(c.sb||0)/50]];
+// 平衡：每項加成/缺點換算成點數（起始資金每 2 萬=1、答題獎金每 10%=2、策略折扣每 10%=2、獲利+10%=2、虧損−10%=2、手續費−20%=1、答錯扣款每 100=−1、連對獎金每 1,000=+1），每個角色總和必須為 0
+const PTS=c=>({資金:(c.w0-1e5)/2e4,學習:(((c.qm?.dma??1)+(c.qm?.part??1)+(c.qm?.mr??1))/3-1)*20,攻擊:((c.gm??1)-1)*20,防禦:(1-(c.lm??1))*20,節約:(1-((c.td??1)+(c.md??1))/2)*20+(1-(c.bf??1))*5,紀律:-(c.wp||0)/100+(c.sb||0)/1000});
+const STAT=Object.keys(PTS({w0:1e5})).map(n=>[n,c=>50+4*PTS(c)[n]]);
 const stats=c=>STAT.map(([n,f])=>[n,Math.max(5,Math.min(100,Math.round(f(c))))]);
 const power=c=>stats(c).reduce((a,x)=>a+x[1],0);
 const sbars=c=>`<div class="sb">${stats(c).map(([n,v])=>`<span>${n}</span><i><b style="width:${v}%;background:${v>=55?'var(--ok2,#4ade80)':v>=45?'var(--ac)':'var(--no2,#f87171)'}"></b></i><em>${v}</em>`).join('')}</div>`;
