@@ -84,6 +84,16 @@ body[data-t=pixel] #nav button:nth-child(1)::before{content:"♥"}body[data-t=pi
 @media (max-width:799px) and (orientation:portrait){.cw{display:flex;flex-direction:column;min-height:calc(100dvh - 200px)}.cw .pt{min-height:0}.cw .radar-w svg{width:100%!important;height:auto!important;max-height:190px}.cw .bd{flex:1;display:flex;flex-direction:column}.cw .bd>button{margin-top:auto!important}.cw .pt svg.av{width:96px;height:96px}.cw .ar{width:24px;height:40px;font-size:18px}}
 @media (max-width:799px) and (orientation:portrait){.hero .big{font-size:30px;white-space:nowrap}.tiles button{min-height:118px}.hero .ci svg.av{width:84px;height:84px}}
 @media (min-width:800px){.cw{min-height:calc(100vh - 190px)}.cw .wg{align-items:stretch}.cw .pt{min-height:100%}.cw .pt svg.av{width:210px;height:210px}.cw .pt:before{width:300px;height:300px}.cw .pt:after{width:240px;height:240px}.nm2 b{font-size:22px}.nm2 .st{font-size:16px}.cw .radar-w{display:flex;align-items:center}.cw .radar-w svg{width:100%;max-height:340px}.cw .bd{display:flex;flex-direction:column;justify-content:center;gap:8px;font-size:15px}.cw .bd>button{padding:14px;font-size:17px}}
+.sl{border:3px solid var(--bd2);background:linear-gradient(180deg,var(--s2),var(--s1));box-shadow:4px 4px 0 #0d0f1a;margin:6px 0 10px;overflow:hidden}
+.sh{background:var(--ac);color:var(--pt);padding:8px 12px;font-size:17px;letter-spacing:1px}
+.sf{padding:8px 8px 0}.sf canvas{display:block;width:100%;border:0}.sc{display:block;font-size:12px;color:var(--mut,#9aa4b2);padding:4px 8px}
+.sps{display:grid;gap:6px;padding:8px}.sps.big{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));padding:10px}
+.sp{display:flex;gap:8px;align-items:flex-start;background:rgba(0,0,0,.25);border-left:4px solid var(--ac);padding:7px 9px;font-size:13px;line-height:1.55}
+.sps.big .sp{font-size:14px;padding:10px 12px;min-height:64px}
+.sp i{flex:none;font-style:normal;width:22px;height:22px;display:grid;place-items:center;background:var(--ac);color:var(--pt);font-weight:700;font-size:12px}
+.sp b{color:var(--ac)}.sk{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:16px 10px 6px}
+.sk em{font-style:normal;font-weight:700;font-size:20px;padding:8px 14px;border:3px solid var(--ac);color:var(--ac);background:rgba(0,0,0,.25)}.sk s{text-decoration:none;color:var(--mut,#9aa4b2);font-size:18px}
+@media (min-width:800px){.sl:has(.sf){display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:auto 1fr}.sl:has(.sf) .sh{grid-column:1/-1}.sl:has(.sf) .sps{align-content:start}}
 </style></head><body><div id="top"><b>盤感</b><span><small>資金</small><i id="wl"></i></span></div><div id="app"></div><nav id="nav"><button data-a="home">首頁</button><button data-a="shop">商店</button><button data-a="mine">我的策略</button><button data-a="prac">實戰</button></nav><div id="toast"></div>
 <script src="courses1.js?v=1796309644"></script><script src="courses2.js?v=1796309644"></script>
 <script>
@@ -176,7 +186,7 @@ function fig(cv,f){const S=100,k=f.k||[];
   chart(cv,{o:k.map(x=>x[0]*S),h:k.map(x=>x[1]*S),l:k.map(x=>x[2]*S),c:k.map(x=>x[3]*S)},{no:1,ax:false,
     zones:(f.z||[]).map(z=>({i0:z[0],i1:z[1],lo:z[2]*S,hi:z[3]*S,t:z[4],c:z[5]})),
     lines:(f.h||[]).map(h=>({p:h[0]*S,t:h[1],c:h[2],n:1,i0:h[3]})),
-    tl:(f.l||[]).map(l=>({i0:l[0],p0:l[1]*S,i1:l[2],p1:l[3]*S,c:l[4],t:l[5],pos:l[6]})),sub:f.sb?{series:[{a:f.sb.a,c:'#fbbf24'}],t:f.sb.t}:null,
+    tl:(f.l||[]).map(l=>({i0:l[0],p0:l[1]*S,i1:l[2],p1:l[3]*S,c:l[4],t:l[5],pos:l[6]})),sub:f.sb?(f.sb.s?{series:f.sb.s,lo:f.sb.lo,hi:f.sb.hi,levels:f.sb.lv,hist:f.sb.hist,t:f.sb.t}:{series:[{a:f.sb.a,c:'#fbbf24'}],t:f.sb.t}):null,ov:(f.ov||[]).map(e=>({a:e.a.map(v=>v*S),c:e.c})),
     pm:(f.m||[]).map(m=>({i:m[0],t:m[1],pos:m[2]})),
     bars:(f.p||[]).map(b=>({lo:b[0]*S,hi:b[1]*S,w:b[2]}))})}
 // ---------- 指標 ----------
@@ -412,16 +422,21 @@ function dmaList(){let h=`<button class="p" data-a="drill" data-v="dma" style="w
   for(const i of ORDER){const c=CH[i];h+=`<div class="card ch"><div class="n">${disp(i)}</div><div class="m"><b>${c.t}</b><br><small class="mut">${c.s}</small></div><button class="p" data-a="go" data-v="${i}">學習</button></div>`}return h}
 A.go=async v=>{await need('');lesson(+v,0)};
 A.les=v=>lesson(+v,0);A.home=()=>home();
+// 圖解投影片：每頁做成一張「報告圖」— 標題列＋圖＋圖上編號重點；沒有圖的頁面把重點做成資訊圖卡
+function slide(x,fig,foot=''){const segs=String(x.b||'').split(/<br\s*\/?>/).map(t=>t.trim().replace(/^([①②③④⑤⑥⑦⑧⑨]|\d+\.|・)\s*/,'')).filter(Boolean),keys=[...String(x.b||'').matchAll(/<b>(.*?)<\/b>/g)].map(m=>m[1]).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);
+  const pts=segs.map((t,i)=>`<div class="sp"><i>${i+1}</i><span>${t}</span></div>`).join('');
+  return `<div class="sl"><div class="sh"><b>${x.t}</b></div>${fig?`<div class="sf">${fig}</div><div class="sps">${pts}</div>`:`${keys.length?`<div class="sk">${keys.map(k=>`<em>${k}</em>`).join('<s>→</s>')}</div>`:''}<div class="sps big">${pts}</div>`}${foot}</div>`}
 function lesson(i,p){const L=CH[i].les,x=L[p];
-  view(`<small class="mut">第 ${disp(i)} 章　${CH[i].t}　教學 ${p+1}/${L.length}</small><div class="dots">${Array.from({length:L.length},(_,k)=>`<i class="${k<=p?'on':''}"></i>`).join('')}</div><div class="card lt"><h2>${x.t}</h2><p>${x.b}</p>${x.ex?'<canvas id="ex" style="height:230px"></canvas><small class="mut">黃線 MA20、藍線 MA60</small>':''}</div>
+  view(`<small class="mut">第 ${disp(i)} 章　${CH[i].t}　教學 ${p+1}/${L.length}</small><div class="dots">${Array.from({length:L.length},(_,k)=>`<i class="${k<=p?'on':''}"></i>`).join('')}</div>${slide(x,x.ex?'<canvas id="ex" style="height:260px"></canvas><small class="sc">黃線 MA20、藍線 MA60</small>':x.f?'<canvas id="fg" style="height:270px"></canvas>':'')}
   <div class="row"><button data-a="lp" data-v="${i},${p-1}" ${p?'':'disabled'}>上一頁</button><button class="p" data-a="lp" data-v="${i},${p+1}">${p+1<L.length?'下一頁':'完成'}</button></div>`);
+  if(x.f&&!x.ex)fig($('#fg'),x.f);
   if(x.ex){const e=x.ex,r=BK[e.ch].find(r=>r[5]===e.ans&&(e.sub==null||r[2]===e.sub));const d=dv(r[0],r[1],e.ch==='6'?60:70);
     const o={};if(e.ch==='6')Object.assign(o,{mark:d.k-39,mt:'40 根'});chart($('#ex'),d,o)}}
 A.lp=v=>{const[i,p]=v.split(',').map(Number);if(p<0)return;if(p>=CH[i].les.length)return A.dmap();lesson(i,p)};
 // ---- 一般策略：學習與測驗 ----
 const REAL={boll(si,k){const{s,d,f}=win(si,k),m=sma(s.cl,20),sd=Array.from(s.cl.slice(k-69,k+1),(_,j)=>{const e=k-69+j;if(e<19)return NaN;let q=0;for(let z=e-19;z<=e;z++)q+=(s.cl[z]-m[e])**2;return Math.sqrt(q/20)}),mid=f(m).map(v=>v),up=mid.map((v,j)=>v+2*sd[j]),lo=mid.map((v,j)=>v-2*sd[j]);return{e:'帶寬（上軌−下軌）÷中軌＝'+((up[up.length-1]-lo[lo.length-1])/mid[mid.length-1]*100).toFixed(1)+'%。',draw:cv=>chart(cv[0],d,{no:1,ov:[{a:mid,c:'#fbbf24'},{a:up,c:'#a78bfa'},{a:lo,c:'#a78bfa'}]})}}};
 A.pl=async v=>{const[id,j]=v.split(','),p=PM[id],i=+j;if(i<0)return;if(i>=p.s.length)return A.crs(PC[id].id);const x=p.s[i];if(x.r)await need('');
-  view(`<small class="mut">${PC[id].n}・${p.n}　${i+1}/${p.s.length}</small><div class="dots">${Array.from({length:p.s.length},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div class="card lt"><h2>${x.t}</h2><p>${x.b}</p>${x.f?'<canvas id="fg" style="height:'+(x.f.sb?280:220)+'px"></canvas>':x.r?'<canvas id="fg" style="height:300px"></canvas><div id="cap" class="mut" style="margin-top:6px"></div><button data-a="pl" data-v="'+id+','+i+'" style="width:100%;margin-top:6px">換一張</button>':''}</div>
+  view(`<small class="mut">${PC[id].n}・${p.n}　${i+1}/${p.s.length}</small><div class="dots">${Array.from({length:p.s.length},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>${slide(x,x.f?'<canvas id="fg" style="height:'+(x.f.sb?320:270)+'px"></canvas>':x.r?'<canvas id="fg" style="height:300px"></canvas><div id="cap" class="sc"></div>':'',x.r?'<button data-a="pl" data-v="'+id+','+i+'" style="width:100%;margin-top:6px">換一張</button>':'')}
   <div class="row"><button data-a="pl" data-v="${id},${i-1}" ${i?'':'disabled'}>上一頁</button><button class="p" data-a="pl" data-v="${id},${i+1}">${i+1<p.s.length?'下一頁':'完成'}</button></div><button data-a="crs" data-v="${PC[id].id}" style="width:100%;margin-top:6px">回課程</button>`);
   if(x.f)fig($('#fg'),x.f);if(x.r){const G_=REAL[x.r]||MRK[x.r];let q;for(let t=0;t<800&&!q;t++){const si=Math.floor(Math.random()*S.length),L=S[si].cl.length;if(L<400)continue;const k=260+Math.floor(Math.random()*(L-270));q=x.r==='boll'?G_(si,k):G_.gen(si,k);if(q)q.src=S[si].n+'（'+S[si].c+'）'+new Date(S[si].t[k]*864e5).toISOString().slice(0,10)}if(q){q.draw([$('#fg')]);$('#cap').innerHTML=(q.t?'<b>題目：</b>'+q.t+'<br>':'')+'<b>答案：</b>'+(q.o?q.o[q.ans]+'。':'')+q.e+'<br><small>'+q.src+'</small>'}}};
 // ---- 練習：每個策略 2 題；每題第一次答對才有獎金 ----
@@ -559,4 +574,4 @@ function final(){const r=G.eq/CAP0-1,win=r>TARGET;if(P.b.best==null||r>P.b.best)
   <div class="opts"><button class="p" data-a="fight">${win?'再挑戰一次':'重新挑戰（換 10 場新的日子）'}</button><button data-a="home">返回地圖</button></div></div>`)}
 A.final=final;
 start();if(!P.tour)tour(0);
-</script><script src="blind.js?v=1796358108"></script></body></html>
+</script><script src="figs.js?v=1796368625"></script><script src="blind.js?v=1796368625"></script></body></html>
