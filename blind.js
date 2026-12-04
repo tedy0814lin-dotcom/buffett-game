@@ -6,7 +6,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bh{display:flex;align-items:center;gap:5px;padding:5px 8px;font-size:12px;white-space:nowrap;flex-wrap:wrap;row-gap:4px}.bh b{font-size:15px}.bh .sp{flex:1}
 .bh button,.btb button{padding:5px 10px;font-size:12px;border-width:2px;box-shadow:2px 2px 0 #0d0f1a;flex:none;min-width:34px}.btb{display:flex;gap:4px;overflow-x:auto;padding:2px 6px 4px;white-space:nowrap;align-items:center}
 .btb button.on,.bh button.on{background:var(--ac);color:var(--pt)}.bf{height:3.6em;overflow:hidden;padding:4px 8px;font-size:12px;line-height:1.5;display:flex;gap:8px;align-items:center;justify-content:space-between}.bf .t{flex:1}
-.bh select{flex:none;width:auto;background:var(--s1);color:var(--tx);border:2px solid #e5e7eb;box-shadow:2px 2px 0 #0d0f1a;font:inherit;padding:5px 2px}#st .u,#bi b.u{color:#00e676}#st .d,#bi b.d{color:#ff9f1c}#bi small.mut{color:#38bdf8;font-weight:700;font-size:12px}.zm{position:absolute;right:62px;bottom:8px;display:flex;gap:6px;z-index:2}.zm button{width:34px;height:34px;padding:0}
+.bh select{flex:none;width:auto;background:var(--s1);color:var(--tx);border:2px solid #e5e7eb;box-shadow:2px 2px 0 #0d0f1a;font:inherit;padding:5px 2px}#st .u,#bi b.u{color:#00e676}#st .d,#bi b.d{color:#ff9f1c}#bi small.mut{color:#38bdf8;font-weight:700;font-size:12px}@media (max-width:640px){.bf{height:auto;min-height:3.6em;flex-wrap:wrap}.btb{flex-wrap:wrap;overflow:visible;row-gap:4px}.btb button{padding:4px 7px;font-size:11px;min-width:0}.bh{font-size:11px}.bh b{font-size:13px}}.zm{position:absolute;right:62px;bottom:8px;display:flex;gap:6px;z-index:2}.zm button{width:34px;height:34px;padding:0}
 </style>`);
 let ST={n:0,R:0,w:0,l:0},B=null,cv,cx,GX,drag=null,pinch=null,raf=0;const ptr=new Map();
 const wallet=()=>G.prac?P.w:G.eq,money=v=>(v>=0?'+':'−')+NT(Math.abs(v));
@@ -34,7 +34,7 @@ const ps=()=>TFS.flatMap(v=>B.dr[v].filter(d=>d.k==='L'||d.k==='S'));
 // 實戰進度存檔：統計與目前這題（含畫線、是否已送出），退出再進來接著做
 function keep(){if(!G||!G.prac||!B)return;const{c,dr,done,res,none,ap,mk,view,win}=B;P.bst=ST;P.bcur={c,dr,done,res,none,ap,mk,view,win};try{save()}catch(e){delete P.bcur;save()}}
 function start(){const c=build();if(!c)return toast('資料不足，請稍後再試');B={c,mk:1,view:'5m',dr:EMPTY(),win:{},sel:-1,tool:'move',pend:null,done:false,none:false,ap:B?.ap||.25,sub:''};
-  for(const v of TFS){const n=c.L[v];B.win[v]={s:Math.max(0,n-OPEN[v][0]),n:OPEN[v][1]}}keep();render()}
+  for(const v of TFS){const n=c.L[v];const z=Math.max(.45,Math.min(1,innerWidth/900));B.win[v]={s:Math.max(0,n-OPEN[v][0]*z),n:OPEN[v][1]*z}}keep();render()}
 function render(){const f=!G.prac,vs=wallet();
   view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a><b>${f?`第 ${G.n+1}/${NB} 題`:`第 ${ST.n+1} 題`}</b><span id="st"></span><span class="sp"></span><select id="bap" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}" style="color:${v>=25?'#ef4444':v>=10?'#facc15':'#22c55e'}">停損＝本金 ${v}%</option>`).join('')}</select><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
 <div class="btb">${TFS.map(v=>`<button data-a="bv" data-v="${v}" id="v${v}">${{'1D':'日','1H':'1H','5m':'5m'}[v]}</button>`).join('')}|${[['move','移動'],['line','／'],['h','─'],['rect','▭'],['L','做多'],['S','做空'],['vp','成交量分布']].map(([k,t])=>`<button data-a="bt" data-v="${k}" id="t${k}" class="${k==='L'?'up':k==='S'?'dn':''}">${t}</button>`).join('')}|<button data-a="bmk" data-v="1" id="mk1">市價進場</button><button data-a="bmk" data-v="0" id="mk0">限價進場</button>|<button data-a="bdel">刪</button><button data-a="bclr">清</button><button data-a="bsub" id="bsb">副圖</button></div>
@@ -106,7 +106,7 @@ function bind(){cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const[x,y
   if(ptr.size===2){const[p1,p2]=[...ptr.values()];pinch={d:Math.abs(p1[0]-p2[0])||1,n:B.win[B.view].n,c:GX.K((p1[0]+p2[0])/2)};drag=null;return}
   const k=GX.K(x),p=GX.P(y);
   if(B.tool!=='move'&&!B.done){if(B.tool==='h'){D().push({k:'h',p:+p.toFixed(4)});B.sel=D().length-1;sync();return}
-    if(B.tool==='L'||B.tool==='S'){const r=(GX.P(0)-GX.P(GX.H))*.06,sg=B.tool==='L'?1:-1;const lp=bars('5m')[liveN('5m')-1][3];D().push({k:B.tool,m:1,x0:k,x1:k+Math.max(20,B.win[B.view].n*.25),e:lp,s:+(lp-sg*r).toFixed(4),t:+(lp+sg*2*r).toFixed(4)});B.sel=D().length-1;if(!B.mk)setM(D()[B.sel],0);B.tool='move';sync();return}
+    if(B.tool==='L'||B.tool==='S'){const r=(GX.P(0)-GX.P(GX.H))*.06,sg=B.tool==='L'?1:-1;const lp=bars('5m')[liveN('5m')-1][3];const w=B.win[B.view],bw=Math.max(8,w.n*.25),x1=Math.min(k+bw,w.s+w.n-1.5);D().push({k:B.tool,m:1,x0:Math.min(k,x1-bw),x1,e:lp,s:+(lp-sg*r).toFixed(4),t:+(lp+sg*2*r).toFixed(4)});B.sel=D().length-1;if(!B.mk)setM(D()[B.sel],0);B.tool='move';sync();return}
     if(!B.pend){B.pend=[k,p];draw();return}const a=B.pend;B.pend=null;D().push(B.tool==='vp'?{k:'vp',x0:a[0],x1:k}:{k:B.tool,a,b:[k,p]});B.sel=D().length-1;B.tool='move';sync();return}
   const h=B.done?null:hit(x,y);if(h){B.sel=h[0];drag={k:h[0],h:h[1],x,y,o:JSON.parse(JSON.stringify(D()[h[0]]))};draw();return}B.sel=-1;drag={pan:true,x,s:B.win[B.view].s};draw()};
  cv.onpointermove=e=>{if(!ptr.has(e.pointerId))return;const[x,y]=pt(e);ptr.set(e.pointerId,[x,y]);
