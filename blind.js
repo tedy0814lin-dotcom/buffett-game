@@ -10,6 +10,24 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 let ST={n:0,R:0,w:0,l:0},B=null,cv,cx,GX,drag=null,pinch=null,raf=0;const ptr=new Map();
 const wallet=()=>G.prac?P.w:G.eq,money=v=>(v>=0?'+':'−')+NT(Math.abs(v));
+// ---- 加密：K線即時抓幣安公開資料（歷史不變），題目只存 {sym,cutT}，回顧時重抓；與台股各自一套題目/統計/回顧，資金共用 ----
+let M='tw';const CR=()=>M==='cr',X=()=>CR()?32:1,KEY=()=>CR()?{st:'bstc',cur:'bcurc',h:'gs2hc'}:{st:'bst',cur:'bcur',h:'gs2h'},dp=v=>v.toFixed(B&&B.c&&B.c.dp||2);
+const EMAS=[[12,'#fbbf24'],[45,'#fb7185'],[144,'#34d399'],[169,'#60a5fa'],[288,'#c084fc'],[338,'#f8fafc']];
+const COINS=[['BTC',1502928e6],['ETH',1502928e6],['BNB',1509926.4e6],['SOL',1597104e6],['XRP',1525392e6],['DOGE',1562284.8e6],['ADA',1523923.2e6],['AVAX',1600732.8e6],['LINK',1547596.8e6],['LTC',1513123.2e6],['TRX',1528675.2e6],['DOT',1597708.8e6],['BCH',1574899.2e6],['ATOM',1556496e6],['NEAR',1602633.6e6],['UNI',1600300.8e6],['AAVE',1602720e6],['ETC',1528761.6e6],['XLM',1527724.8e6],['HBAR',1569715.2e6],['SUI',1683072e6],['INJ',1603238.4e6],['OP',1654041.6e6]];
+async function kl(sym,iv,q){for(const h of['data-api.binance.vision','api.binance.com'])try{const r=await fetch(`https://${h}/api/v3/klines?symbol=${sym}USDT&interval=${iv}&${q}`);if(r.ok)return(await r.json()).map(k=>[k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])}catch(e){}throw 0}
+async function buildCr(sym,cutT){
+  if(!sym){const c=COINS[Math.floor(Math.random()*COINS.length)],lo=c[1]+420*864e5,hi=Date.now()-5*864e5;sym=c[0];cutT=Math.floor((lo+Math.random()*(hi-lo))/3e5)*3e5}
+  const H=36e5,D=864e5,h0=Math.floor(cutT/H)*H,d0=Math.floor(cutT/D)*D,row=x=>x.slice(1);
+  const[d,h,p,f]=await Promise.all([kl(sym,'1d',`endTime=${d0+4*D}&limit=800`),kl(sym,'1h',`endTime=${h0+84*H}&limit=884`),kl(sym,'5m',`endTime=${cutT}&limit=800`),kl(sym,'5m',`startTime=${cutT+3e5}&limit=1000`)]);
+  const di=d.findIndex(x=>x[0]===d0),hi=h.findIndex(x=>x[0]===h0);
+  if(p.length<300||p.at(-1)[0]!==cutT||f.length<900||f[0][0]-cutT>9e5||di<0||hi<0)throw 0;
+  const agg=s=>{const r=p.filter(x=>x[0]>=s);return[r[0][1],Math.max(...r.map(x=>x[2])),Math.min(...r.map(x=>x[3])),r.at(-1)[4],r.reduce((a,x)=>a+x[5],0)]},
+    iso=new Date(cutT+8*H).toISOString(),p0=p.at(-1)[4],ref={name:sym,code:'USDT',sym,cutT,date:iso.slice(0,10),tm:iso.slice(11,16)};
+  return{...ref,ref,dp:p0>=100?2:p0>=10?3:p0>=1?4:5,live:{'1D':d.slice(0,di).map(row).concat([agg(d0)]),'1H':h.slice(0,hi).map(row).concat([agg(h0)]),'5m':p.map(row)},full:{'1D':d.map(row),'1H':h.map(row),'5m':p.concat(f).map(row)},
+    L:{'1D':di+1,'1H':hi+1,'5m':p.length},f5:f.map(row),fd:[],last0:p0,d0:d0/D}}
+const LOAD='<div class="card" id="crl" style="margin:40px 12px;text-align:center">載入幣安歷史K線…</div>',
+  fail=()=>{document.body.classList.remove('bare','bt');view(`<div class="card">連不上幣安資料（網路或地區限制），請稍後再試。</div><div class="row"><button class="p" data-a="bretry">重試</button><button data-a="bm" data-v="tw">改玩台股</button><button data-a="home">返回</button></div>`)};
+async function crc(sym,cutT){view(LOAD);document.body.classList.remove('bare','bt');for(let i=0;i<3;i++){try{const c=await buildCr(sym,cutT);return $('#crl')?c:0}catch(e){if(!$('#crl'))return 0}}fail();return 0}
 function aggRows(rows,keys){const out=[];let last=null;for(let i=0;i<rows.length;i++){const r=rows[i];if(keys[i]!==last){out.push(r.slice());last=keys[i]}else{const o=out[out.length-1];if(r[1]>o[1])o[1]=r[1];if(r[2]<o[2])o[2]=r[2];o[3]=r[3];o[4]+=r[4]}}return out}
 function build(){for(let n=0;n<80;n++){
   const s=ip(I[Math.floor(Math.random()*I.length)]),nd=s.ud.length;if(nd<30)continue;
@@ -29,45 +47,45 @@ function build(){for(let n=0;n<80;n++){
   return null}
 const bars=(v=B.view)=>B.done?B.c.full[v]:B.c.live[v],liveN=(v=B.view)=>B.c.L[v],D=()=>B.dr[B.view];
 // 股數＝打到停損時虧掉本金的 ap%（多單平分）；不限部位大小（遊戲當作可融資），跳空可能虧超過設定
-const qty=(e,s,n)=>Math.floor(wallet()*B.ap/n/(Math.abs(e-s)||1e9));
+const qty=(e,s,n)=>{const q=wallet()*B.ap/n/(Math.abs(e-s)||1e9)/X();return CR()?q:Math.floor(q)};
 const ps=()=>TFS.flatMap(v=>B.dr[v].filter(d=>d.k==='L'||d.k==='S'));
 // 實戰進度存檔：統計與目前這題（含畫線、是否已送出），退出再進來接著做
 // 回顧：每題送出後存進 gs2h（最多 60 題，超過容量就丟最舊）
-const HK='gs2h',hist=()=>{try{return JSON.parse(localStorage[HK]||'[]')}catch(e){return[]}};
-function hpush(){const h=hist(),{c,dr,res,ap,none}=B;h.unshift({c,dr,res,ap,none,g:G.prac?'實戰':'股神挑戰',t:Date.now()});h.length=Math.min(h.length,60);while(h.length){try{localStorage[HK]=JSON.stringify(h);break}catch(e){h.pop()}}}
-function keep(){if(!G||!G.prac||!B||B.rv)return;const{c,dr,done,res,none,ap,mk,view,win}=B;P.bst=ST;P.bcur={c,dr,done,res,none,ap,mk,view,win};try{save()}catch(e){delete P.bcur;save()}}
-function start(){const c=build();if(!c)return toast('資料不足，請稍後再試');B={c,mk:1,view:'5m',dr:EMPTY(),win:{},sel:-1,tool:'move',pend:null,done:false,none:false,ap:B?.ap||.25,sub:''};
+const hist=()=>{try{return JSON.parse(localStorage[KEY().h]||'[]')}catch(e){return[]}};
+function hpush(){const h=hist(),{c,dr,res,ap,none}=B;h.unshift({c:c.ref||c,dr,res,ap,none,g:G.prac?'實戰':'股神挑戰',t:Date.now()});h.length=Math.min(h.length,60);while(h.length){try{localStorage[KEY().h]=JSON.stringify(h);break}catch(e){h.pop()}}}
+function keep(){if(!G||!G.prac||!B||B.rv)return;const{c,dr,done,res,none,ap,mk,view,win}=B,k=KEY();P[k.st]=ST;P.bm=M;P[k.cur]={c:c.ref||c,dr,done,res,none,ap,mk,view,win};try{save()}catch(e){delete P[k.cur];save()}}
+async function start(){const c=CR()?await crc():build();if(!c)return CR()?0:toast('資料不足，請稍後再試');B={c,mk:1,view:'5m',dr:EMPTY(),win:{},sel:-1,tool:'move',pend:null,done:false,none:false,ap:B?.ap||.25,sub:''};
   for(const v of TFS){const n=c.L[v];const z=Math.max(.45,Math.min(1,innerWidth/900));B.win[v]={s:Math.max(0,n-OPEN[v][0]*z),n:OPEN[v][1]*z}}keep();render()}
 function render(){const f=!G.prac,vs=wallet();
-  view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a><b>${B.rv?`回顧 ${B.rv}`:f?`第 ${G.n+1}/${NB} 題`:`第 ${ST.n+1} 題`}</b><button data-a="brv">回顧</button><span id="st"></span><span class="sp"></span><select id="bap" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}" style="color:${v>=25?'#ef4444':v>=10?'#facc15':'#22c55e'}">停損＝本金 ${v}%</option>`).join('')}</select><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
+  view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a>${!G.prac||B.rv?'':'<button data-a="bm" data-v="tw" id="mtw">台股</button><button data-a="bm" data-v="cr" id="mcr">加密</button>'}<b>${B.rv?`回顧 ${B.rv}`:f?`第 ${G.n+1}/${NB} 題`:`第 ${ST.n+1} 題`}</b><button data-a="brv">回顧</button><span id="st"></span><span class="sp"></span><select id="bap" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}" style="color:${v>=25?'#ef4444':v>=10?'#facc15':'#22c55e'}">停損＝本金 ${v}%</option>`).join('')}</select><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
 <div class="btb">${TFS.map(v=>`<button data-a="bv" data-v="${v}" id="v${v}">${{'1D':'日','1H':'1H','5m':'5m'}[v]}</button>`).join('')}|${[['move','移動'],['line','／'],['h','─'],['rect','▭'],['L','做多'],['S','做空'],['vp','成交量分布']].map(([k,t])=>`<button data-a="bt" data-v="${k}" id="t${k}" class="${k==='L'?'up':k==='S'?'dn':''}">${t}</button>`).join('')}|<button data-a="bmk" data-v="1" id="mk1">市價進場</button><button data-a="bmk" data-v="0" id="mk0">限價進場</button>|<button data-a="bdel">刪</button><button data-a="bclr">清</button><button data-a="bsub" id="bsb">副圖</button></div>
 <div id="fg"><canvas id="cv"></canvas><div class="zm"><button data-a="bz" data-v="1">−</button><button data-a="bz" data-v="-1">＋</button></div></div><div class="bf"><div class="t" id="bi"></div></div></div>`);
   document.body.classList.add('bare','bt');cv=$('#cv');cx=cv.getContext('2d');RO.disconnect();RO.observe($('#fg'));bind();ui();draw()}
 function stat(){const t=ST.w+ST.l,el=$('#st');if(el)el.innerHTML=`累計 <b class="${ST.R>=0?'u':'d'}">${ST.R>=0?'+':''}${ST.R.toFixed(2)}R</b>　勝率 ${t?Math.round(ST.w/t*100):0}%（${ST.w}勝${ST.l}敗）　${G.prac?'剩餘資金':'淨值'} <b>NT$ ${NT(wallet())}</b>`}
-function ui(){stat();const d=B.done;$('#bap').value=B.ap;{const c=B.ap>=.25?'#ef4444':B.ap>=.1?'#facc15':'#22c55e';$('#bap').style.color=c;$('#bap').style.borderColor=c;$('#bap').style.fontWeight=700}$('#bap').disabled=d;$('#bno').classList.toggle('on',B.none);$('#bno').disabled=d;$('#bgo').disabled=d||!(B.none||ps().length);$('#bgo').style.display=d?'none':'';
+function ui(){stat();const d=B.done;{const t=$('#mtw');if(t){t.classList.toggle('on',!CR());$('#mcr').classList.toggle('on',CR())}}$('#bap').value=B.ap;{const c=B.ap>=.25?'#ef4444':B.ap>=.1?'#facc15':'#22c55e';$('#bap').style.color=c;$('#bap').style.borderColor=c;$('#bap').style.fontWeight=700}$('#bap').disabled=d;$('#bno').classList.toggle('on',B.none);$('#bno').disabled=d;$('#bgo').disabled=d||!(B.none||ps().length);$('#bgo').style.display=d?'none':'';
   for(const v of TFS)$('#v'+v).classList.toggle('on',B.view===v);for(const t of['move','line','h','rect','L','S','vp'])$('#t'+t).classList.toggle('on',B.tool===t);{const sd=D()[B.sel],m=sd&&(sd.k==='L'||sd.k==='S')?sd.m?1:0:B.mk;$('#mk1').classList.toggle('on',m===1);$('#mk0').classList.toggle('on',m===0)}$('#bsb').textContent='副圖'+({kd:' KD',macd:' MACD',rsi:' RSI'}[B.sub]||'');info()}
-function info(){const a=ps(),sd=D()[B.sel],p=sd&&(sd.k==='L'||sd.k==='S')?sd:a[a.length-1],el=$('#bi');if(B.done){const r=B.res,one=q=>q.R==null?'未觸發':`${q.k==='L'?'做多':'做空'} ${q.status} ${q.R>=0?'+':''}${q.R.toFixed(2)}R`;el.innerHTML=(r.status==='不做'?`你選擇不做。之後 5 個交易日收盤 ${r.move>=0?'+':''}${r.move.toFixed(2)}%`:`<b class="${r.money>=0?'u':'d'}">${r.list.map(one).join('；')}　NT$ ${money(r.money)}</b>`)+`　<small class="mut">${B.c.name} ${B.c.code}　${B.c.date}</small> ${B.rv?'<button class="p" data-a="brv">返回列表</button>':`<button class="p" data-a="bnext">${!G.prac&&G.n>=NB?'看總結':'下一題'}</button>`}`;return}
+function info(){const a=ps(),sd=D()[B.sel],p=sd&&(sd.k==='L'||sd.k==='S')?sd:a[a.length-1],el=$('#bi');if(B.done){const r=B.res,one=q=>q.R==null?'未觸發':`${q.k==='L'?'做多':'做空'} ${q.status} ${q.R>=0?'+':''}${q.R.toFixed(2)}R`;el.innerHTML=(r.status==='不做'?`你選擇不做。之後 ${CR()?'3 天':'5 個交易日'}收盤 ${r.move>=0?'+':''}${r.move.toFixed(2)}%`:`<b class="${r.money>=0?'u':'d'}">${r.list.map(one).join('；')}　NT$ ${money(r.money)}</b>`)+`　<small class="mut">${B.c.name} ${B.c.code}　${B.c.date}</small> ${B.rv?'<button class="p" data-a="brv">返回列表</button>':`<button class="p" data-a="bnext">${!G.prac&&G.n>=NB?'看總結':'下一題'}</button>`}`;return}
   if(B.none){el.textContent='這題不做（按送出看之後走勢）';return}
   if(!p){el.textContent='點「做多／做空」再點圖，預設現價進場；拖上下邊設止盈停損，可在不同週期各下一單';return}
-  const sh=qty(p.e,p.s,a.length),ls=sh*Math.abs(p.e-p.s),gn=sh*Math.abs(p.t-p.e);
-  el.innerHTML=`${p.k==='L'?'做多':'做空'} 進場 ${p.e.toFixed(2)}${p.m?'(市價)':'(限價/停損單)'}　停損 ${p.s.toFixed(2)}（<span class="d">−${NT(ls)}</span>）　止盈 ${p.t.toFixed(2)}（<span class="u">+${NT(gn)}</span>）　約 ${NT(sh)} 股${a.length>1?`　共 ${a.length} 單，風險平分`:''}`}
+  const sh=qty(p.e,p.s,a.length),ls=sh*X()*Math.abs(p.e-p.s),gn=sh*X()*Math.abs(p.t-p.e);
+  el.innerHTML=`${p.k==='L'?'做多':'做空'} 進場 ${dp(p.e)}${p.m?'(市價)':'(限價/停損單)'}　停損 ${dp(p.s)}（<span class="d">−${NT(ls)}</span>）　止盈 ${dp(p.t)}（<span class="u">+${NT(gn)}</span>）　約 ${CR()?+sh.toPrecision(3)+' '+B.c.sym:NT(sh)+' 股'}${a.length>1?`　共 ${a.length} 單，風險平分`:''}`}
 const RO=new ResizeObserver(()=>draw());
 function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint()})}
 function paint(){if(!B||!cv||!cv.isConnected)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}cx.setTransform(dpr,0,0,dpr,0,0);
   const cs=getComputedStyle(document.body),bg=cs.getPropertyValue('--cv').trim()||'#0f1316';cx.fillStyle=bg;cx.fillRect(0,0,W,H);
   const Bs=bars(),w=B.win[B.view],L=liveN(),pad=56,top=18,vh=H*.11,
-    ck=B.view+'|'+B.sub+'|'+B.done,CC=(B.ch=B.ch||{})[ck]||(B.ch[ck]=(()=>{const F={o:Bs.slice(0,L).map(r=>r[0]),h:Bs.slice(0,L).map(r=>r[1]),l:Bs.slice(0,L).map(r=>r[2]),c:Bs.slice(0,L).map(r=>r[3])};globalThis.__sub=B.sub;const ma=n=>{const a=new Float64Array(Bs.length).fill(NaN);let s=0;for(let k=0;k<Bs.length;k++){s+=Bs[k][3];if(k>=n)s-=Bs[k-n][3];if(k>=n-1)a[k]=s/n}return a};return{T:tools(F,L),m20:ma(20),m60:ma(60)}})()),T=CC.T,sbH=T.sub?H*.2:0,bot=vh+8+sbH,cw=(W-pad)/w.n;
+    ck=B.view+'|'+B.sub+'|'+B.done,CC=(B.ch=B.ch||{})[ck]||(B.ch[ck]=(()=>{const F={o:Bs.slice(0,L).map(r=>r[0]),h:Bs.slice(0,L).map(r=>r[1]),l:Bs.slice(0,L).map(r=>r[2]),c:Bs.slice(0,L).map(r=>r[3])};globalThis.__sub=B.sub;const ma=n=>{const a=new Float64Array(Bs.length).fill(NaN);let s=0;for(let k=0;k<Bs.length;k++){s+=Bs[k][3];if(k>=n)s-=Bs[k-n][3];if(k>=n-1)a[k]=s/n}return a};const ema=n=>{const a=new Float64Array(Bs.length),k=2/(n+1);let e=Bs[0][3];for(let i=0;i<Bs.length;i++){e=i?e+(Bs[i][3]-e)*k:e;a[i]=e}return a};return{T:tools(F,L),ls:CR()?EMAS.map(([n,c])=>[ema(n),c]):[[ma(20),C20],[ma(60),C60]]}})()),T=CC.T,sbH=T.sub?H*.2:0,bot=vh+8+sbH,cw=(W-pad)/w.n;
   const a0=Math.max(0,Math.floor(w.s)),a1=Math.min(Bs.length,Math.ceil(w.s+w.n));let lo=1e15,hi=-1e15,vmax=0;
   for(let k=a0;k<a1;k++){lo=Math.min(lo,Bs[k][2]);hi=Math.max(hi,Bs[k][1]);vmax=Math.max(vmax,Bs[k][4])}if(!isFinite(lo)){lo=90;hi=110}const m=(hi-lo)*.08;lo-=m;hi+=m;
   const X=k=>(k-w.s+.5)*cw,Y=p=>top+(hi-p)/(hi-lo)*(H-top-bot),K=x=>x/cw+w.s-.5,P=y=>hi-(y-top)/(H-top-bot)*(hi-lo);GX={X,Y,K,P,W,H,pad,cw};
   cx.font='11px system-ui';cx.lineWidth=1;cx.textAlign='left';
-  for(let k=0;k<=6;k++){const p=lo+(hi-lo)*k/6,y=Y(p);cx.strokeStyle='rgba(120,130,150,.18)';cx.beginPath();cx.moveTo(0,y);cx.lineTo(W-pad,y);cx.stroke();cx.fillStyle='#8b95a7';cx.fillText(p.toFixed(2),W-pad+4,y+4)}
+  for(let k=0;k<=6;k++){const p=lo+(hi-lo)*k/6,y=Y(p);cx.strokeStyle='rgba(120,130,150,.18)';cx.beginPath();cx.moveTo(0,y);cx.lineTo(W-pad,y);cx.stroke();cx.fillStyle='#8b95a7';cx.fillText(dp(p),W-pad+4,y+4)}
   if(B.done||true){const x=X(L-.5);if(Bs.length>L){cx.fillStyle='rgba(245,158,11,.07)';cx.fillRect(x,0,X(Bs.length-.5)-x,H)}cx.strokeStyle=Bs.length>L?'#f59e0b':'rgba(255,255,255,.2)';cx.setLineDash([4,4]);cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();cx.setLineDash([])}
   for(const z of T.zones||[]){const x0=X(z.i0)-cw/2,x1=X(Math.min(z.i1,L-1))+cw/2;cx.fillStyle=z.c;cx.fillRect(x0,Y(z.hi),x1-x0,Math.max(2,Y(z.lo)-Y(z.hi)));cx.fillStyle='#e5e7eb';cx.fillText(z.t||'',x0+3,Y(z.hi)+9)}
   for(let k=a0;k<a1;k++){const b=Bs[k],x=X(k),up=b[3]>=b[0],f=k>=L,col=(up?UP:DN)+(f?'88':'');cx.strokeStyle=cx.fillStyle=col;cx.beginPath();cx.moveTo(x,Y(b[1]));cx.lineTo(x,Y(b[2]));cx.stroke();
     cx.fillRect(x-Math.max(.5,cw*.36),Math.min(Y(b[0]),Y(b[3])),Math.max(1,cw*.72),Math.max(1,Math.abs(Y(b[0])-Y(b[3]))));cx.fillStyle=(up?UP:DN)+'55';const vv=vmax?b[4]/vmax*(vh-4):0;cx.fillRect(x-Math.max(.5,cw*.36),H-vv,Math.max(1,cw*.72),vv)}
   cx.save();cx.beginPath();cx.rect(0,0,W-pad,H);cx.clip();cx.lineWidth=1.5;
-  for(const[a,col]of[[CC.m20,C20],[CC.m60,C60]]){cx.strokeStyle=col;cx.beginPath();let on=0;for(let k=a0;k<a1;k++){if(!isFinite(a[k]))continue;const x=X(k),y=Y(a[k]);on?cx.lineTo(x,y):cx.moveTo(x,y);on=1}cx.stroke()}
+  for(const[a,col]of CC.ls){cx.strokeStyle=col;cx.beginPath();let on=0;for(let k=a0;k<a1;k++){if(!isFinite(a[k]))continue;const x=X(k),y=Y(a[k]);on?cx.lineTo(x,y):cx.moveTo(x,y);on=1}cx.stroke()}
   for(const e of T.ov||[]){cx.strokeStyle=e.c;cx.lineWidth=1.2;cx.beginPath();let on=0;for(let k=a0;k<Math.min(a1,L);k++){const v=e.a[k];if(!isFinite(v)){on=0;continue}on?cx.lineTo(X(k),Y(v)):cx.moveTo(X(k),Y(v));on=1}cx.stroke()}
   for(const l of T.lines||[]){cx.strokeStyle=cx.fillStyle=l.c;cx.setLineDash([5,3]);cx.beginPath();cx.moveTo(X(l.i0||0),Y(l.p));cx.lineTo(W-pad,Y(l.p));cx.stroke();cx.setLineDash([]);cx.fillText(l.t||'',X(l.i0||0)+3,Y(l.p)-5)}
   cx.restore();
@@ -77,10 +95,10 @@ function paint(){if(!B||!cv||!cv.isConnected)return;const W=cv.clientWidth,H=cv.
     if(sb.hist)for(let k=a0;k<Math.min(a1,L);k++){const v=sb.hist[k];if(!isFinite(v))continue;cx.fillStyle=v>=0?UP+'99':DN+'99';cx.fillRect(X(k)-Math.max(.5,cw*.3),Math.min(Ys(0),Ys(v)),Math.max(1,cw*.6),Math.abs(Ys(v)-Ys(0)))}
     for(const s of sb.series){cx.strokeStyle=s.c;cx.lineWidth=1.3;cx.beginPath();let on=0;for(let k=a0;k<Math.min(a1,L);k++){const v=s.a[k];if(!isFinite(v)){on=0;continue}on?cx.lineTo(X(k),Ys(v)):cx.moveTo(X(k),Ys(v));on=1}cx.stroke()}
     cx.restore();cx.fillStyle='#cbd5e1';cx.fillText(sb.t,4,y0+11)}
-  const last=Bs[L-1][3];cx.fillStyle='#f59e0b';cx.fillRect(W-pad,Y(last)-8,pad,16);cx.fillStyle='#111';cx.fillText(last.toFixed(2),W-pad+4,Y(last)+4);
+  const last=Bs[L-1][3];cx.fillStyle='#f59e0b';cx.fillRect(W-pad,Y(last)-8,pad,16);cx.fillStyle='#111';cx.fillText(dp(last),W-pad+4,Y(last)+4);
   cx.save();cx.beginPath();cx.rect(0,0,W-pad,H);cx.clip();D().forEach((d,k)=>shape(d,k===B.sel));cx.restore();
   if(B.pend){cx.fillStyle='#f59e0b';cx.beginPath();cx.arc(X(B.pend[0]),Y(B.pend[1]),5,0,7);cx.fill()}
-  cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(8,6,230,18);cx.fillStyle='#e5e7eb';cx.textAlign='left';cx.fillText(`${{'1D':'日線','1H':'1 小時','5m':'5 分'}[B.view]}${Bs.length>L?'（淡色＝之後走勢）':''}　MA20 黃・MA60 青`,12,19)}
+  const tf=`${{'1D':'日線','1H':'1 小時','5m':'5 分'}[B.view]}${Bs.length>L?'（淡色＝之後走勢）':''}`,pc=CR()?[[tf+'　EMA','#e5e7eb'],...EMAS.map(([n,c])=>[' '+n,c])]:[[tf+'　MA20 黃・MA60 青','#e5e7eb']],ws=pc.map(([t])=>cx.measureText(t).width);cx.textAlign='left';cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(8,6,ws.reduce((a,b)=>a+b,0)+10,18);let lx=12;pc.forEach(([t,c],i)=>{cx.fillStyle=c;cx.fillText(t,lx,19);lx+=ws[i]})}
 function handles(d){const{X,Y}=GX;if(d.k==='h')return[['p',46,Y(d.p)]];if(d.k==='line'||d.k==='rect')return[['a',X(d.a[0]),Y(d.a[1])],['b',X(d.b[0]),Y(d.b[1])]];if(d.k==='vp')return[['x0',X(d.x0),GX.H/2],['x1',X(d.x1),GX.H/2]];
   const xm=(X(d.x0)+X(d.x1))/2;return[['e',X(d.x0),Y(d.e)],['t',xm,Y(d.t)],['s',xm,Y(d.s)],['w',X(d.x1),Y(d.e)]]}
 function shape(d,on){const{X,Y}=GX;cx.lineWidth=on?2:1.5;
@@ -90,14 +108,14 @@ function shape(d,on){const{X,Y}=GX;cx.lineWidth=on?2:1.5;
   else if(d.k==='vp')vp(d);
   else{const x0=X(d.x0),x1=X(d.x1),ye=Y(d.e),yt=Y(d.t),ys=Y(d.s),r=Math.abs(d.e-d.s),rr=r?Math.abs(d.t-d.e)/r:0,L=d.k==='L';cx.fillStyle='rgba(110,145,185,.28)';cx.fillRect(x0,Math.min(ye,yt),x1-x0,Math.abs(yt-ye));cx.fillStyle='rgba(185,150,115,.28)';cx.fillRect(x0,Math.min(ye,ys),x1-x0,Math.abs(ys-ye));
     cx.strokeStyle='#e5e7eb';cx.beginPath();cx.moveTo(x0,ye);cx.lineTo(x1,ye);cx.stroke();cx.font='12px system-ui';const tx=Math.max(4,x0+4);cx.fillStyle='#e5e7eb';cx.fillText(`${L?"做多":"做空"}${d.m?"・市價":""}  1 : ${rr.toFixed(2)}`,tx,ye+(L?14:-6));
-    cx.fillStyle='#b4c8de';cx.fillText(`止盈 ${d.t.toFixed(2)}（${(Math.abs(d.t-d.e)/d.e*100).toFixed(2)}%）`,tx,yt+(L?-6:14));cx.fillStyle='#d8c2a6';cx.fillText(`停損 ${d.s.toFixed(2)}（${(r/d.e*100).toFixed(2)}%）`,tx,ys+(L?14:-6))}
+    cx.fillStyle='#b4c8de';cx.fillText(`止盈 ${dp(d.t)}（${(Math.abs(d.t-d.e)/d.e*100).toFixed(2)}%）`,tx,yt+(L?-6:14));cx.fillStyle='#d8c2a6';cx.fillText(`停損 ${dp(d.s)}（${(r/d.e*100).toFixed(2)}%）`,tx,ys+(L?14:-6))}
   if(on){cx.fillStyle='#f59e0b';for(const[,x,y]of handles(d)){cx.beginPath();cx.arc(x,y,7,0,7);cx.fill()}}}
 function vp(d){const{X,Y}=GX,Bs=bars(),a=Math.max(0,Math.round(Math.min(d.x0,d.x1))),b=Math.min(Bs.length-1,Math.round(Math.max(d.x0,d.x1)));if(b<=a)return;let lo=1e15,hi=-1e15;for(let k=a;k<=b;k++){lo=Math.min(lo,Bs[k][2]);hi=Math.max(hi,Bs[k][1])}
   const N=24,st=(hi-lo)/N||1,v=new Array(N).fill(0);for(let k=a;k<=b;k++){const[,h,l,,vol]=Bs[k],i0=Math.max(0,Math.floor((l-lo)/st)),i1=Math.min(N-1,Math.floor((h-lo)/st));for(let j=i0;j<=i1;j++)v[j]+=vol/(i1-i0+1)}
   const mx=Math.max(...v)||1,poc=v.indexOf(mx),tot=v.reduce((x,y)=>x+y,0),va=new Set([poc]);let acc=mx,u=poc,dn=poc;while(acc<tot*.7&&(u<N-1||dn>0)){const vu=u<N-1?v[u+1]:-1,vd=dn>0?v[dn-1]:-1;if(vu>=vd){u++;acc+=vu;va.add(u)}else{dn--;acc+=vd;va.add(dn)}}
   const x0=X(a)-GX.cw/2,ww=(X(b)-X(a)+GX.cw)*.7;cx.fillStyle='rgba(255,255,255,.06)';cx.fillRect(x0,Y(hi),X(b)-X(a)+GX.cw,Y(lo)-Y(hi));
   for(let j=0;j<N;j++){const y1=Y(lo+st*(j+1)),y0=Y(lo+st*j);cx.fillStyle=j===poc?'rgba(245,158,11,.8)':va.has(j)?'rgba(90,169,255,.5)':'rgba(90,169,255,.25)';cx.fillRect(x0,y1+1,v[j]/mx*ww,Math.max(1,y0-y1-2))}
-  const yp=Y(lo+st*(poc+.5));cx.strokeStyle='#f59e0b';cx.beginPath();cx.moveTo(x0,yp);cx.lineTo(X(b)+GX.cw/2,yp);cx.stroke();cx.fillStyle='#f59e0b';cx.fillText('POC '+(lo+st*(poc+.5)).toFixed(2),x0+3,yp-3)}
+  const yp=Y(lo+st*(poc+.5));cx.strokeStyle='#f59e0b';cx.beginPath();cx.moveTo(x0,yp);cx.lineTo(X(b)+GX.cw/2,yp);cx.stroke();cx.fillStyle='#f59e0b';cx.fillText('POC '+dp(lo+st*(poc+.5)),x0+3,yp-3)}
 // ---- 手勢（同盤感盲測）----
 const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 function hit(x,y){const ds=D();if(B.sel>=0&&ds[B.sel])for(const[h,hx,hy]of handles(ds[B.sel]))if(Math.hypot(hx-x,hy-y)<22)return[B.sel,h];
@@ -108,19 +126,19 @@ function hit(x,y){const ds=D();if(B.sel>=0&&ds[B.sel])for(const[h,hx,hy]of handl
 function bind(){cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);ptr.set(e.pointerId,[x,y]);
   if(ptr.size===2){const[p1,p2]=[...ptr.values()];pinch={d:Math.abs(p1[0]-p2[0])||1,n:B.win[B.view].n,c:GX.K((p1[0]+p2[0])/2)};drag=null;return}
   const k=GX.K(x),p=GX.P(y);
-  if(B.tool!=='move'&&!B.done){if(B.tool==='h'){D().push({k:'h',p:+p.toFixed(4)});B.sel=D().length-1;sync();return}
-    if(B.tool==='L'||B.tool==='S'){const r=(GX.P(0)-GX.P(GX.H))*.06,sg=B.tool==='L'?1:-1;const lp=bars('5m')[liveN('5m')-1][3];const w=B.win[B.view],bw=Math.max(8,w.n*.25),x1=Math.min(k+bw,w.s+w.n-1.5);D().push({k:B.tool,m:1,x0:Math.min(k,x1-bw),x1,e:lp,s:+(lp-sg*r).toFixed(4),t:+(lp+sg*2*r).toFixed(4)});B.sel=D().length-1;if(!B.mk)setM(D()[B.sel],0);B.tool='move';sync();return}
+  if(B.tool!=='move'&&!B.done){if(B.tool==='h'){D().push({k:'h',p:+p.toFixed(6)});B.sel=D().length-1;sync();return}
+    if(B.tool==='L'||B.tool==='S'){const r=(GX.P(0)-GX.P(GX.H))*.06,sg=B.tool==='L'?1:-1;const lp=bars('5m')[liveN('5m')-1][3];const w=B.win[B.view],bw=Math.max(8,w.n*.25),x1=Math.min(k+bw,w.s+w.n-1.5);D().push({k:B.tool,m:1,x0:Math.min(k,x1-bw),x1,e:lp,s:+(lp-sg*r).toFixed(6),t:+(lp+sg*2*r).toFixed(6)});B.sel=D().length-1;if(!B.mk)setM(D()[B.sel],0);B.tool='move';sync();return}
     if(!B.pend){B.pend=[k,p];draw();return}const a=B.pend;B.pend=null;D().push(B.tool==='vp'?{k:'vp',x0:a[0],x1:k}:{k:B.tool,a,b:[k,p]});B.sel=D().length-1;B.tool='move';sync();return}
   const h=B.done?null:hit(x,y);if(h){B.sel=h[0];drag={k:h[0],h:h[1],x,y,o:JSON.parse(JSON.stringify(D()[h[0]]))};draw();return}B.sel=-1;drag={pan:true,x,s:B.win[B.view].s};draw()};
  cv.onpointermove=e=>{if(!ptr.has(e.pointerId))return;const[x,y]=pt(e);ptr.set(e.pointerId,[x,y]);
   if(pinch&&ptr.size===2){const[p1,p2]=[...ptr.values()],d=Math.abs(p1[0]-p2[0])||1,w=B.win[B.view],n=Math.max(25,Math.min(bars().length+80,pinch.n*pinch.d/d));w.s=pinch.c-(pinch.c-w.s)*n/w.n;w.n=n;draw();return}
   if(!drag)return;const w=B.win[B.view];if(drag.pan){w.s=Math.max(-20,Math.min(bars().length+40-w.n,drag.s-(x-drag.x)/GX.cw));draw();return}
   const d=D()[drag.k],o=drag.o,dk=(x-drag.x)/GX.cw,dp=GX.P(y)-GX.P(drag.y),h=drag.h;
-  if(d.k==='h')d.p=+(o.p+dp).toFixed(4);else if(d.k==='line'||d.k==='rect'){if(h==='a'||h==='body')d.a=[o.a[0]+dk,o.a[1]+dp];if(h==='b'||h==='body')d.b=[o.b[0]+dk,o.b[1]+dp]}
+  if(d.k==='h')d.p=+(o.p+dp).toFixed(6);else if(d.k==='line'||d.k==='rect'){if(h==='a'||h==='body')d.a=[o.a[0]+dk,o.a[1]+dp];if(h==='b'||h==='body')d.b=[o.b[0]+dk,o.b[1]+dp]}
   else if(d.k==='vp'){if(h!=='x1')d.x0=o.x0+dk;if(h!=='x0')d.x1=o.x1+dk}
   else{const L=d.k==='L';if(h==='body'||h==='e')d.m=0;if(h==='body'){d.x0=o.x0+dk;d.x1=o.x1+dk;d.e=o.e+dp;d.s=o.s+dp;d.t=o.t+dp}else if(h==='w')d.x1=Math.max(d.x0+3,o.x1+dk);
     else if(h==='e'){const ne=o.e+dp;if(L?(ne>d.s&&ne<d.t):(ne<d.s&&ne>d.t))d.e=ne;d.x0=Math.min(d.x1-3,o.x0+dk)}
-    else if(h==='t'){const v=o.t+dp;if(L?v>d.e:v<d.e)d.t=v}else if(h==='s'){const v=o.s+dp;if(L?v<d.e:v>d.e)d.s=v}for(const q of['e','s','t'])d[q]=+d[q].toFixed(4)}
+    else if(h==='t'){const v=o.t+dp;if(L?v>d.e:v<d.e)d.t=v}else if(h==='s'){const v=o.s+dp;if(L?v<d.e:v>d.e)d.s=v}for(const q of['e','s','t'])d[q]=+d[q].toFixed(6)}
   draw();ui()};
  cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(drag)keep();drag=null};
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15,GX.K(pt(e)[0]))}}
@@ -131,8 +149,8 @@ function evalTrade(){const a=ps(),c=B.c;if(B.none||!a.length){const f=c.f5;retur
 function ev1(p,n){const c=B.c,L=p.k==='L',sg=L?1:-1,f=c.f5.map(b=>L?b:[-b[0],-b[2],-b[1],-b[3]]),fd=c.fd,e=p.e*sg,s=p.s*sg,t=p.t*sg,last=c.last0*sg,rk=e-s,lim=e<=last,mk=!!p.m||Math.abs(e/last-1)<.0015;let k=-1,px=e;
   if(mk){k=0;px=f[0][0]}else for(let j=0;j<f.length;j++){const b=f[j];if(lim?b[2]<=e:b[1]>=e){k=j;px=lim?Math.min(e,b[0]):Math.max(e,b[0]);break}}
   if(k<0)return{k:p.k,status:'未觸發',R:null};
-  const fin=(v,j,why)=>{const inn=px*sg,out=v*sg,sh=qty(p.e,p.s,n),same=fd[k]===fd[j],sell=L?out*sh:inn*sh,gross=(out-inn)*sg*sh,cost=fee(inn*sh)+fee(out*sh)+sell*(same?.0015:.003),raw=gross-cost,m=raw>0?raw*mod().gm:raw*mod().lm;
-    return{k:p.k,status:why,R:(v-px)/rk-(same?.00435:.00585)*Math.abs(px)/rk,money:m,bars:j-k,inn,out}};
+  const fin=(v,j,why)=>{const inn=px*sg,out=v*sg,sh=qty(p.e,p.s,n),same=fd[k]===fd[j],sell=L?out*sh:inn*sh,gross=(out-inn)*sg*sh*X(),cost=CR()?(inn+out)*sh*X()*.0005:fee(inn*sh)+fee(out*sh)+sell*(same?.0015:.003),raw=gross-cost,m=raw>0?raw*mod().gm:raw*mod().lm;
+    return{k:p.k,status:why,R:(v-px)/rk-(CR()?.001:same?.00435:.00585)*Math.abs(px)/rk,money:m,bars:j-k,inn,out}};
   for(let j=k;j<f.length;j++){const b=f[j];if(b[2]<=s)return fin(j===k?s:Math.min(s,b[0]),j,'停損');if(b[1]>=t&&(j>k||b[0]<t))return fin(j===k?t:Math.max(t,b[0]),j,'止盈')}
   const j=f.length-1;return fin(f[j][3],j,'到期平倉')}
 // ---- 動作 ----
@@ -141,7 +159,7 @@ A_.bv=v=>{B.view=v;B.sel=-1;B.pend=null;sync()};A_.bt=v=>{B.tool=v;B.pend=null;u
 A_.bdel=()=>{if(B.done||B.sel<0)return;D().splice(B.sel,1);B.sel=-1;sync()};A_.bclr=()=>{if(B.done||!D().length)return;B.dr[B.view]=[];B.sel=-1;sync()};
 A_.bz=v=>zoom(+v>0?1.3:1/1.3);
 A_.bsub=()=>{const Ls=['',...['kd','macd','rsi'].filter(k=>own(k+'1'))],i=Ls.indexOf(B.sub);B.sub=Ls[(i+1)%Ls.length];if(Ls.length===1)toast('買 KD／MACD／RSI 策略可開副圖');sync()};
-const setM=(d,m)=>{const lp=bars('5m')[liveN('5m')-1][3];d.m=m;d.e=+(m?lp:(lp+d.s)/2).toFixed(4)};
+const setM=(d,m)=>{const lp=bars('5m')[liveN('5m')-1][3];d.m=m;d.e=+(m?lp:(lp+d.s)/2).toFixed(6)};
 A_.bmk=v=>{B.mk=+v;const d=D()[B.sel];if(d&&(d.k==='L'||d.k==='S')&&!B.done)setM(d,B.mk);sync()};
 A_.bap=v=>{B.ap=+v;sync()};
 A_.bnone=()=>{if(B.done)return;B.none=!B.none;sync()};
@@ -151,9 +169,11 @@ A_.bgo=()=>{if(B.done||!(B.none||ps().length))return;const r=evalTrade();B.res=r
   ui();draw();keep();hpush()};
 A_.bnext=()=>{if(!G.prac&&G.n>=NB)return A_.final();start()};
 A_.brv=()=>{const h=hist();if(G&&!G.prac&&G.n<NB)return toast('股神挑戰進行中，結束後再回顧');
-  view(`<div class="hd"><b>回顧（最近 ${h.length} 題）</b><a href="#" class="qx" data-a="prac">回實戰</a></div>${h.length?h.map((x,i)=>{const m=x.res.money||0,R=(x.res.list||[]).reduce((a,q)=>a+(q.R||0),0);return`<button class="rvi" data-a="brvo" data-v="${i}"><span><b>${x.c.name} ${x.c.code}</b><small>${x.c.date} ${x.c.tm}・${x.g}・${new Date(x.t).toLocaleDateString('zh-TW')}</small></span><span>${x.none||!x.res.list?'<i class="mut">不做</i>':`<b class="${m>=0?'u':'d'}">${R>=0?'+':''}${R.toFixed(2)}R</b><small class="${m>=0?'u':'d'}">NT$ ${money(m)}</small>`}</span></button>`}).join(''):'<div class="card">還沒有做過的題目</div>'}`);document.body.classList.remove('bare','bt')};
-A_.brvo=i=>{const x=hist()[+i];if(!x)return;G={prac:1};ST=P.bst||ST;B={...x,rv:`${x.c.name} ${x.c.code}`,done:true,sel:-1,tool:'move',pend:null,sub:'',mk:1,view:TFS.find(v=>x.dr[v].some(d=>d.k==='L'||d.k==='S'))||'5m',win:{}};for(const v of TFS){const n=x.c.L[v];B.win[v]={s:Math.max(0,n-50),n:50+Math.min(x.c.full[v].length-n,SHOW[v])+10}}render()};
-A_.prac=async()=>{tab('prac');await need('I');if(P.w<5000)return view(`<div class="card">資金不足 NT$5,000，無法下單。</div><button class="p" data-a="rb" style="width:100%">破產重來：資金回到 NT$${NT(me().w0)}（已買的策略保留）</button>`);G={prac:1};ST=P.bst||{n:0,R:0,w:0,l:0};if(P.bcur){B={...P.bcur,sel:-1,tool:'move',pend:null,sub:''};render()}else{B=null;start()}};
+  view(`<div class="hd"><b>回顧・${CR()?'加密':'台股'}（最近 ${h.length} 題）</b><a href="#" class="qx" data-a="prac">回實戰</a></div>${h.length?h.map((x,i)=>{const m=x.res.money||0,R=(x.res.list||[]).reduce((a,q)=>a+(q.R||0),0);return`<button class="rvi" data-a="brvo" data-v="${i}"><span><b>${x.c.name} ${x.c.code}</b><small>${x.c.date} ${x.c.tm}・${x.g}・${new Date(x.t).toLocaleDateString('zh-TW')}</small></span><span>${x.none||!x.res.list?'<i class="mut">不做</i>':`<b class="${m>=0?'u':'d'}">${R>=0?'+':''}${R.toFixed(2)}R</b><small class="${m>=0?'u':'d'}">NT$ ${money(m)}</small>`}</span></button>`}).join(''):'<div class="card">還沒有做過的題目</div>'}`);document.body.classList.remove('bare','bt')};
+A_.brvo=async i=>{const x=hist()[+i];if(!x)return;let c=x.c;if(c.sym){c=await crc(c.sym,c.cutT);if(!c)return}G={prac:1};ST=P[KEY().st]||ST;B={...x,c,rv:`${x.c.name} ${x.c.code}`,done:true,sel:-1,tool:'move',pend:null,sub:'',mk:1,view:TFS.find(v=>x.dr[v].some(d=>d.k==='L'||d.k==='S'))||'5m',win:{}};for(const v of TFS){const n=c.L[v];B.win[v]={s:Math.max(0,n-50),n:50+Math.min(c.full[v].length-n,SHOW[v])+10}}render()};
+async function enter(){const k=KEY();G={prac:1};ST=P[k.st]||{n:0,R:0,w:0,l:0};if(!CR())await need('I');const s=P[k.cur];if(s){let c=s.c;if(c.sym)c=await crc(c.sym,c.cutT);if(!c)return;B={...s,c,sel:-1,tool:'move',pend:null,sub:''};render()}else{B=null;await start()}}
+A_.prac=async()=>{tab('prac');if(P.w<5000)return view(`<div class="card">資金不足 NT$5,000，無法下單。</div><button class="p" data-a="rb" style="width:100%">破產重來：資金回到 NT$${NT(me().w0)}（已買的策略保留）</button>`);M=P.bm||'tw';await enter()};
+A_.bm=async m=>{if(m===M&&B&&!B.rv)return;if(G&&G.prac&&B&&!B.rv)keep();B=null;M=m;P.bm=m;save();await enter()};A_.bretry=()=>enter();
 A_.rb=()=>{P.w=me().w0;save();$('#wl').textContent=' NT$ '+NT(P.w);A_.prac()};
-A_.fight=async()=>{await need('I');ST={n:0,R:0,w:0,l:0};P.b.tries++;save();G={eq:CAP0,cap:CAP0,n:0,log:[]};B=null;start()};
+A_.fight=async()=>{M='tw';await need('I');ST={n:0,R:0,w:0,l:0};P.b.tries++;save();G={eq:CAP0,cap:CAP0,n:0,log:[]};B=null;start()};
 })();
