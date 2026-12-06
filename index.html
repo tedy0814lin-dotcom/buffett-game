@@ -85,7 +85,7 @@ body[data-t=pixel] #nav button:nth-child(1)::before{content:"♥"}body[data-t=pi
 @media (max-width:799px) and (orientation:portrait){.hero .big{font-size:30px;white-space:nowrap}.tiles button{min-height:118px}.hero .ci svg.av{width:84px;height:84px}}
 @media (min-width:800px){.cw{min-height:calc(100vh - 190px)}.cw .wg{align-items:stretch}.cw .pt{min-height:100%}.cw .pt svg.av{width:210px;height:210px}.cw .pt:before{width:300px;height:300px}.cw .pt:after{width:240px;height:240px}.nm2 b{font-size:22px}.nm2 .st{font-size:16px}.cw .radar-w{display:flex;align-items:center}.cw .radar-w svg{width:100%;max-height:340px}.cw .bd{display:flex;flex-direction:column;justify-content:center;gap:8px;font-size:15px}.cw .bd>button{padding:14px;font-size:17px}}
 .sl{border:3px solid var(--bd2);background:linear-gradient(180deg,var(--s2),var(--s1));box-shadow:4px 4px 0 #0d0f1a;margin:6px 0 10px;overflow:hidden}
-.sh{background:var(--ac);color:var(--pt);padding:8px 12px;font-size:17px;letter-spacing:1px}
+.sh{background:var(--ac);color:var(--pt);padding:8px 12px;font-size:17px;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center;gap:8px}.sn{flex:none;font-size:12px;background:rgba(0,0,0,.55);color:var(--ac);padding:3px 10px;border-radius:12px;letter-spacing:0}
 .sf{padding:8px 8px 0}.sf canvas{display:block;width:100%;border:0}.sc{display:block;font-size:12px;color:var(--mut,#9aa4b2);padding:4px 8px}
 .pv{padding:8px}#pvc{background:rgba(0,0,0,.5);border:2px solid var(--bd2);padding:12px 14px;font-size:16px;line-height:1.65;text-align:center;min-height:5.2em;display:grid;place-items:center}#pvc b{color:var(--ac)}#pvc span{animation:pvf .35s}@keyframes pvf{from{opacity:0;transform:translateY(5px)}}
 .pvk{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px}.pvk button{min-width:48px;padding:6px 14px;font-size:18px}#pvd{display:flex;gap:7px}#pvd i{width:9px;height:9px;border-radius:50%;background:var(--bd2)}#pvd i.on{background:var(--ac)}.sf canvas{cursor:pointer}
@@ -164,15 +164,17 @@ function chart(cv,d,o={}){
   if(!o.no){line(d.m20,K20,1.5);line(d.m60,K60,1.5)}
   for(const e of ov)line(e.a,e.c,1.3);
   g.lineWidth=1;g.textAlign='left';
-  for(const e of ex){if(!sv(e))continue;const x0=e.i0!=null?X(e.i0):0;g.strokeStyle=g.fillStyle=e.c;g.setLineDash([5,3]);g.beginPath();g.moveTo(x0,Y(e.p));g.lineTo(pw+2,Y(e.p));g.stroke();g.setLineDash([]);if(e.t||!e.n)g.fillText(e.n?e.t:e.t+' '+fp(e.p),x0+4,Y(e.p)-7)}
+  for(const e of ex){if(!sv(e))continue;const x0=e.i0!=null?X(e.i0):0;g.strokeStyle=g.fillStyle=e.c;g.setLineDash([5,3]);g.beginPath();g.moveTo(x0,Y(e.p));g.lineTo(pw+2,Y(e.p));g.stroke();g.setLineDash([]);if(e.t||!e.n){const tx=e.n?e.t:e.t+' '+fp(e.p),tw=g.measureText(tx).width;g.save();g.fillStyle='rgba(8,10,20,.7)';g.fillRect(x0+2,Y(e.p)-14,tw+4,12);g.restore();g.fillStyle=e.c;g.fillText(tx,x0+4,Y(e.p)-7)}}
   for(const t of tls){if(!sv(t))continue;g.strokeStyle=g.fillStyle=t.c;g.lineWidth=1.5;g.beginPath();g.moveTo(X(t.i0),Y(t.p0));g.lineTo(X(t.i1),Y(t.p1));g.stroke();g.lineWidth=1;if(t.t){if(t.pos){g.textAlign='center';g.fillText(t.t,X(t.i0+(t.i1-t.i0)*.5),(Y(t.p0)+Y(t.p1))/2+(t.pos==='u'?-9:12))}else{g.textAlign='right';g.fillText(t.t,Math.min(pw,X(t.i1)+60),Y(t.p1)+(t.p1<t.p0?12:-10))}g.textAlign='left'}}
-  for(const t of o.tr||[]){if(!sv(t))continue;const x0=X(t.i)-st/2,w=pw+2-x0,e=Y(t.e),ys=Y(t.sl),yt=Y(t.tp);g.textAlign='left';g.font='bold 11px sans-serif';
-    if(t.tp!=null&&(t.s2==null||o.upto==null||o.upto>=t.s2)){g.fillStyle='rgba(239,68,68,.2)';g.fillRect(x0,Math.min(e,yt),w,Math.abs(yt-e));g.fillStyle='#f87171';g.fillText('目標',x0+4,yt+(yt<e?9:-9));const rr='盈虧比 1:'+(Math.abs(yt-e)/Math.abs(e-ys)).toFixed(1),bw2=g.measureText(rr).width+12,bx=x0+w-bw2-4,by=(e+yt)/2-9;g.fillStyle='rgba(30,64,175,.9)';g.fillRect(bx,by,bw2,18);g.fillStyle='#fff';g.fillText(rr,bx+6,by+9)}
-    g.fillStyle='rgba(34,197,94,.2)';g.fillRect(x0,Math.min(e,ys),w,Math.abs(ys-e));g.fillStyle='#4ade80';g.fillText('停損',x0+4,ys+(ys>e?-9:9));
-    g.strokeStyle=g.fillStyle=CF;g.setLineDash([4,3]);g.beginPath();g.moveTo(x0,e);g.lineTo(pw+2,e);g.stroke();g.setLineDash([]);g.textAlign='right';g.fillText('進場',pw-4,e+(t.tp<t.e?12:-8));g.font='10px sans-serif'}
+  const pill=(t,x,y,bg,al)=>{g.font='bold 11px sans-serif';const w=g.measureText(t).width+14,x0=al==='r'?x-w:x;g.fillStyle=bg;g.beginPath();g.roundRect?g.roundRect(x0,y-9,w,18,9):g.rect(x0,y-9,w,18);g.fill();g.fillStyle='#fff';g.textAlign='left';g.fillText(t,x0+7,y);g.font='10px sans-serif'};
+  for(const t of o.tr||[]){if(!sv(t))continue;const x0=X(t.i)-st/2,w=pw+2-x0,e=Y(t.e),ys=Y(t.sl),yt=Y(t.tp),tp=t.tp!=null&&(t.s2==null||o.upto==null||o.upto>=t.s2);
+    if(tp){g.fillStyle='rgba(34,197,94,.2)';g.fillRect(x0,Math.min(e,yt),w,Math.abs(yt-e));g.strokeStyle='#22c55e';g.beginPath();g.moveTo(x0,yt);g.lineTo(pw+2,yt);g.stroke()}
+    g.fillStyle='rgba(239,68,68,.22)';g.fillRect(x0,Math.min(e,ys),w,Math.abs(ys-e));g.strokeStyle='#ef4444';g.beginPath();g.moveTo(x0,ys);g.lineTo(pw+2,ys);g.stroke();
+    g.strokeStyle='#60a5fa';g.beginPath();g.moveTo(x0,e);g.lineTo(pw+2,e);g.stroke();
+    pill('停損 SL',pw-2,ys,'#dc2626','r');pill('進場',pw-2,e,'#2563eb','r');if(tp){pill('目標 TP',pw-2,yt,'#16a34a','r');pill('盈虧比 1:'+(Math.abs(yt-e)/Math.abs(e-ys)).toFixed(1),x0+6,(e+yt)/2,'#1e3a8a')}}
   for(const a of o.ar||[]){if(!sv(a))continue;const x0=X(a.i0),y0=Y(a.p0),x1=X(a.i1),y1=Y(a.p1),th=Math.atan2(y1-y0,x1-x0),hd=(d)=>[x1-10*Math.cos(th+d),y1-10*Math.sin(th+d)];
     g.strokeStyle=g.fillStyle=a.c;g.lineWidth=2.2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.beginPath();g.moveTo(x1,y1);g.lineTo(...hd(-.45));g.lineTo(...hd(.45));g.closePath();g.fill();g.lineWidth=1;
-    if(a.t){g.textAlign='center';g.font='bold 11px sans-serif';g.fillText(a.t,Math.max(34,Math.min(pw-34,x0)),y0+(y1>y0?-9:13));g.font='10px sans-serif'}}
+    if(a.t){g.font='bold 11px sans-serif';const w=g.measureText(a.t).width+14;pill(a.t,Math.max(2,Math.min(pw-w,x0-w/2)),y0+(y1>y0?-12:14),'#2563eb');}}
   g.textAlign='center';g.fillStyle=CF;for(const m of pm){if(!sv(m))continue;const x=Math.max(34,Math.min(pw-34,X(m.i)));g.fillText(m.t,x,m.pos==='l'?Y(d.l[m.i])+11:Y(d.h[m.i])-9)}g.textAlign='left';
   if(o.mark!=null){const x=X(o.mark)-st/2;g.strokeStyle=CF;g.setLineDash([4,4]);g.beginPath();g.moveTo(x,T);g.lineTo(x,T+hm);g.stroke();g.setLineDash([]);if(o.mt){g.fillStyle=CF;g.fillText(o.mt,x+4,T+6)}}
   if(sub){const top=T+hm+14,sh=H-Bt-top;let a=sub.lo,b=sub.hi;if(a==null){a=1e15;b=-1e15;for(const s of sub.series)for(const v of s.a)if(isFinite(v)){a=Math.min(a,v);b=Math.max(b,v)}if(sub.hist)for(const v of sub.hist)if(isFinite(v)){a=Math.min(a,v);b=Math.max(b,v)}const q=(b-a)*.1||1;a-=q;b+=q}
@@ -440,14 +442,14 @@ let PL;const UPTO=(L,i,N,ev)=>N<2||L<2?null:ev.length?(i>=ev.length?L-1:Math.min
  EV=(f,N)=>{if(f.ev)return f.ev;const a=[...new Set([...(f.m||[]).map(m=>m[0]),...(f.l||[]).map(l=>l[2]),...(f.z||[]).map(z=>z[0]),...(f.h||[]).map(h=>h[3]||0),...(f.a||[]).map(a=>a[2]),...(f.t?[f.t.s??f.t.i]:[])])].filter(v=>v>0).sort((x,y)=>x-y);return a.length>=N?Array.from({length:N-1},(_,i)=>a[Math.floor((i+1)*a.length/N)-1]+2):[]};
 function play(L,draw,segs,ev=[]){ev=ev.length?ev:[];const N=segs.length;if(PL){clearTimeout(PL.t);cancelAnimationFrame(PL.r)}if(!N)return draw(null);const S=PL={N,i:0,u:UPTO(L,0,N,ev)==null?null:0,auto:N>1},cv=$('#fg')||$('#ex'),cp=$('#pvc'),pd=$('#pvd'),nb=$('#pvn'),
  hold=i=>Math.min(6500,1800+segs[i].replace(/<[^>]*>/g,'').length*130);
- const go=i=>{i=(i+N)%N;const a=S.u,b=UPTO(L,i,N,ev);S.i=i;cp.innerHTML='<span>'+segs[i]+'</span>';if(pd)pd.innerHTML=segs.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');if(nb)nb.textContent=i===N-1?'↻':'›';
+ const go=i=>{i=(i+N)%N;const a=S.u,b=UPTO(L,i,N,ev);S.i=i;const tt=$('#pvt');if(tt)tt.textContent='STEP '+(i+1)+' / '+N;cp.innerHTML='<span>'+segs[i]+'</span>';if(pd)pd.innerHTML=segs.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');if(nb)nb.textContent=i===N-1?'↻':'›';
   cancelAnimationFrame(S.r);const t0=performance.now(),run=t=>{const p=Math.min(1,(t-t0)/700);S.u=b==null?null:Math.round((a??0)+(b-(a??0))*p);draw(S.u);if(p<1)S.r=requestAnimationFrame(run)};run(t0)},
  nx=()=>{if(!S.auto||!document.body.contains(cv))return;if(S.i>=N-1){S.auto=0;return}go(S.i+1);S.t=setTimeout(nx,hold(S.i))};
  S.step=d=>{S.auto=0;clearTimeout(S.t);go(S.i+d)};cv.onclick=()=>N>1&&S.step(1);go(0);if(N>1)S.t=setTimeout(nx,hold(0))}
 A.stp=v=>PL&&PL.step(+v);
 function slide(x,fig,foot='',pl=0){const segs=SG(x),keys=[...String(x.b||'').matchAll(/<b>(.*?)<\/b>/g)].map(m=>m[1]).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);
   const pts=segs.map((t,i)=>`<div class="sp"><i>${i+1}</i><span>${t}</span></div>`).join('');
-  return `<div class="sl"><div class="sh"><b>${x.t}</b></div>${pl?`<div class="sf">${fig}</div><div class="pv"><div id="pvc"></div>${segs.length>1?'<div class="pvk"><button data-a="stp" data-v="-1">‹</button><span id="pvd"></span><button id="pvn" data-a="stp" data-v="1">›</button></div>':''}</div>`:fig?`<div class="sf">${fig}</div><div class="sps">${pts}</div>`:`${keys.length?`<div class="sk">${keys.map(k=>`<em>${k}</em>`).join('<s>→</s>')}</div>`:''}<div class="sps big">${pts}</div>`}${foot}</div>`}
+  return `<div class="sl"><div class="sh"><b>${x.t}</b>${pl&&segs.length>1?'<span class="sn" id="pvt"></span>':''}</div>${pl?`<div class="sf">${fig}</div><div class="pv"><div id="pvc"></div>${segs.length>1?'<div class="pvk"><button data-a="stp" data-v="-1">‹</button><span id="pvd"></span><button id="pvn" data-a="stp" data-v="1">›</button></div>':''}</div>`:fig?`<div class="sf">${fig}</div><div class="sps">${pts}</div>`:`${keys.length?`<div class="sk">${keys.map(k=>`<em>${k}</em>`).join('<s>→</s>')}</div>`:''}<div class="sps big">${pts}</div>`}${foot}</div>`}
 function lesson(i,p){const L=CH[i].les,x=L[p];
   view(`<small class="mut">第 ${disp(i)} 章　${CH[i].t}　教學 ${p+1}/${L.length}</small><div class="dots">${Array.from({length:L.length},(_,k)=>`<i class="${k<=p?'on':''}"></i>`).join('')}</div>${slide(x,x.ex?'<canvas id="ex" style="height:260px"></canvas><small class="sc">黃線 MA20、藍線 MA60</small>':x.f?'<canvas id="fg" style="height:270px"></canvas>':'',    '',x.ex||x.f)}
   <div class="row"><button data-a="lp" data-v="${i},${p-1}" ${p?'':'disabled'}>上一頁</button><button class="p" data-a="lp" data-v="${i},${p+1}">${p+1<L.length?'下一頁':'完成'}</button></div>`);
@@ -596,4 +598,4 @@ function final(){const r=G.eq/CAP0-1,win=r>TARGET;if(P.b.best==null||r>P.b.best)
   <div class="opts"><button class="p" data-a="fight">${win?'再挑戰一次':'重新挑戰（換 10 場新的日子）'}</button><button data-a="home">返回地圖</button></div></div>`)}
 A.final=final;
 start();if(!P.tour)tour(0);
-</script><script src="figs.js?v=1796542109"></script><script src="blind.js?v=1796462902"></script></body></html>
+</script><script src="figs.js?v=1796542284"></script><script src="blind.js?v=1796462902"></script></body></html>
