@@ -436,7 +436,7 @@ A.go=async v=>{await need('');lesson(+v,0)};
 A.les=v=>lesson(+v,0);A.home=()=>home();
 // 圖解投影片：每頁做成一張「報告圖」— 標題列＋圖＋圖上編號重點；沒有圖的頁面把重點做成資訊圖卡
 // 術語：沒學過前顯示「中文名 英文」，看完講解頁最後一步（x.g 列出該頁教的詞）才只顯示英文縮寫；每次開頁取一次快照，播放中不會突然變
-const GL={BOS:'結構突破',CHoCH:'轉折訊號',IDM:'誘導點',EQH:'等高點',EQL:'等低點',FVG:'失衡缺口',IFVG:'反轉缺口',OB:'訂單塊',POI:'關注區'},GRE=new RegExp('(^|[^A-Za-z])('+Object.keys(GL).join('|')+')(?![A-Za-z])','g');
+const GL={BOS:'結構突破',CHoCH:'轉折訊號',IDM:'誘導點',EQH:'等高點',EQL:'等低點',FVG:'失衡缺口',IFVG:'反轉缺口',OB:'訂單塊',POI:'關注區',CISD:'收盤翻轉',MSS:'結構轉變'},GRE=new RegExp('(^|[^A-Za-z])('+Object.keys(GL).join('|')+')(?![A-Za-z])','g');
 let GLS={},GLO=[];const T=t=>typeof t==='string'?t.replace(GRE,(m,a,k)=>GLS[k]||GLO.includes(k)?m:a+GL[k]+' '+k):t,gopen=x=>{GLS={...(P.gl||{})};GLO=x.g||[]};
 const SG=x=>String(x.b||'').split(/<br\s*\/?>/).map(t=>t.trim().replace(/^([①②③④⑤⑥⑦⑧⑨]|\d+\.|・)\s*/,'')).filter(Boolean).map(T);
 // 逐步播放：每個重點＝一步；K 棒與標註隨步驟逐一長出來，底部字幕同步換句（點圖＝下一步，點了就停止自動播放）
@@ -601,4 +601,4 @@ function final(){const r=G.eq/CAP0-1,win=r>TARGET;if(P.b.best==null||r>P.b.best)
   <div class="opts"><button class="p" data-a="fight">${win?'再挑戰一次':'重新挑戰（換 10 場新的日子）'}</button><button data-a="home">返回地圖</button></div></div>`)}
 A.final=final;
 start();if(!P.tour)tour(0);
-</script><script src="figs.js?v=1796542587"></script><script src="blind.js?v=1796462902"></script></body></html>
+</script><script src="figs.js?v=1796545752"></script><script src="blind.js?v=1796462902"></script></body></html>
