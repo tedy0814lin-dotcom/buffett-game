@@ -195,11 +195,11 @@ function tail(ser,V){const m20=sma(ser.c,20),m60=sma(ser.c,60),n=ser.c.length,a=
 // 示意圖：K=[o,h,l,c]（單位 1），內部放大 100 倍重用 chart
 function fig(cv,f,u){const S=100,k=f.k||[];
   chart(cv,{o:k.map(x=>x[0]*S),h:k.map(x=>x[1]*S),l:k.map(x=>x[2]*S),c:k.map(x=>x[3]*S)},{no:1,ax:false,upto:u,tail:f.t?9:0,
-    zones:(f.z||[]).map(z=>({s:z[0],i0:z[0],i1:z[1],lo:z[2]*S,hi:z[3]*S,t:z[4],c:z[5]})),
-    lines:(f.h||[]).map(h=>({s:h[4]??(h[3]||0),p:h[0]*S,t:h[1],c:h[2],n:1,i0:h[3]})),
-    tl:(f.l||[]).map(l=>({s:l[2],i0:l[0],p0:l[1]*S,i1:l[2],p1:l[3]*S,c:l[4],t:l[5],pos:l[6]})),sub:f.sb?(f.sb.s?{series:f.sb.s,lo:f.sb.lo,hi:f.sb.hi,levels:f.sb.lv,hist:f.sb.hist,t:f.sb.t}:{series:[{a:f.sb.a,c:'#fbbf24'}],t:f.sb.t}):null,ov:(f.ov||[]).map(e=>({a:e.a.map(v=>v*S),c:e.c})),
-    ar:(f.a||[]).map(a=>({s:a[2],i0:a[0],p0:a[1]*S,i1:a[2],p1:a[3]*S,t:a[4],c:a[5]||'#fbbf24'})),tr:f.t?[{...f.t,s:f.t.s??f.t.i,e:f.t.e*S,sl:f.t.sl*S,tp:f.t.tp*S}]:[],
-    pm:(f.m||[]).map(m=>({s:m[0],i:m[0],t:m[1],pos:m[2]})),
+    zones:(f.z||[]).map(z=>({s:z[6]??z[0],i0:z[0],i1:z[1],lo:z[2]*S,hi:z[3]*S,t:T(z[4]),c:z[5]})),
+    lines:(f.h||[]).map(h=>({s:h[4]??(h[3]||0),p:h[0]*S,t:T(h[1]),c:h[2],n:1,i0:h[3]})),
+    tl:(f.l||[]).map(l=>({s:l[2],i0:l[0],p0:l[1]*S,i1:l[2],p1:l[3]*S,c:l[4],t:T(l[5]),pos:l[6]})),sub:f.sb?(f.sb.s?{series:f.sb.s,lo:f.sb.lo,hi:f.sb.hi,levels:f.sb.lv,hist:f.sb.hist,t:f.sb.t}:{series:[{a:f.sb.a,c:'#fbbf24'}],t:f.sb.t}):null,ov:(f.ov||[]).map(e=>({a:e.a.map(v=>v*S),c:e.c})),
+    ar:(f.a||[]).map(a=>({s:a[2],i0:a[0],p0:a[1]*S,i1:a[2],p1:a[3]*S,t:T(a[4]),c:a[5]||'#fbbf24'})),tr:f.t?[{...f.t,s:f.t.s??f.t.i,e:f.t.e*S,sl:f.t.sl*S,tp:f.t.tp*S}]:[],
+    pm:(f.m||[]).map(m=>({s:m[0],i:m[0],t:T(m[1]),pos:m[2]})),
     bars:(f.p||[]).map(b=>({lo:b[0]*S,hi:b[1]*S,w:b[2]}))})}
 // ---------- 指標 ----------
 const ema=(a,n)=>{const o=new Float64Array(a.length),k=2/(n+1);o[0]=a[0];for(let i=1;i<a.length;i++)o[i]=a[i]*k+o[i-1]*(1-k);return o};
@@ -435,21 +435,24 @@ function dmaList(){let h=`<button class="p" data-a="drill" data-v="dma" style="w
 A.go=async v=>{await need('');lesson(+v,0)};
 A.les=v=>lesson(+v,0);A.home=()=>home();
 // 圖解投影片：每頁做成一張「報告圖」— 標題列＋圖＋圖上編號重點；沒有圖的頁面把重點做成資訊圖卡
-const SG=x=>String(x.b||'').split(/<br\s*\/?>/).map(t=>t.trim().replace(/^([①②③④⑤⑥⑦⑧⑨]|\d+\.|・)\s*/,'')).filter(Boolean);
+// 術語：沒學過前顯示「中文名 英文」，看完講解頁最後一步（x.g 列出該頁教的詞）才只顯示英文縮寫；每次開頁取一次快照，播放中不會突然變
+const GL={BOS:'結構突破',CHoCH:'轉折訊號',IDM:'誘導點',EQH:'等高點',EQL:'等低點',FVG:'失衡缺口',IFVG:'反轉缺口',OB:'訂單塊',POI:'關注區'},GRE=new RegExp('(^|[^A-Za-z])('+Object.keys(GL).join('|')+')(?![A-Za-z])','g');
+let GLS={},GLO=[];const T=t=>typeof t==='string'?t.replace(GRE,(m,a,k)=>GLS[k]||GLO.includes(k)?m:a+GL[k]+' '+k):t,gopen=x=>{GLS={...(P.gl||{})};GLO=x.g||[]};
+const SG=x=>String(x.b||'').split(/<br\s*\/?>/).map(t=>t.trim().replace(/^([①②③④⑤⑥⑦⑧⑨]|\d+\.|・)\s*/,'')).filter(Boolean).map(T);
 // 逐步播放：每個重點＝一步；K 棒與標註隨步驟逐一長出來，底部字幕同步換句（點圖＝下一步，點了就停止自動播放）
 // ev＝每一步顯示到第幾根（最後一步＝全部）；f.ev 可手動指定，否則事件數≥步數時由標註位置推算，再不然依比例（45%→100%）
 let PL;const UPTO=(L,i,N,ev)=>N<2||L<2?null:ev.length?(i>=ev.length?L-1:Math.min(L-1,ev[i])):Math.round(L*(.45+.55*i/(N-1)))-1,
  EV=(f,N)=>{if(f.ev)return f.ev;const a=[...new Set([...(f.m||[]).map(m=>m[0]),...(f.l||[]).map(l=>l[2]),...(f.z||[]).map(z=>z[0]),...(f.h||[]).map(h=>h[3]||0),...(f.a||[]).map(a=>a[2]),...(f.t?[f.t.s??f.t.i]:[])])].filter(v=>v>0).sort((x,y)=>x-y);return a.length>=N?Array.from({length:N-1},(_,i)=>a[Math.floor((i+1)*a.length/N)-1]+2):[]};
-function play(L,draw,segs,ev=[]){ev=ev.length?ev:[];const N=segs.length;if(PL){clearTimeout(PL.t);cancelAnimationFrame(PL.r)}if(!N)return draw(null);const S=PL={N,i:0,u:UPTO(L,0,N,ev)==null?null:0,auto:N>1},cv=$('#fg')||$('#ex'),cp=$('#pvc'),pd=$('#pvd'),nb=$('#pvn'),
+function play(L,draw,segs,ev=[],g){ev=ev.length?ev:[];const N=segs.length;if(PL){clearTimeout(PL.t);cancelAnimationFrame(PL.r)}if(!N)return draw(null);const S=PL={N,i:0,u:UPTO(L,0,N,ev)==null?null:0,auto:N>1},cv=$('#fg')||$('#ex'),cp=$('#pvc'),pd=$('#pvd'),nb=$('#pvn'),
  hold=i=>Math.min(6500,1800+segs[i].replace(/<[^>]*>/g,'').length*130);
- const go=i=>{i=(i+N)%N;const a=S.u,b=UPTO(L,i,N,ev);S.i=i;const tt=$('#pvt');if(tt)tt.textContent='STEP '+(i+1)+' / '+N;cp.innerHTML='<span>'+segs[i]+'</span>';if(pd)pd.innerHTML=segs.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');if(nb)nb.textContent=i===N-1?'↻':'›';
+ const go=i=>{i=(i+N)%N;const a=S.u,b=UPTO(L,i,N,ev);S.i=i;if(g&&i>=N-1&&!S.ln){S.ln=1;P.gl=P.gl||{};for(const k of g)P.gl[k]=1;save()}const tt=$('#pvt');if(tt)tt.textContent='STEP '+(i+1)+' / '+N;cp.innerHTML='<span>'+segs[i]+'</span>';if(pd)pd.innerHTML=segs.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');if(nb)nb.textContent=i===N-1?'↻':'›';
   cancelAnimationFrame(S.r);const t0=performance.now(),run=t=>{const p=Math.min(1,(t-t0)/700);S.u=b==null?null:Math.round((a??0)+(b-(a??0))*p);draw(S.u);if(p<1)S.r=requestAnimationFrame(run)};run(t0)},
  nx=()=>{if(!S.auto||!document.body.contains(cv))return;if(S.i>=N-1){S.auto=0;return}go(S.i+1);S.t=setTimeout(nx,hold(S.i))};
  S.step=d=>{S.auto=0;clearTimeout(S.t);go(S.i+d)};cv.onclick=()=>N>1&&S.step(1);go(0);if(N>1)S.t=setTimeout(nx,hold(0))}
 A.stp=v=>PL&&PL.step(+v);
 function slide(x,fig,foot='',pl=0){const segs=SG(x),keys=[...String(x.b||'').matchAll(/<b>(.*?)<\/b>/g)].map(m=>m[1]).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4);
   const pts=segs.map((t,i)=>`<div class="sp"><i>${i+1}</i><span>${t}</span></div>`).join('');
-  return `<div class="sl"><div class="sh"><b>${x.t}</b>${pl&&segs.length>1?'<span class="sn" id="pvt"></span>':''}</div>${pl?`<div class="sf">${fig}</div><div class="pv"><div id="pvc"></div>${segs.length>1?'<div class="pvk"><button data-a="stp" data-v="-1">‹</button><span id="pvd"></span><button id="pvn" data-a="stp" data-v="1">›</button></div>':''}</div>`:fig?`<div class="sf">${fig}</div><div class="sps">${pts}</div>`:`${keys.length?`<div class="sk">${keys.map(k=>`<em>${k}</em>`).join('<s>→</s>')}</div>`:''}<div class="sps big">${pts}</div>`}${foot}</div>`}
+  return `<div class="sl"><div class="sh"><b>${T(x.t)}</b>${pl&&segs.length>1?'<span class="sn" id="pvt"></span>':''}</div>${pl?`<div class="sf">${fig}</div><div class="pv"><div id="pvc"></div>${segs.length>1?'<div class="pvk"><button data-a="stp" data-v="-1">‹</button><span id="pvd"></span><button id="pvn" data-a="stp" data-v="1">›</button></div>':''}</div>`:fig?`<div class="sf">${fig}</div><div class="sps">${pts}</div>`:`${keys.length?`<div class="sk">${keys.map(k=>`<em>${k}</em>`).join('<s>→</s>')}</div>`:''}<div class="sps big">${pts}</div>`}${foot}</div>`}
 function lesson(i,p){const L=CH[i].les,x=L[p];
   view(`<small class="mut">第 ${disp(i)} 章　${CH[i].t}　教學 ${p+1}/${L.length}</small><div class="dots">${Array.from({length:L.length},(_,k)=>`<i class="${k<=p?'on':''}"></i>`).join('')}</div>${slide(x,x.ex?'<canvas id="ex" style="height:260px"></canvas><small class="sc">黃線 MA20、藍線 MA60</small>':x.f?'<canvas id="fg" style="height:270px"></canvas>':'',    '',x.ex||x.f)}
   <div class="row"><button data-a="lp" data-v="${i},${p-1}" ${p?'':'disabled'}>上一頁</button><button class="p" data-a="lp" data-v="${i},${p+1}">${p+1<L.length?'下一頁':'完成'}</button></div>`);
@@ -459,10 +462,10 @@ function lesson(i,p){const L=CH[i].les,x=L[p];
 A.lp=v=>{const[i,p]=v.split(',').map(Number);if(p<0)return;if(p>=CH[i].les.length)return A.dmap();lesson(i,p)};
 // ---- 一般策略：學習與測驗 ----
 const REAL={boll(si,k){const{s,d,f}=win(si,k),m=sma(s.cl,20),sd=Array.from(s.cl.slice(k-69,k+1),(_,j)=>{const e=k-69+j;if(e<19)return NaN;let q=0;for(let z=e-19;z<=e;z++)q+=(s.cl[z]-m[e])**2;return Math.sqrt(q/20)}),mid=f(m).map(v=>v),up=mid.map((v,j)=>v+2*sd[j]),lo=mid.map((v,j)=>v-2*sd[j]);return{e:'帶寬（上軌−下軌）÷中軌＝'+((up[up.length-1]-lo[lo.length-1])/mid[mid.length-1]*100).toFixed(1)+'%。',draw:cv=>chart(cv[0],d,{no:1,ov:[{a:mid,c:'#fbbf24'},{a:up,c:'#a78bfa'},{a:lo,c:'#a78bfa'}]})}}};
-A.pl=async v=>{const[id,j]=v.split(','),p=PM[id],i=+j;if(i<0)return;if(i>=p.s.length)return A.crs(PC[id].id);const x=p.s[i];if(x.r)await need('');
+A.pl=async v=>{const[id,j]=v.split(','),p=PM[id],i=+j;if(i<0)return;if(i>=p.s.length)return A.crs(PC[id].id);const x=p.s[i];gopen(x);if(x.r)await need('');
   view(`<small class="mut">${PC[id].n}・${p.n}　${i+1}/${p.s.length}</small><div class="dots">${Array.from({length:p.s.length},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>${slide(x,x.f?'<canvas id="fg" style="height:'+(x.f.sb?320:270)+'px"></canvas>':x.r?'<canvas id="fg" style="height:300px"></canvas><div id="cap" class="sc"></div>':'',x.r?'<button data-a="pl" data-v="'+id+','+i+'" style="width:100%;margin-top:6px">換一張</button>':'',!!x.f)}
   <div class="row"><button data-a="pl" data-v="${id},${i-1}" ${i?'':'disabled'}>上一頁</button><button class="p" data-a="pl" data-v="${id},${i+1}">${i+1<p.s.length?'下一頁':'完成'}</button></div><button data-a="crs" data-v="${PC[id].id}" style="width:100%;margin-top:6px">回課程</button>`);
-  if(x.f)play((x.f.k||[]).length,u=>fig($('#fg'),x.f,u),SG(x),EV(x.f,SG(x).length));if(x.r){const G_=REAL[x.r]||MRK[x.r];let q;for(let t=0;t<800&&!q;t++){const si=Math.floor(Math.random()*S.length),L=S[si].cl.length;if(L<400)continue;const k=260+Math.floor(Math.random()*(L-270));q=x.r==='boll'?G_(si,k):G_.gen(si,k);if(q)q.src=S[si].n+'（'+S[si].c+'）'+new Date(S[si].t[k]*864e5).toISOString().slice(0,10)}if(q){q.draw([$('#fg')]);$('#cap').innerHTML=(q.t?'<b>題目：</b>'+q.t+'<br>':'')+'<b>答案：</b>'+(q.o?q.o[q.ans]+'。':'')+q.e+'<br><small>'+q.src+'</small>'}}};
+  if(x.f)play((x.f.k||[]).length,u=>fig($('#fg'),x.f,u),SG(x),EV(x.f,SG(x).length),x.g);if(x.r){const G_=REAL[x.r]||MRK[x.r];let q;for(let t=0;t<800&&!q;t++){const si=Math.floor(Math.random()*S.length),L=S[si].cl.length;if(L<400)continue;const k=260+Math.floor(Math.random()*(L-270));q=x.r==='boll'?G_(si,k):G_.gen(si,k);if(q)q.src=S[si].n+'（'+S[si].c+'）'+new Date(S[si].t[k]*864e5).toISOString().slice(0,10)}if(q){q.draw([$('#fg')]);$('#cap').innerHTML=(q.t?'<b>題目：</b>'+q.t+'<br>':'')+'<b>答案：</b>'+(q.o?q.o[q.ans]+'。':'')+q.e+'<br><small>'+q.src+'</small>'}}};
 // ---- 練習：每個策略 2 題；每題第一次答對才有獎金 ----
 let Z;
 function perm(n,seed){const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -598,4 +601,4 @@ function final(){const r=G.eq/CAP0-1,win=r>TARGET;if(P.b.best==null||r>P.b.best)
   <div class="opts"><button class="p" data-a="fight">${win?'再挑戰一次':'重新挑戰（換 10 場新的日子）'}</button><button data-a="home">返回地圖</button></div></div>`)}
 A.final=final;
 start();if(!P.tour)tour(0);
-</script><script src="figs.js?v=1796542284"></script><script src="blind.js?v=1796462902"></script></body></html>
+</script><script src="figs.js?v=1796542587"></script><script src="blind.js?v=1796462902"></script></body></html>
