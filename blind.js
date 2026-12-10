@@ -27,7 +27,7 @@ async function buildCr(sym,cutT){
     iso=new Date(cutT+8*H).toISOString(),p0=p.at(-1)[4],ref={name:sym,code:'USDT',sym,cutT,date:iso.slice(0,10),tm:iso.slice(11,16)};
   return{...ref,ref,dp:p0>=100?2:p0>=10?3:p0>=1?4:5,live:{'1D':d.slice(0,di).map(row).concat([agg(d0)]),'1H':h.slice(0,hi).map(row).concat([agg(h0)]),'5m':p.map(row)},full:{'1D':d.map(row),'1H':h.map(row),'5m':p.concat(f).map(row)},
     L:{'1D':di+1,'1H':hi+1,'5m':p.length},f5:f.map(row),fd:[],last0:p0,d0:d0/D}}
-const LOAD='<div class="card" id="crl" style="margin:40px 12px;text-align:center">載入幣安歷史K線…</div>',
+const LOAD='<div class="card" id="crl" style="margin:40px 12px;text-align:center"><div class="fl">'+cav('daitouyu',96)+'</div>載入幣安歷史K線…</div>',
   fail=()=>{document.body.classList.remove('bare','bt');view(`<div class="card">連不上幣安資料（網路或地區限制），請稍後再試。</div><div class="row"><button class="p" data-a="bretry">重試</button><button data-a="bm" data-v="tw">改玩台股</button><button data-a="home">返回</button></div>`)};
 const hyd=async c=>c.sym?crc(c.sym,c.cutT):c.ii!=null?(r=>r&&r.last0===c.last0?r:0)(build(c)):c;// 題目只存參照，打開時重建（舊格式整包存的原樣用）
 async function crc(sym,cutT){view(LOAD);document.body.classList.remove('bare','bt');for(let i=0;i<3;i++){try{const c=await buildCr(sym,cutT);return $('#crl')?c:0}catch(e){if(!$('#crl'))return 0}}fail();return 0}
@@ -132,7 +132,7 @@ function bind(){cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const[x,y
   if(B.tool!=='move'&&!B.done){if(B.tool==='h'){D().push({k:'h',p:+p.toFixed(6)});B.sel=D().length-1;sync();return}
     if(B.tool==='L'||B.tool==='S'){const r=(GX.P(0)-GX.P(GX.H))*.06,sg=B.tool==='L'?1:-1;const lp=bars('5m')[liveN('5m')-1][3];const w=B.win[B.view],bw=Math.max(8,w.n*.25),x1=Math.min(k+bw,w.s+w.n-1.5);D().push({k:B.tool,m:1,x0:Math.min(k,x1-bw),x1,e:lp,s:+(lp-sg*r).toFixed(6),t:+(lp+sg*2*r).toFixed(6)});B.sel=D().length-1;if(!B.mk)setM(D()[B.sel],0);B.tool='move';sync();return}
     if(!B.pend){B.pend=[k,p];draw();return}const a=B.pend;B.pend=null;D().push(B.tool==='vp'?{k:'vp',x0:a[0],x1:k}:{k:B.tool,a,b:[k,p]});B.sel=D().length-1;B.tool='move';sync();return}
-  const h=B.done?null:hit(x,y);if(h){B.sel=h[0];drag={k:h[0],h:h[1],x,y,o:JSON.parse(JSON.stringify(D()[h[0]]))};draw();return}B.sel=-1;drag={pan:true,x,s:B.win[B.view].s};draw()};
+  const h=B.done?null:hit(x,y);if(h){B.sel=h[0];const s=D()[h[0]];if(s.k==='L'||s.k==='S')s.ed=(s.ed||0)+1;drag={k:h[0],h:h[1],x,y,o:JSON.parse(JSON.stringify(D()[h[0]]))};draw();return}B.sel=-1;drag={pan:true,x,s:B.win[B.view].s};draw()};
  cv.onpointermove=e=>{if(!ptr.has(e.pointerId))return;const[x,y]=pt(e);ptr.set(e.pointerId,[x,y]);
   if(pinch&&ptr.size===2){const[p1,p2]=[...ptr.values()],d=Math.abs(p1[0]-p2[0])||1,w=B.win[B.view],n=Math.max(25,Math.min(bars().length+80,pinch.n*pinch.d/d));w.s=pinch.c-(pinch.c-w.s)*n/w.n;w.n=n;draw();return}
   if(!drag)return;const w=B.win[B.view];if(drag.pan){w.s=Math.max(-20,Math.min(bars().length+40-w.n,drag.s-(x-drag.x)/GX.cw));draw();return}
@@ -171,7 +171,10 @@ A_.bnone=()=>{if(B.done)return;B.none=!B.none;sync()};
 A_.bgo=()=>{if(B.done||!(B.none||ps().length))return;const r=evalTrade();B.res=r;B.done=true;const m=r.money||0;ST.n++;for(const q of r.list||[])if(q.R!=null){ST.R+=q.R;q.R>0?ST.w++:ST.l++}
   if(G.prac){P.w=Math.max(0,P.w+m);save()}else{G.eq+=m;G.log.push({n:B.c.name+' '+B.c.code,d:B.c.date,pnl:m});G.n++}
   fit();const has=v=>B.dr[v].some(d=>d.k==='L'||d.k==='S');if(!has(B.view))B.view=TFS.find(has)||B.view;B.sel=-1;
-  ui();draw();keep();hpush()};
+  ui();draw();keep();hpush();vhint()};
+// 虧損時：用最大虧損那筆的紀錄請反派出來提醒（chars.js）
+function vhint(){const a=ps(),w=(B.res.list||[]).map((q,i)=>[q,a[i]]).filter(x=>x[0].money<0).sort((x,y)=>x[0].money-y[0].money)[0];if(!w)return;const[q,p]=w,r=B.c.live['1D'],b=r[r.length-6];
+  $('#fg').insertAdjacentHTML('beforeend',vilHint({hold:q.status!=='停損',wide:Math.abs(p.t-p.e)<.5*Math.abs(p.e-p.s),ed:p.ed||0,run:p.k==='L'&&b?p.e/b[3]-1:0,th:CR()?.12:.06,ap:B.ap}))}
 A_.bnext=()=>{if(!G.prac&&G.n>=NB)return A_.final();start()};
 A_.brv=()=>{const h=hist();if(G&&!G.prac&&G.n<NB)return toast('股神挑戰進行中，結束後再回顧');
   view(`<div class="hd"><b>回顧・${CR()?'加密':'台股'}（最近 ${h.length} 題）</b><a href="#" class="qx" data-a="prac">回實戰</a></div>${h.length?h.map((x,i)=>{const m=x.res.money||0,R=(x.res.list||[]).reduce((a,q)=>a+(q.R||0),0);return`<button class="rvi" data-a="brvo" data-v="${i}"><span><b>${x.c.name} ${x.c.code}</b><small>${x.c.date} ${x.c.tm}・${x.g}・${new Date(x.t).toLocaleDateString('zh-TW')}</small></span><span>${x.none||!x.res.list?'<i class="mut">不做</i>':`<b class="${m>=0?'u':'d'}">${R>=0?'+':''}${R.toFixed(2)}R</b><small class="${m>=0?'u':'d'}">NT$ ${money(m)}</small>`}</span></button>`}).join(''):'<div class="card">還沒有做過的題目</div>'}`);document.body.classList.remove('bare','bt')};

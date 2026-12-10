@@ -42,6 +42,10 @@ for(const x of pg){const top=/頂/.test(x.t),f=x.f,l=f.l[0],d=f.sb.s[0].a,[a,pa,
 for(const id of['kd1','rsi1']){const n=COURSES.flatMap(c=>c.parts).find(p=>p.id===id).s.filter(x=>/進出場/.test(x.t||''));if(!n.length)out.push(id+' 缺進出場圖');for(const x of n)if(!x.f.t||x.f.t.s2<0||!/不適用/.test(x.b))out.push(id+' 進出場圖不完整')}
 return out}"""
 
+# 角色：反派連到的課程要存在、5 名反派＋呆頭魚、內嵌 SVG 不含 id（多個並存不衝突）
+CHARS_ = r"""()=>{const o=[];for(const v of VIL)if(!CBY[v[5]])o.push('課程不存在 '+v[5]);if(VIL.length!==5||!CAV.daitouyu)o.push('角色數量不對');if(Object.values(CAV).some(s=>/ id=|url\(#/.test(s)))o.push('SVG 含 id');
+const r=vilHint({hold:0,wide:0,ed:0,run:0,th:.06,ap:.5});if(!/梭哈河馬/.test(r))o.push('提醒規則：大部位應指向梭哈河馬');if(!/凹凹熊/.test(vilHint({hold:1,run:0,th:.06,ed:0,ap:.05})))o.push('提醒規則：抱到到期應指向凹凹熊');return o}"""
+
 fails = []
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_context(viewport={'width': 390, 'height': 844}).new_page(); errs = []
@@ -49,6 +53,6 @@ with sync_playwright() as p:
     pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html')
     r = pg.evaluate(BANK); print('題庫筆數', json.dumps(r['cnt'], ensure_ascii=False), '實戰', r['n8'])
     fails += [f'題庫 {x}' for x in r['bad'][:10]] + (['題庫錯誤共 %d 筆' % len(r['bad'])] if len(r['bad']) > 10 else [])
-    fails += ['練習題 ' + x for x in pg.evaluate(DRILL)] + ['圖解 ' + x for x in pg.evaluate(FIGS)] + ['console ' + e for e in errs]
+    fails += ['練習題 ' + x for x in pg.evaluate(DRILL)] + ['圖解 ' + x for x in pg.evaluate(FIGS)] + ['角色 ' + x for x in pg.evaluate(CHARS_)] + ['console ' + e for e in errs]
     b.close()
 print('\n'.join(fails) or '全部通過'); sys.exit(1 if fails else 0)
