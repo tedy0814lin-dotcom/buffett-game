@@ -98,7 +98,7 @@ body[data-t=pixel] #nav button:nth-child(1)::before{content:"♥"}body[data-t=pi
 .sk em{font-style:normal;font-weight:700;font-size:20px;padding:8px 14px;border:3px solid var(--ac);color:var(--ac);background:rgba(0,0,0,.25)}.sk s{text-decoration:none;color:var(--mut,#9aa4b2);font-size:18px}
 @media (min-width:800px){.sl:has(.sf){display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:auto 1fr}.sl:has(.sf) .sh{grid-column:1/-1}.sl:has(.sf) .sps{align-content:start}}
 </style></head><body><div id="top"><b>盤感</b><span><small>資金</small><i id="wl"></i></span></div><div id="app"></div><nav id="nav"><button data-a="home">首頁</button><button data-a="shop">商店</button><button data-a="mine">我的策略</button><button data-a="prac">實戰</button></nav><div id="toast"></div>
-<script src="courses1.js?v=1796838361"></script><script src="courses2.js?v=1796838361"></script><script src="sums.js?v=1796838361"></script>
+<script src="courses1.js?v=1796863259"></script><script src="courses2.js?v=1796863259"></script><script src="sums.js?v=1796863259"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),app=$('#app'),UP='#ef4444',DN='#22c55e',C20='#fbbf24',C60='#60a5fa';
@@ -112,20 +112,25 @@ const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.i
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',1800)};
 const view=(h,keep)=>{const y=scrollY;app.innerHTML=h;document.body.classList.remove('bare','bt');$('#wl').textContent=' NT$ '+NT(P.w);scrollTo(0,keep?y:0)};
 const tab=t=>document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.a===t));
-$('#nav').onclick=app.onclick=e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v,b)};
+$('#nav').onclick=app.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;LAST=[b.dataset.a,b.dataset.v];const r=A[b.dataset.a](b.dataset.v,b);r&&r.catch&&r.catch(x=>{if(x!==NEEDFAIL)throw x})};
 
 // ---------- 資料 ----------
 let BK,S,I;
-async function load(name,prog){const r=await fetch('data/'+name+'.json');const len=+r.headers.get('content-length')||0,rd=r.body.getReader(),ch=[];let n=0;
+const FS={bank:['題庫',8e4],daily:['日線資料',8.23e6],intra:['盤中資料',9.41e6]},NEEDFAIL={};
+async function load(name,prog){const r=await fetch('data/'+name+'.json');if(!r.ok)throw Error(r.status);const rd=r.body.getReader(),ch=[];let n=0;
   for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;prog&&prog(n)}
   return JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()))}
+// 依需要才載入：''＝題庫+日線（教學實例／雙均線題），'I'＝再加盤中資料（實戰／股神挑戰）；已載入的不重抓，失敗可從沒載完的檔續載
 async function need(what){
-  if(BK&&S&&(what!=='I'||I))return;
-  view('<div class="stage"><div class="who">載入市場資料中…</div><div class="bar"><i id="pg" style="width:5%"></i></div><small class="mut">首次載入約 3–10MB，之後會快取</small></div>');
-  const pg=v=>{const e=$('#pg');if(e)e.style.width=v+'%'};
-  if(!BK)BK=await load('bank');pg(10);if(!S)S=await load('daily',n=>pg(10+Math.min(40,n/4e5)));pg(50);
-  if(what==='I'&&!I){I=await load('intra',n=>pg(50+Math.min(48,n/2e5)))}
+  const T=[['bank',BK],['daily',S],...(what==='I'?[['intra',I]]:[])].filter(x=>!x[1]).map(x=>x[0]);if(!T.length)return;
+  const tot=T.reduce((s,k)=>s+FS[k][1],0);let done=0;
+  view(`<div class="stage"><div class="who">載入市場資料中…</div><div class="bar"><i id="pg" style="width:2%"></i></div><small class="mut" id="pt">需下載約 ${(tot/1e6).toFixed(1)}MB，之後瀏覽器會快取</small></div>`);
+  try{for(const k of T){// shortcut: 進度用固定檔案大小估算，資料檔大改時要更新 FS
+      const v=await load(k,n=>{const e=$('#pg');if(!e)return;e.style.width=Math.min(99,(done+n)/tot*100)+'%';$('#pt').textContent=`${FS[k][0]}　${((done+n)/1e6).toFixed(1)} / ${(tot/1e6).toFixed(1)} MB`});
+      k==='bank'?BK=v:k==='daily'?S=v:I=v;done+=FS[k][1]}}
+  catch(e){view(`<div class="card" style="margin:40px 12px;text-align:center"><b>資料載入失敗</b><p class="mut">網路不穩或檔案暫時抓不到。已載入的部分不會重抓。</p><button class="p" data-a="${LAST[0]}" data-v="${LAST[1]??''}" style="width:100%">重試</button><button data-a="home" style="width:100%;margin-top:6px">回首頁</button></div>`);throw NEEDFAIL}
 }
+let LAST=['home'];
 // 與題庫產生程式完全相同的 SMA（cumsum 差），確保判定一致
 function sma(a,n){const L=a.length,o=new Float64Array(L).fill(NaN),cs=new Float64Array(L+1);for(let i=0;i<L;i++)cs[i+1]=cs[i]+a[i];for(let i=n-1;i<L;i++)o[i]=(cs[i+1]-cs[i+1-n])/n;return o}
 const stt=(c,a,b,ap,bp)=>c>a&&a>b&&a>ap&&b>bp?0:c<a&&a<b&&a<ap&&b<bp?1:2;
@@ -474,9 +479,12 @@ A.pl=async v=>{const[id,j]=v.split(','),p=PM[id],i=+j;if(i<0)return;if(i>=p.s.le
 let Z;
 function perm(n,seed){const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function drillQs(id){if(id==='dma')return[['1',BK['1'][0]],['5',BK['5'][0]]].map(([ch,row],j)=>{const q=mkQ(ch,row);q.kind='dma';q.key='dma'+j;return q});
-  const c=CBY[id],L=c.parts.filter(p=>own(p.id)).map(p=>p.q||[]),out=[];for(let j=0;out.length<2&&j<5;j++)for(const q of L)if(q[j]&&out.length<2)out.push(q[j]);
-  return out.map((rw,j)=>{const o2=perm(rw.o.length,j+7);return{t:rw.t,o:o2.map(z=>rw.o[z]),ans:o2.indexOf(rw.a),n:0,e:rw.e,draw(){},kind:'part',key:id+j}})}
-A.drill=async id=>{await need('');const L=drillQs(id);if(!L.length)return toast('這個策略沒有練習題');P.dq=P.dq||{};for(const q of L)q.scored=P.dq[q.key]?0:1;Z={id,L,i:0,gen:()=>Z.L[Z.i]};ask()};
+  const c=CBY[id],ps=c.parts.filter(p=>own(p.id)&&p.q?.length),L=ps.map(p=>p.q.map((q,j)=>[p.id+'.'+j,q])),out=[];P.dq=P.dq||{};
+  // 舊存檔鍵 id0/id1＝「第 j 題」，會隨買入單元錯位；改為「單元.題序」，舊鍵遷移到最先擁有的單元（當時多半只有它）
+  for(let j=0;j<2;j++)if(P.dq[id+j]&&ps[0]){P.dq[ps[0].id+'.'+j]=1;delete P.dq[id+j]}
+  for(let j=0;out.length<2&&j<5;j++)for(const q of L)if(q[j]&&out.length<2)out.push(q[j]);
+  return out.map(([key,rw],j)=>{const o2=perm(rw.o.length,j+7);return{t:rw.t,o:o2.map(z=>rw.o[z]),ans:o2.indexOf(rw.a),n:0,e:rw.e,draw(){},kind:'part',key}})}
+A.drill=async id=>{if(id==='dma')await need('');const L=drillQs(id);if(!L.length)return toast('這個策略沒有練習題');P.dq=P.dq||{};for(const q of L)q.scored=P.dq[q.key]?0:1;Z={id,L,i:0,gen:()=>Z.L[Z.i]};ask()};
 function ask(){const q=Z.q=Z.gen();if(!q)return A.crs(Z.id);
   let cvs='';for(let j=0;j<q.n;j++)cvs+=`${q.labels?`<small class="mut">${q.labels[j]}</small>`:''}<canvas style="height:${q.n>1?140:240}px"></canvas>`;
   view(`<div class="hd"><span>${CBY[Z.id].n}　練習 ${Z.i+1} / ${Z.L.length}</span><span>NT$ ${NT(P.w)}　<a href="#" class="qx" data-a="crs" data-v="${Z.id}">離開</a></span></div><div class="card">${q.scored?'':'<span class="tag">已答過，不再給獎金</span>'}<div style="margin:6px 0">${q.t}</div>${cvs}</div>
@@ -605,4 +613,4 @@ function final(){const r=G.eq/CAP0-1,win=r>TARGET;if(P.b.best==null||r>P.b.best)
   <div class="opts"><button class="p" data-a="fight">${win?'再挑戰一次':'重新挑戰（換 10 場新的日子）'}</button><button data-a="home">返回地圖</button></div></div>`)}
 A.final=final;
 start();if(!P.tour)tour(0);
-</script><script src="figs.js?v=1796838361"></script><script src="blind.js?v=1796838361"></script></body></html>
+</script><script src="figs.js?v=1796863259"></script><script src="blind.js?v=1796863259"></script></body></html>
