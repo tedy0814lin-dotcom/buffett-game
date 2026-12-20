@@ -31,6 +31,8 @@ const LOAD='<div class="card" id="crl" style="margin:40px 12px;text-align:center
   fail=()=>{document.body.classList.remove('bare','bt');view(`<div class="card">連不上幣安資料（網路或地區限制），請稍後再試。</div><div class="row"><button class="p" data-a="bretry">重試</button><button data-a="bm" data-v="tw">改玩台股</button><button data-a="home">返回</button></div>`)};
 const hyd0=async c=>c.sym?crc(c.sym,c.cutT):c.ii!=null?(r=>r&&r.last0===c.last0?r:0)(build(c)):c,hyd=async c=>{const r=await hyd0(c);if(r&&r.f5)for(let i=0;i<(c.st||0);i++)stp(r);return r};
 // 下一根：把未來第一根 5m 搬進目前看得到的資料，1H／1D 的最後一根合併或新開一根
+// 下一根 5m 會不會開新的 1H／1D（不消耗資料）
+const nb=c=>{if(c.fm==null){const t=(c.t??c.cutT)+3e5;return{'5m':1,'1H':t%36e5===0,'1D':t%864e5===0}}const d=c.fd[0]!==c.d0;return{'5m':1,'1H':d||Math.floor(c.fm[0]/60)!==Math.floor(c.m0/60),'1D':d}};
 function stp(c){if(c.f5.length<=12)return 0;const b=c.f5.shift(),cr=c.fm==null;let nh,nd;
   if(cr){c.t=(c.t??c.cutT)+3e5;nh=c.t%36e5===0;nd=c.t%864e5===0;if(nd)c.d0=c.t/864e5}else{const m=c.fm.shift(),d=c.fd.shift();nd=d!==c.d0;nh=nd||Math.floor(m/60)!==Math.floor(c.m0/60);c.m0=m;c.d0=d}
   c.L['5m']++;c.live['5m'].push(b);for(const[v,n]of[['1H',nh],['1D',nd]]){const r=c.live[v];if(n){r.push(b.slice());c.L[v]++}else{const x=r[r.length-1]=r[r.length-1].slice();x[1]=Math.max(x[1],b[1]);x[2]=Math.min(x[2],b[2]);x[3]=b[3];x[4]+=b[4]}}
@@ -172,7 +174,7 @@ A_.bsub=()=>{const Ls=['',...['kd','macd','rsi'].filter(k=>own(k+'1'))],i=Ls.ind
 const setM=(d,m)=>{const lp=bars('5m')[liveN('5m')-1][3];d.m=m;d.e=+(m?lp:(lp+d.s)/2).toFixed(6)};
 A_.bmk=v=>{B.mk=+v;const d=D()[B.sel];if(d&&(d.k==='L'||d.k==='S')&&!B.done)setM(d,B.mk);sync()};
 A_.bap=v=>{B.ap=+v;sync()};
-A_.bnx=()=>{if(B.done)return;const c=B.c,o={...c.L};if(!stp(c))return toast('已到最後');for(const v of TFS){const w=B.win[v];if(c.L[v]>o[v]&&w.s+w.n>=o[v]-1)w.s+=c.L[v]-o[v]}for(const d of ps())if(d.m)d.e=c.last0;keep();sync()};
+A_.bnx=()=>{if(B.done)return;const c=B.c,v=B.view,o={...c.L};if(!stp(c))return toast('已到最後');while(!nb(c)[v]&&stp(c));for(const k of TFS){const w=B.win[k];if(c.L[k]>o[k]&&w.s+w.n>=o[k]-1)w.s+=c.L[k]-o[k]}for(const d of ps())if(d.m)d.e=c.last0;keep();sync()};
 A_.bnone=()=>{if(B.done)return;B.none=!B.none;sync()};
 A_.bgo=()=>{if(B.done||!(B.none||ps().length))return;const r=evalTrade();B.res=r;B.done=true;const m=r.money||0;ST.n++;for(const q of r.list||[])if(q.R!=null){ST.R+=q.R;q.R>0?ST.w++:ST.l++}
   if(G.prac){P.w=Math.max(0,P.w+m);save()}else{G.eq+=m;G.log.push({n:B.c.name+' '+B.c.code,d:B.c.date,pnl:m});G.n++}
