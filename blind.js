@@ -29,7 +29,7 @@ async function buildCr(sym,cutT){
     L:{'1D':di+1,'1H':hi+1,'5m':p.length},f5:f.map(row),fd:[],last0:p0,d0:d0/D}}
 const LOAD='<div class="card" id="crl" style="margin:40px 12px;text-align:center"><div class="fl">'+cav('daitouyu',96)+'</div>載入幣安歷史K線…</div>',
   fail=()=>{document.body.classList.remove('bare','bt');view(`<div class="card">連不上幣安資料（網路或地區限制），請稍後再試。</div><div class="row"><button class="p" data-a="bretry">重試</button><button data-a="bm" data-v="tw">改玩台股</button><button data-a="home">返回</button></div>`)};
-const hyd0=async c=>c.sym?crc(c.sym,c.cutT):c.h1?(r=>r&&r.last0===c.last0?r:0)(build1(c)):c.ii!=null?(r=>r&&r.last0===c.last0?r:0)(build(c)):c,hyd=async c=>{const r=await hyd0(c);if(r&&r.f5)for(let i=0;i<(c.st||0);i++)stp(r);return r};
+const hyd0=async c=>c.sym?crc(c.sym,c.cutT):c.h1?(r=>r&&r.last0===c.last0?r:0)(build1(c,await getH(c.code).catch(()=>null)||{ud:[]})):c.ii!=null?(r=>r&&r.last0===c.last0?r:0)(build(c)):c,hyd=async c=>{const r=await hyd0(c);if(r&&r.f5)for(let i=0;i<(c.st||0);i++)stp(r);return r};
 // 下一根：把未來第一根 5m 搬進目前看得到的資料，1H／1D 的最後一根合併或新開一根
 // 下一根 5m 會不會開新的 1H／1D（不消耗資料）
 const nb=c=>{if(c.fm==null){const t=(c.t??c.cutT)+3e5;return{'5m':1,'1H':t%36e5===0,'1D':t%864e5===0}}const d=c.fd[0]!==c.d0;return{'5m':1,'1H':c.h1||d||Math.floor(c.fm[0]/60)!==Math.floor(c.m0/60),'1D':d}};
@@ -41,17 +41,21 @@ async function crc(sym,cutT){view(LOAD);document.body.classList.remove('bare','b
 function aggRows(rows,keys){const out=[];let last=null;for(let i=0;i<rows.length;i++){const r=rows[i];if(keys[i]!==last){out.push(r.slice());last=keys[i]}else{const o=out[out.length-1];if(r[1]>o[1])o[1]=r[1];if(r[2]<o[2])o[2]=r[2];o[3]=r[3];o[4]+=r[4]}}return out}
 // 避免重複：最近出過的日期（同一天各股走勢常很像）和股票先不出，試不到才放寬
 const SEEN=()=>{try{return JSON.parse(localStorage.gsSeen||'{"d":[],"s":[]}')}catch(e){return{d:[],s:[]}}};
-// 台股出題：先在 2 年 1H 資料抽股票與日期；那天若在 5m 資料可出題的範圍內就出 5m 題，否則出 1H 題
-function pickTW(){const sn=SEEN();for(let n=0;n<200;n++){const ii=Math.floor(Math.random()*HR.length),h=ip(HR[ii]),nd=h.ud.length,dj=60+Math.floor(Math.random()*(nd-FD-61)),day=h.ud[dj];
-    if(n<150&&(sn.d.includes(day)||(n<100&&sn.s.includes(ii))))continue;
-    const s=I[ii]&&I[ii].c===HR[ii].c?ip(I[ii]):null,k=s?s.ud.indexOf(day):-1;
-    const c=k>=20&&k<s.ud.length-FD?build({ii,dj:k,co:-1}):build1({ii,dj,co:-1});if(!c)continue;
-    sn.d=[day,...sn.d].slice(0,300);sn.s=[ii,...sn.s].slice(0,Math.floor(HR.length*.6));try{localStorage.gsSeen=JSON.stringify(sn)}catch(e){}return c}return null}
-function build1(sp){const ii=sp.ii,s=ip(HR[ii]),nd=s.ud.length,dj=sp.dj;if(dj<1||dj+FD>=nd)return null;
+// 台股出題：434 檔，每檔一個檔案（近 2 年 1H＋10 年日 K），出題時才下載那一檔；那天若在 5m 資料範圍內就出 5m 題
+let HIX;const HC={};
+const getH=async c=>HC[c]||(HC[c]=fetch('data/h/'+c+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{ip(x);return x}).catch(e=>{delete HC[c];throw e}));
+async function pickTW(){if(!HIX)HIX=await (await fetch('data/h/index.json')).json();const sn=SEEN();
+  for(let n=0;n<40;n++){const[code]=HIX[Math.floor(Math.random()*HIX.length)];if(n<30&&sn.s.includes(code))continue;
+    let h;try{h=await getH(code)}catch(e){continue}
+    for(let m=0;m<20;m++){const nd=h.ud.length,dj=60+Math.floor(Math.random()*(nd-FD-61)),day=h.ud[dj];if(m<15&&sn.d.includes(day))continue;
+      const ii=I.findIndex(x=>x.c===code),s=ii>=0?ip(I[ii]):null,k=s?s.ud.indexOf(day):-1;
+      const c=k>=20&&k<s.ud.length-FD?build({ii,dj:k,co:-1}):build1({code,dj,co:-1},h);if(!c)continue;
+      sn.d=[day,...sn.d].slice(0,300);sn.s=[code,...sn.s].slice(0,Math.floor(HIX.length*.6));try{localStorage.gsSeen=JSON.stringify(sn)}catch(e){}return c}}return null}
+function build1(sp,s){const nd=s.ud.length,dj=sp.dj;if(dj<1||dj+FD>=nd)return null;
   const end=k=>k+1<nd?s.dstart[s.ud[k+1]]:s.t.length,a=s.dstart[s.ud[dj]],len=end(dj)-a;if(len<2)return null;
   const co=sp.co>=0?sp.co:Math.floor(Math.random()*(len-1)),cut=a+co,fEnd=end(dj+FD),h0=Math.max(0,cut-800),row=i=>[s.o[i]/100,s.h[i]/100,s.l[i]/100,s.cl[i]/100,s.v[i]];
   const rh=[];for(let i=h0;i<fEnd;i++)rh.push(row(i));const LH=cut-h0+1;
-  const D=S[s.di],day=s.ud[dj],dh=dayCount(D,day),Dr=i=>[D.o[i]/100,D.h[i]/100,D.l[i]/100,D.cl[i]/100,D.v[i]];if(dh<60||D.t[dh]!==day)return null;
+  const D=s.D,day=s.ud[dj],dh=dayCount(D,day),Dr=i=>[D.o[i]/100,D.h[i]/100,D.l[i]/100,D.cl[i]/100,D.v[i]];if(dh<60||D.t[dh]!==day)return null;
   const hist=[];for(let i=Math.max(0,dh-180);i<dh;i++)hist.push(Dr(i));
   let hi=-1e9,lo=1e9,sv=0,tv=0;for(let i=a;i<=cut;i++){hi=Math.max(hi,s.h[i]/100);lo=Math.min(lo,s.l[i]/100);sv+=s.v[i]}for(let i=a;i<end(dj);i++)tv+=s.v[i];
   const liveD=hist.concat([[s.o[a]/100,hi,lo,s.cl[cut]/100,D.v[dh]*sv/(tv||1)]]),fullD=hist.slice();
@@ -59,7 +63,7 @@ function build1(sp){const ii=sp.ii,s=ip(HR[ii]),nd=s.ud.length,dj=sp.dj;if(dj<1|
   const f=[],fd=[],fm=[];for(let i=cut+1;i<fEnd;i++){f.push(row(i));fd.push(s.day[i]);fm.push(s.mod[i])}
   const r={h1:1,name:s.n,code:s.c,date:new Date(day*864e5).toISOString().slice(0,10),tm:String(Math.floor(s.mod[cut]/60)+1).padStart(2,'0')+':00',
     live:{'1D':liveD,'1H':rh.slice(0,LH),'5m':[]},full:{'1D':fullD,'1H':rh,'5m':[]},L:{'1D':liveD.length,'1H':LH,'5m':0},f5:f,fd,fm,m0:s.mod[cut],last0:s.cl[cut]/100,d0:day};
-  r.ref={h1:1,ii,dj,co,name:r.name,code:r.code,date:r.date,tm:r.tm,last0:r.last0};return r}
+  r.ref={h1:1,dj,co,name:r.name,code:r.code,date:r.date,tm:r.tm,last0:r.last0};return r}
 function build(sp){const sn=SEEN();for(let n=0;n<(sp?1:200);n++){
   const ii=sp?sp.ii:Math.floor(Math.random()*I.length),s=ip(I[ii]),nd=s.ud.length;if(nd<FD+30)continue;
   const dj=sp?sp.dj:20+Math.floor(Math.random()*(nd-FD-20));if(!sp&&n<150&&(sn.d.includes(s.ud[dj])||(n<100&&sn.s.includes(ii))))continue;
@@ -86,7 +90,7 @@ const ps=()=>TFS.flatMap(v=>B.dr[v].filter(d=>d.k==='L'||d.k==='S'));
 const hist=()=>{try{return JSON.parse(localStorage[KEY().h]||'[]')}catch(e){return[]}};
 function hpush(){const h=hist(),{c,dr,res,ap,none}=B;h.unshift({c:c.ref||c,dr,res,ap,none,g:G.prac?'實戰':'股神挑戰',t:Date.now()});h.length=Math.min(h.length,60);while(h.length){try{localStorage[KEY().h]=JSON.stringify(h);break}catch(e){h.pop()}}}
 function keep(){if(!G||!G.prac||!B||B.rv)return;const{c,dr,done,res,none,ap,mk,view,win}=B,k=KEY();P[k.st]=ST;P.bm=M;P[k.cur]={c:c.ref||c,dr,done,res,none,ap,mk,view,win};try{save()}catch(e){delete P[k.cur];save()}}
-async function start(){const c=CR()?await crc():G.prac?pickTW():build();if(!c)return CR()?0:toast('資料不足，請稍後再試');B={c,mk:1,view:'1D',dr:EMPTY(),win:{},sel:-1,tool:'move',pend:null,done:false,none:false,ap:B?.ap||.1,sub:''};
+async function start(){const c=CR()?await crc():G.prac?await pickTW():build();if(!c)return CR()?0:toast('資料不足，請稍後再試');B={c,mk:1,view:'1D',dr:EMPTY(),win:{},sel:-1,tool:'move',pend:null,done:false,none:false,ap:B?.ap||.1,sub:''};
   for(const v of TFS){const n=c.L[v];const z=Math.max(.45,Math.min(1,innerWidth/900));B.win[v]={s:Math.max(0,n-OPEN[v][0]*z),n:OPEN[v][1]*z}}keep();render()}
 function render(){const f=!G.prac,vs=wallet();
   view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a>${!G.prac||B.rv?'':'<button data-a="bm" data-v="tw" id="mtw">台股</button><button data-a="bm" data-v="cr" id="mcr">加密</button>'}<b>${B.rv?`回顧 ${B.rv}`:f?`第 ${G.n+1}/${NB} 題`:`第 ${ST.n+1} 題`}</b><button data-a="brv">回顧</button><span id="st"></span><span class="sp"></span><select id="bap" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}" style="color:${v>=25?'#ef4444':v>=10?'#facc15':'#22c55e'}">停損＝本金 ${v}%</option>`).join('')}</select><button data-a="bnx" id="bnx">下一根 ▶</button><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>

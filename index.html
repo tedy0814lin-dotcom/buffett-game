@@ -121,19 +121,19 @@ const tab=t=>document.querySelectorAll('#nav button').forEach(b=>b.classList.tog
 $('#nav').onclick=app.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;LAST=[b.dataset.a,b.dataset.v];const r=A[b.dataset.a](b.dataset.v,b);r&&r.catch&&r.catch(x=>{if(x!==NEEDFAIL)throw x})};
 
 // ---------- 資料 ----------
-let BK,S,I,HR;
-const FS={bank:['題庫',8e4],daily:['日線資料',8.23e6],intra:['盤中資料',9.41e6],hour:['小時資料',1.16e7]},NEEDFAIL={};
+let BK,S,I;
+const FS={bank:['題庫',8e4],daily:['日線資料',8.23e6],intra:['盤中資料',9.41e6]},NEEDFAIL={};
 async function load(name,prog){const r=await fetch('data/'+name+'.json');if(!r.ok)throw Error(r.status);const rd=r.body.getReader(),ch=[];let n=0;
   for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;prog&&prog(n)}
   return JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()))}
 // 依需要才載入：''＝題庫+日線（教學實例／雙均線題），'I'＝再加盤中資料（實戰／股神挑戰）；已載入的不重抓，失敗可從沒載完的檔續載
 async function need(what){
-  const T=[['bank',BK],['daily',S],...(what==='I'?[['intra',I],['hour',HR]]:[])].filter(x=>!x[1]).map(x=>x[0]);if(!T.length)return;
+  const T=[['bank',BK],['daily',S],...(what==='I'?[['intra',I]]:[])].filter(x=>!x[1]).map(x=>x[0]);if(!T.length)return;
   const tot=T.reduce((s,k)=>s+FS[k][1],0);let done=0;
   view(`<div class="stage"><div class="fl">${cav('daitouyu',96)}</div><div class="who" style="text-align:center">載入市場資料中…</div><div class="bar"><i id="pg" style="width:2%"></i></div><small class="mut" id="pt">需下載約 ${(tot/1e6).toFixed(1)}MB，之後瀏覽器會快取</small></div>`);
   try{for(const k of T){// shortcut: 進度用固定檔案大小估算，資料檔大改時要更新 FS
       const v=await load(k,n=>{const e=$('#pg');if(!e)return;e.style.width=Math.min(99,(done+n)/tot*100)+'%';$('#pt').textContent=`${FS[k][0]}　${((done+n)/1e6).toFixed(1)} / ${(tot/1e6).toFixed(1)} MB`});
-      k==='bank'?BK=v:k==='daily'?S=v:k==='hour'?HR=v:I=v;done+=FS[k][1]}}
+      k==='bank'?BK=v:k==='daily'?S=v:I=v;done+=FS[k][1]}}
   catch(e){view(`<div class="card" style="margin:40px 12px;text-align:center"><b>資料載入失敗</b><p class="mut">網路不穩或檔案暫時抓不到。已載入的部分不會重抓。</p><button class="p" data-a="${LAST[0]}" data-v="${LAST[1]??''}" style="width:100%">重試</button><button data-a="home" style="width:100%;margin-top:6px">回首頁</button></div>`);throw NEEDFAIL}
 }
 let LAST=['home'];
@@ -622,4 +622,4 @@ function final(){const r=G.eq/CAP0-1,win=r>TARGET;if(P.b.best==null||r>P.b.best)
   <div class="opts"><button class="p" data-a="fight">${win?'再挑戰一次':'重新挑戰（換 10 場新的日子）'}</button><button data-a="home">返回地圖</button></div></div>`)}
 A.final=final;
 start();if(!P.tour)tour(0);
-</script><script src="figs.js?v=1796900000"></script><script src="blind.js?v=1797775474"></script></body></html>
+</script><script src="figs.js?v=1796900000"></script><script src="blind.js?v=1797775997"></script></body></html>
