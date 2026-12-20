@@ -39,9 +39,12 @@ function stp(c){if(c.f5.length<=12)return 0;const b=c.f5.shift(),cr=c.fm==null;l
   c.last0=b[3];if(c.ref)c.ref.st=(c.ref.st||0)+1;return 1}// 題目只存參照，打開時重建（舊格式整包存的原樣用）
 async function crc(sym,cutT){view(LOAD);document.body.classList.remove('bare','bt');for(let i=0;i<3;i++){try{const c=await buildCr(sym,cutT);return $('#crl')?c:0}catch(e){if(!$('#crl'))return 0}}fail();return 0}
 function aggRows(rows,keys){const out=[];let last=null;for(let i=0;i<rows.length;i++){const r=rows[i];if(keys[i]!==last){out.push(r.slice());last=keys[i]}else{const o=out[out.length-1];if(r[1]>o[1])o[1]=r[1];if(r[2]<o[2])o[2]=r[2];o[3]=r[3];o[4]+=r[4]}}return out}
-function build(sp){for(let n=0;n<(sp?1:80);n++){
+// 避免重複：最近出過的日期（同一天各股走勢常很像）和股票先不出，試不到才放寬
+const SEEN=()=>{try{return JSON.parse(localStorage.gsSeen||'{"d":[],"s":[]}')}catch(e){return{d:[],s:[]}}};
+function build(sp){const sn=SEEN();for(let n=0;n<(sp?1:200);n++){
   const ii=sp?sp.ii:Math.floor(Math.random()*I.length),s=ip(I[ii]),nd=s.ud.length;if(nd<FD+30)continue;
-  const dj=sp?sp.dj:20+Math.floor(Math.random()*(nd-FD-20)),end=k=>k+1<nd?s.dstart[s.ud[k+1]]:s.t.length,a=s.dstart[s.ud[dj]],len=end(dj)-a;if(len<30)continue;
+  const dj=sp?sp.dj:20+Math.floor(Math.random()*(nd-FD-20));if(!sp&&n<150&&(sn.d.includes(s.ud[dj])||(n<100&&sn.s.includes(ii))))continue;
+  const end=k=>k+1<nd?s.dstart[s.ud[k+1]]:s.t.length,a=s.dstart[s.ud[dj]],len=end(dj)-a;if(len<30)continue;
   const co=sp?sp.co:Math.floor(Math.random()*Math.min(44,len-8)),cut=a+6+co,fEnd=end(dj+FD),i0=Math.max(0,cut-359),row=i=>[s.o[i]/100,s.h[i]/100,s.l[i]/100,s.cl[i]/100,s.v[i]];
   const r5=[];for(let i=i0;i<fEnd;i++)r5.push(row(i));const L5=cut-i0+1;
   const h0=Math.max(0,cut-1300),rh=[],kh=[];for(let i=h0;i<fEnd;i++){rh.push(row(i));kh.push(s.day[i]*100+Math.floor(s.mod[i]/60))}
@@ -53,7 +56,7 @@ function build(sp){for(let n=0;n<(sp?1:80);n++){
   for(let k=dj;k<=dj+FD;k++){const dd=s.ud[k],ix=dayCount(D,dd);if(D.t[ix]===dd)fullD.push(Dr(ix));else{let o,h=-1e9,l=1e9,c,v=0;for(let i=s.dstart[dd];i<end(k);i++){if(o==null)o=s.o[i]/100;h=Math.max(h,s.h[i]/100);l=Math.min(l,s.l[i]/100);c=s.cl[i]/100;v+=s.v[i]*2}fullD.push([o,h,l,c,v])}}
   const f=[],fd=[];const fm=[];for(let i=cut+1;i<fEnd;i++){f.push(row(i));fd.push(s.day[i]);fm.push(s.mod[i])}
   const r={name:s.n,code:s.c,date:new Date(s.ud[dj]*864e5).toISOString().slice(0,10),tm:String(Math.floor(s.mod[cut]/60)).padStart(2,'0')+':'+String(s.mod[cut]%60).padStart(2,'0'),
-    live:{'1D':liveD,'1H':liveH,'5m':r5.slice(0,L5)},full:{'1D':fullD,'1H':fullH,'5m':r5},L:{'1D':liveD.length,'1H':liveH.length,'5m':L5},f5:f,fd,fm,m0:s.mod[cut],last0:s.cl[cut]/100,d0:s.day[cut]};r.ref={ii,dj,co,name:r.name,code:r.code,date:r.date,tm:r.tm,last0:r.last0};return r}
+    live:{'1D':liveD,'1H':liveH,'5m':r5.slice(0,L5)},full:{'1D':fullD,'1H':fullH,'5m':r5},L:{'1D':liveD.length,'1H':liveH.length,'5m':L5},f5:f,fd,fm,m0:s.mod[cut],last0:s.cl[cut]/100,d0:s.day[cut]};r.ref={ii,dj,co,name:r.name,code:r.code,date:r.date,tm:r.tm,last0:r.last0};if(!sp){sn.d=[s.ud[dj],...sn.d].slice(0,Math.max(3,Math.floor((nd-FD-20)*.7)));sn.s=[ii,...sn.s].slice(0,Math.floor(I.length*.6));try{localStorage.gsSeen=JSON.stringify(sn)}catch(e){}}return r}
   return null}
 const bars=(v=B.view)=>B.done?B.c.full[v]:B.c.live[v],liveN=(v=B.view)=>B.c.L[v],D=()=>B.dr[B.view];
 // 股數＝打到停損時虧掉本金的 ap%（多單平分）；不限部位大小（遊戲當作可融資），跳空可能虧超過設定
