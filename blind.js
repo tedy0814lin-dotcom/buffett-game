@@ -1,6 +1,6 @@
 // 實戰：盤感盲測式。停在盤中 → 三週期看圖 → 畫線/多框/空框 → 送出才掀開之後走勢
 (()=>{
-const TFS=['1D','1H','5m'],EMPTY=()=>({'1D':[],'1H':[],'5m':[]}),OPEN={'1D':[110,130],'1H':[110,130],'5m':[130,170]},SHOW={'1D':40,'1H':160,'5m':250},FD=10,FD1=30,CF=7;// 之後走勢：台股 FD 個交易日、加密 CF 天（拉長才不會常常到期被強制平倉）
+const TFS=['1D','1H','5m'],EMPTY=()=>({'1D':[],'1H':[],'5m':[]}),OPEN={'1D':[110,130],'1H':[110,130],'5m':[130,170]},SHOW={'1D':40,'1H':160,'5m':250},FD=10,FD1=30,FDX=250,CF=7;// 之後走勢：台股 FD 個交易日、加密 CF 天（拉長才不會常常到期被強制平倉）
 document.head.insertAdjacentHTML('beforeend',`<style>
 #fg{flex:1;min-height:0;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}#fg canvas{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
 .bh{display:flex;align-items:center;gap:5px;padding:5px 8px;font-size:12px;white-space:nowrap;flex-wrap:wrap;row-gap:4px}.bh b{font-size:15px}.bh .sp{flex:1}
@@ -53,13 +53,13 @@ async function pickTW(){if(!HIX)HIX=await (await fetch('data/h/index.json')).jso
       sn.d=[day,...sn.d].slice(0,300);sn.s=[code,...sn.s].slice(0,Math.floor(HIX.length*.6));try{localStorage.gsSeen=JSON.stringify(sn)}catch(e){}return c}}return null}
 function build1(sp,s){const nd=s.ud.length,dj=sp.dj;if(dj<1||dj+FD1>=nd)return null;
   const end=k=>k+1<nd?s.dstart[s.ud[k+1]]:s.t.length,a=s.dstart[s.ud[dj]],len=end(dj)-a;if(len<2)return null;
-  const co=sp.co>=0?sp.co:Math.floor(Math.random()*(len-1)),cut=a+co,fEnd=end(Math.min(nd-1,dj+FD1+60)),h0=Math.max(0,cut-800),row=i=>[s.o[i]/100,s.h[i]/100,s.l[i]/100,s.cl[i]/100,s.v[i]];
+  const co=sp.co>=0?sp.co:Math.floor(Math.random()*(len-1)),cut=a+co,fEnd=end(Math.min(nd-1,dj+FDX)),h0=Math.max(0,cut-800),row=i=>[s.o[i]/100,s.h[i]/100,s.l[i]/100,s.cl[i]/100,s.v[i]];
   const rh=[];for(let i=h0;i<fEnd;i++)rh.push(row(i));const LH=cut-h0+1;
   const D=s.D,day=s.ud[dj],dh=dayCount(D,day),Dr=i=>[D.o[i]/100,D.h[i]/100,D.l[i]/100,D.cl[i]/100,D.v[i]];if(dh<60||D.t[dh]!==day)return null;
   const hist=[];for(let i=Math.max(0,dh-180);i<dh;i++)hist.push(Dr(i));
   let hi=-1e9,lo=1e9,sv=0,tv=0;for(let i=a;i<=cut;i++){hi=Math.max(hi,s.h[i]/100);lo=Math.min(lo,s.l[i]/100);sv+=s.v[i]}for(let i=a;i<end(dj);i++)tv+=s.v[i];
   const liveD=hist.concat([[s.o[a]/100,hi,lo,s.cl[cut]/100,D.v[dh]*sv/(tv||1)]]),fullD=hist.slice();
-  for(let k=dj;k<=Math.min(nd-1,dj+FD1+60);k++){const ix=dayCount(D,s.ud[k]);if(D.t[ix]===s.ud[k])fullD.push(Dr(ix))}
+  for(let k=dj;k<=Math.min(nd-1,dj+FDX);k++){const ix=dayCount(D,s.ud[k]);if(D.t[ix]===s.ud[k])fullD.push(Dr(ix))}
   const f=[],fd=[],fm=[];for(let i=cut+1;i<fEnd;i++){f.push(row(i));fd.push(s.day[i]);fm.push(s.mod[i])}
   const r={h1:1,name:s.n,code:s.c,date:new Date(day*864e5).toISOString().slice(0,10),tm:String(Math.floor(s.mod[cut]/60)+1).padStart(2,'0')+':00',
     live:{'1D':liveD,'1H':rh.slice(0,LH),'5m':[]},full:{'1D':fullD,'1H':rh,'5m':[]},L:{'1D':liveD.length,'1H':LH,'5m':0},f5:f,fd,fm,m0:s.mod[cut],last0:s.cl[cut]/100,d0:day};
@@ -184,8 +184,8 @@ function zoom(f,c){const w=B.win[B.view],n=Math.max(25,Math.min(bars().length+80
 const sync=()=>{ui();draw();keep()};
 // ---- 結算（盲測邏輯：5 分K、同根先算停損；成本依遊戲）----
 function evalTrade(){const a=ps(),c=B.c;if(B.none||!a.length){const f=c.f5;return{status:'不做',move:(f[f.length-1][3]/c.last0-1)*100}}const list=a.map(p=>ev1(p,a.length));return{list,money:list.reduce((x,r)=>x+(r.money||0),0)}}
-// 之後走勢多抓了資料（按下一根會吃掉前面的），結算只算目前位置起 FD／FD1 個交易日
-const flim=c=>{if(!c.fd||!c.fd.length)return c.f5.length;let n=0,d=c.d0;for(let i=0;i<c.fd.length;i++){if(c.fd[i]!==d){d=c.fd[i];if(++n>(c.h1?FD1:FD))return i}}return c.fd.length};
+// 之後走勢多抓了資料（按下一根會吃掉前面的），結算：5m 題 FD 天；1H 題最多 FDX 天（約一年），碰到止盈止損才結束
+const flim=c=>{if(!c.fd||!c.fd.length)return c.f5.length;let n=0,d=c.d0;for(let i=0;i<c.fd.length;i++){if(c.fd[i]!==d){d=c.fd[i];if(++n>(c.h1?FDX:FD))return i}}return c.fd.length};
 function ev1(p,n){const c=B.c,L=p.k==='L',sg=L?1:-1,f=c.f5.slice(0,flim(c)).map(b=>L?b:[-b[0],-b[2],-b[1],-b[3]]),fd=c.fd,e=p.e*sg,s=p.s*sg,t=p.t*sg,last=c.last0*sg,rk=e-s,lim=e<=last,mk=!!p.m||Math.abs(e/last-1)<.0015;let k=-1,px=e;
   if(mk){k=0;px=f[0][0]}else for(let j=0;j<f.length;j++){const b=f[j];if(lim?b[2]<=e:b[1]>=e){k=j;px=lim?Math.min(e,b[0]):Math.max(e,b[0]);break}}
   if(k<0)return{k:p.k,status:'未觸發',R:null};
