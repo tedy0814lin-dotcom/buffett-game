@@ -1,6 +1,6 @@
 // 實戰：盤感盲測式。停在盤中 → 三週期看圖 → 畫線/多框/空框 → 送出才掀開之後走勢
 (()=>{
-const TFS=['1D','1H','5m'],EMPTY=()=>({'1D':[],'1H':[],'5m':[]}),OPEN={'1D':[110,130],'1H':[110,130],'5m':[130,170]},SHOW={'1D':20,'1H':80,'5m':250},FD=10,CF=7;// 之後走勢：台股 FD 個交易日、加密 CF 天（拉長才不會常常到期被強制平倉）
+const TFS=['1D','1H','5m'],EMPTY=()=>({'1D':[],'1H':[],'5m':[]}),OPEN={'1D':[110,130],'1H':[110,130],'5m':[130,170]},SHOW={'1D':40,'1H':160,'5m':250},FD=10,FD1=30,CF=7;// 之後走勢：台股 FD 個交易日、加密 CF 天（拉長才不會常常到期被強制平倉）
 document.head.insertAdjacentHTML('beforeend',`<style>
 #fg{flex:1;min-height:0;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}#fg canvas{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
 .bh{display:flex;align-items:center;gap:5px;padding:5px 8px;font-size:12px;white-space:nowrap;flex-wrap:wrap;row-gap:4px}.bh b{font-size:15px}.bh .sp{flex:1}
@@ -47,19 +47,19 @@ const getH=async c=>HC[c]||(HC[c]=fetch('data/h/'+c+'.json').then(r=>{if(!r.ok)t
 async function pickTW(){if(!HIX)HIX=await (await fetch('data/h/index.json')).json();const sn=SEEN();
   for(let n=0;n<40;n++){const[code]=HIX[Math.floor(Math.random()*HIX.length)];if(n<30&&sn.s.includes(code))continue;
     let h;try{h=await getH(code)}catch(e){continue}
-    for(let m=0;m<20;m++){const nd=h.ud.length,dj=60+Math.floor(Math.random()*(nd-FD-61)),day=h.ud[dj];if(m<15&&sn.d.includes(day))continue;
+    for(let m=0;m<20;m++){const nd=h.ud.length,dj=60+Math.floor(Math.random()*(nd-FD1-61)),day=h.ud[dj];if(m<15&&sn.d.includes(day))continue;
       const ii=I.findIndex(x=>x.c===code),s=ii>=0?ip(I[ii]):null,k=s?s.ud.indexOf(day):-1;
       const c=k>=20&&k<s.ud.length-FD?build({ii,dj:k,co:-1}):build1({code,dj,co:-1},h);if(!c)continue;
       sn.d=[day,...sn.d].slice(0,300);sn.s=[code,...sn.s].slice(0,Math.floor(HIX.length*.6));try{localStorage.gsSeen=JSON.stringify(sn)}catch(e){}return c}}return null}
-function build1(sp,s){const nd=s.ud.length,dj=sp.dj;if(dj<1||dj+FD>=nd)return null;
+function build1(sp,s){const nd=s.ud.length,dj=sp.dj;if(dj<1||dj+FD1>=nd)return null;
   const end=k=>k+1<nd?s.dstart[s.ud[k+1]]:s.t.length,a=s.dstart[s.ud[dj]],len=end(dj)-a;if(len<2)return null;
-  const co=sp.co>=0?sp.co:Math.floor(Math.random()*(len-1)),cut=a+co,fEnd=end(dj+FD),h0=Math.max(0,cut-800),row=i=>[s.o[i]/100,s.h[i]/100,s.l[i]/100,s.cl[i]/100,s.v[i]];
+  const co=sp.co>=0?sp.co:Math.floor(Math.random()*(len-1)),cut=a+co,fEnd=end(dj+FD1),h0=Math.max(0,cut-800),row=i=>[s.o[i]/100,s.h[i]/100,s.l[i]/100,s.cl[i]/100,s.v[i]];
   const rh=[];for(let i=h0;i<fEnd;i++)rh.push(row(i));const LH=cut-h0+1;
   const D=s.D,day=s.ud[dj],dh=dayCount(D,day),Dr=i=>[D.o[i]/100,D.h[i]/100,D.l[i]/100,D.cl[i]/100,D.v[i]];if(dh<60||D.t[dh]!==day)return null;
   const hist=[];for(let i=Math.max(0,dh-180);i<dh;i++)hist.push(Dr(i));
   let hi=-1e9,lo=1e9,sv=0,tv=0;for(let i=a;i<=cut;i++){hi=Math.max(hi,s.h[i]/100);lo=Math.min(lo,s.l[i]/100);sv+=s.v[i]}for(let i=a;i<end(dj);i++)tv+=s.v[i];
   const liveD=hist.concat([[s.o[a]/100,hi,lo,s.cl[cut]/100,D.v[dh]*sv/(tv||1)]]),fullD=hist.slice();
-  for(let k=dj;k<=dj+FD;k++){const ix=dayCount(D,s.ud[k]);if(D.t[ix]===s.ud[k])fullD.push(Dr(ix))}
+  for(let k=dj;k<=dj+FD1;k++){const ix=dayCount(D,s.ud[k]);if(D.t[ix]===s.ud[k])fullD.push(Dr(ix))}
   const f=[],fd=[],fm=[];for(let i=cut+1;i<fEnd;i++){f.push(row(i));fd.push(s.day[i]);fm.push(s.mod[i])}
   const r={h1:1,name:s.n,code:s.c,date:new Date(day*864e5).toISOString().slice(0,10),tm:String(Math.floor(s.mod[cut]/60)+1).padStart(2,'0')+':00',
     live:{'1D':liveD,'1H':rh.slice(0,LH),'5m':[]},full:{'1D':fullD,'1H':rh,'5m':[]},L:{'1D':liveD.length,'1H':LH,'5m':0},f5:f,fd,fm,m0:s.mod[cut],last0:s.cl[cut]/100,d0:day};
