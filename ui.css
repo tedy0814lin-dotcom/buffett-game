@@ -83,3 +83,5 @@ body.bt{background:#1b2027}#bw .bh{padding:6px 8px 4px;gap:6px}#bw .bh b{font-fa
  #isl{--w:min(90vw,calc((100dvh - 128px)*1.02))}.lg{font-size:27px;left:24px;top:18px}.lg small{font-size:14.5px}.rl{left:24px;top:92px}.sea-b{right:24px;top:18px;width:96px}.sea-b img{width:72px;height:62px}.dock{justify-content:flex-end;padding:0 24px 30px}.dock .go{flex:0 0 170px}.ds{text-align:right;right:26px;left:auto;bottom:9px}.dh{left:50%;right:auto;width:440px;margin-left:-220px}#sea button.i{width:min(21vw,42dvh)}}
 @media (orientation:landscape) and (max-height:620px){.ds,.bub{display:none}#top{display:flex}.rl{top:62px}.lg{font-size:17px;top:8px}.lg small{font-size:11px}.lb{font-size:11px;padding:1px 6px 2px}.sea-b{width:62px}.sea-b img{width:40px;height:34px}.dock .go{height:46px;font-size:17px}.dock .go small{margin-top:3px}.dock{padding-bottom:12px}#bw .bf{min-height:28px;padding:3px 10px;font-size:12px}#bw .ba button{height:32px}}
 @media (prefers-reduced-motion:reduce){#ov .bx,#rs,.ray>*{animation-duration:.01s}.fly{display:none}}
+/* 首頁：提示放在守島／實戰按鈕上面，不要被擋住 */
+.hm #toast{bottom:auto;top:58%;z-index:60}
