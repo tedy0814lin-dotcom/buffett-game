@@ -54,7 +54,8 @@ delete P.isl;P.w=1e5;home();eq(isl().at,1,'舊存檔補島');A.bld('3,a');A.bld(
 P.isl={at:1,un:1,tw:{},wv:{1:4},nw:0};const T=PADS.map((q,i)=>({t:'adbacbdab'[i],l:3,x:q[0],z:q[1]})),run=(i,w,T)=>{const g=DF.create(i,w,T);while(!g.end&&g.t<300)DF.step(g,1/60);return g};const G1=run(1,5,T);eq(G1.end,1,'滿塔守住第 1 島');eq(run(1,5,T.slice(0,1).map(x=>({...x,l:1}))).end,-1,'一座塔守不住');eq(run(5,5,T).end,1,'滿塔守得住王城');
 const m=P.w;home();defEnd({g:G1,i:1,w:5});eq([isl().un,wv(1),P.w-m,isl().nw],[2,5,15000,1],'解鎖');defEnd({g:G1,i:1,w:5});eq(P.w-m,15000,'獎勵只領一次');A.sail('4');eq(isl().at,1,'沒解鎖不能去');ovx();A.sail('2');eq(isl().at,2,'前往');
 await need('I');P.isl.un=5;P.bm='tw';P.w=1e5;for(const at of[4,5]){P.isl.at=at;P.bcur=null;await A.prac();const c=P.bcur.c,h=await(await fetch('data/h/'+c.code+'.json')).json();ip(h);const D=h.D,x=dayCount(D,Math.floor(Date.parse(c.date)/864e5)),ch=Math.abs(D.cl[x-1]/D.cl[x-2]-1);if(!(ch>=.05))o.push('火山題前一天漲跌 '+ch);if(at===5)eq([P.bcur.ap,document.querySelector('#bap').disabled],[.02,true],'王城停損')}
-P.isl.at=1;await A.prac();eq(P.bcur.is,1,'換島要換題');return o}"""
+P.isl.at=1;await A.prac();eq(P.bcur.is,1,'換島要換題');
+{const n=P.bst.n,t=()=>P.bcur.c.st||0;A.bnone();await A.bgo();const a=t();eq([P.bcur.no,P.bst.n-n,a>0,P.bcur.done],[1,1,true,true],'送出後走到結算那根');A.bmore();eq([P.bcur.done,P.bcur.no,t()],[false,1,a],'同一張圖繼續做');A.bnone();await A.bgo();eq([P.bcur.no,P.bst.n-n,t()>a],[2,1,true],'第二單只算同一題')}return o}"""
 
 fails = []
 with sync_playwright() as p:
