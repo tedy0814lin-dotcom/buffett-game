@@ -17,23 +17,24 @@ const COINS=[['BTC',1502928e6],['ETH',1502928e6],['BNB',1509926.4e6],['SOL',1597
 // 任何一份卡住整頁就會一直轉：每份 5 秒沒好就換主機同時再抓，誰先到用誰；20 秒都不行丟 1（連不上）
 async function kl(sym,iv,q){let ok=0;const w=s=>new Promise(r=>setTimeout(r,s*1e3)),one=async([s,h])=>{await w(s);if(ok)throw 0;const r=await fetch(`https://${h}/api/v3/klines?symbol=${sym}USDT&interval=${iv}&${q}`,{signal:AbortSignal.timeout?.((20-s)*1e3)});if(!r.ok)throw 0;return(await r.json()).map(k=>[k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])};
   try{const d=await Promise.any([[0,'data-api.binance.vision'],[5,'api.binance.com'],[10,'data-api.binance.vision']].map(one));ok=1;const e=$('#crn');if(e)e.textContent=Math.min(+e.dataset.m,+e.textContent+1);return d}catch(e){throw 1}}
-async function buildCr(sym,cutT){
+// h4：加密的第一個週期用 4H；以前存的題目沒有 h4，照舊抓日 K（不然畫過的線會對不上）
+async function buildCr(sym,cutT,h4=1){
   if(!sym){const R=RU(),Cs=R.cr?COINS.slice(0,2):COINS,c=Cs[Math.floor(Math.random()*Cs.length)],lo=c[1]+420*864e5,hi=Date.now()-(CFX+2)*864e5;sym=c[0];let a=lo,z=hi;
     // 火山、王城：先抓日 K，挑前一天漲跌 8% 以上的日子
     if(R.big){const d=(await kl(sym,'1d',`endTime=${Math.floor(lo+Math.random()*(hi-lo))}&limit=1000`)).filter(x=>x[0]>lo&&Math.abs(x[4]/x[1]-1)>=.08);if(d.length){a=d[Math.floor(Math.random()*d.length)][0]+864e5;z=a+72e6}}
     cutT=Math.floor((a+Math.random()*(z-a))/3e5)*3e5}
-  const H=36e5,D=864e5,h0=Math.floor(cutT/H)*H,d0=Math.floor(cutT/D)*D,row=x=>x.slice(1);
+  const H=36e5,D=864e5,BD=h4?4*H:D,bn=h4?CF*6:CF,h0=Math.floor(cutT/H)*H,d0=Math.floor(cutT/BD)*BD,row=x=>x.slice(1);
   const mg=(...a)=>[...new Map(a.flat().map(x=>[x[0],x])).values()].sort((x,y)=>x[0]-y[0]);
-  const he=Math.ceil((cutT+CF*D+1)/H)*H,nh=Math.ceil(CFX*24/1000),[d0s,h0s,p]=await Promise.all([kl(sym,'1d',`endTime=${d0+CF*D}&limit=${796+CF}`),kl(sym,'1h',`endTime=${h0+CF*24*H}&limit=${800+CF*24}`),kl(sym,'5m',`endTime=${cutT}&limit=800`)]);
-  const far9=()=>Promise.all([kl(sym,'1d',`startTime=${d0}&limit=${CFX+1}`),...Array.from({length:nh},(_,i)=>kl(sym,'1h',`startTime=${h0+i*1000*H}&limit=1000`)),...Array.from({length:Math.ceil(CF*288/1000)},(_,i)=>kl(sym,'5m',`startTime=${cutT+3e5+i*3e8}&limit=1000`))]);
+  const he=Math.ceil((cutT+CF*D+1)/H)*H,nh=Math.ceil(CFX*24/1000),[d0s,h0s,p]=await Promise.all([kl(sym,h4?'4h':'1d',`endTime=${d0+bn*BD}&limit=${796+bn}`),kl(sym,'1h',`endTime=${h0+CF*24*H}&limit=${800+CF*24}`),kl(sym,'5m',`endTime=${cutT}&limit=800`)]);
+  const far9=()=>Promise.all([h4?[]:kl(sym,'1d',`startTime=${d0}&limit=${CFX+1}`),...Array.from({length:nh},(_,i)=>kl(sym,'1h',`startTime=${h0+i*1000*H}&limit=1000`)),...Array.from({length:Math.ceil(CF*288/1000)},(_,i)=>kl(sym,'5m',`startTime=${cutT+3e5+i*3e8}&limit=1000`))]);
   const di=d0s.findIndex(x=>x[0]===d0),hi=h0s.findIndex(x=>x[0]===h0);
   if(p.length<300||p.at(-1)[0]!==cutT||di<0||hi<0)throw 0;
   const agg=s=>{const r=p.filter(x=>x[0]>=s);return[r[0][1],Math.max(...r.map(x=>x[2])),Math.min(...r.map(x=>x[3])),r.at(-1)[4],r.reduce((a,x)=>a+x[5],0)]},
-    iso=new Date(cutT+8*H).toISOString(),p0=p.at(-1)[4],ref={name:sym,code:'USDT',sym,cutT,date:iso.slice(0,10),tm:iso.slice(11,16)};
+    iso=new Date(cutT+8*H).toISOString(),p0=p.at(-1)[4],ref={name:sym,code:'USDT',sym,cutT,h4,date:iso.slice(0,10),tm:iso.slice(11,16)};
   const c={...ref,ref,dp:p0>=100?2:p0>=10?3:p0>=1?4:5,live:{'1D':d0s.slice(0,di).map(row).concat([agg(d0)]),'1H':h0s.slice(0,hi).map(row).concat([agg(h0)]),'5m':p.map(row)},L:{'1D':di+1,'1H':hi+1,'5m':p.length},fd:[],last0:p0,d0:d0/D};
   // c.rdy：後面走勢的載入（好了變 0，成功得 1）；失敗記在 c.bad（1 連不上、0 資料不完整），再呼叫 c.more() 可重抓
   c.more=()=>c.rdy=far9().then(([dx,...xs])=>{const d=mg(d0s,dx),h=mg(h0s,...xs.slice(0,nh)).filter(x=>x[0]<=h0+CFX*D),f=mg(...xs.slice(nh)).filter(x=>x[0]<he);if(f.length<CF*260||f[0][0]-cutT>9e5)throw 0;
-    c.full={'1D':d.map(row),'1H':h.map(row),'5m':p.concat(f).map(row)};c.f5=f.concat(h.filter(x=>x[0]>=he)).map(row);c.n5=f.length;c.rdy=0;return 1}).catch(e=>{c.bad=e===1?1:0;c.rdy=0;return 0});
+    const q=h.filter(x=>x[0]>=d0);c.full={'1D':h4?d0s.slice(0,di).map(row).concat(aggRows(q.map(row),q.map(x=>Math.floor(x[0]/BD)))):d.map(row),'1H':h.map(row),'5m':p.concat(f).map(row)};c.f5=f.concat(h.filter(x=>x[0]>=he)).map(row);c.n5=f.length;c.rdy=0;return 1}).catch(e=>{c.bad=e===1?1:0;c.rdy=0;return 0});
   c.more();return c}
 // 要用到後面走勢時（下一根、送出）先等它載好
 async function fut(){const c=B.c;if(c.f5||!c.more)return 1;toast('後面的 K 線還在載入…',9e3);const ok=await(c.rdy||c.more());toast(ok?'載好了':c.bad?'連不上幣安，請再按一次':'這題資料不完整，換一題');if(B?.c!==c)return 0;if(!ok&&!c.bad)start();return ok}
@@ -41,17 +42,17 @@ async function fut(){const c=B.c;if(c.f5||!c.more)return 1;toast('後面的 K �
 let NX=0,NXI=0;const warm=async c=>{await c.rdy;if(NXI!==isl().at)NX=0;if(!NX&&c.f5&&(NXI=isl().at))NX=(async()=>{for(let i=0;i<3;i++)try{const n=await buildCr();if(await n.rdy)return n}catch(e){if(e===1)break}return 0})()};
 const LOAD=m=>'<div class="card" id="crl" style="margin:40px 12px;text-align:center"><div class="fl">'+dty()+'</div>載入幣安歷史K線… <b id="crn" data-m="'+m+'">0</b>/'+m+'</div><div class="row"><button data-a="bretry">太久了，重新抓</button><button data-a="bm" data-v="tw">改玩台股</button></div>',
   fail=()=>{document.body.classList.remove('bare','bt');view(`<div class="card">連不上幣安資料（網路或地區限制），請稍後再試。</div><div class="row"><button class="p" data-a="bretry">重試</button><button data-a="bm" data-v="tw">改玩台股</button><button data-a="home">返回</button></div>`)};
-const hyd0=async(c,all)=>c.sym?crc(c.sym,c.cutT,all):c.h1?(r=>r&&r.last0===c.last0?r:0)(build1(c,await getH(c.code).catch(()=>null)||{ud:[]})):c.ii!=null?(r=>r&&r.last0===c.last0?r:0)(build(c)):c,hyd=async(c,all)=>{const r=await hyd0(c,all||c.st);if(r&&r.f5)for(let i=0;i<(c.st||0);i++)stp(r);return r};
+const hyd0=async(c,all)=>c.sym?crc(c.sym,c.cutT,all,c.h4||0):c.h1?(r=>r&&r.last0===c.last0?r:0)(build1(c,await getH(c.code).catch(()=>null)||{ud:[]})):c.ii!=null?(r=>r&&r.last0===c.last0?r:0)(build(c)):c,hyd=async(c,all)=>{const r=await hyd0(c,all||c.st);if(r&&r.f5)for(let i=0;i<(c.st||0);i++)stp(r);return r};
 // 下一根：把未來第一根 5m 搬進目前看得到的資料，1H／1D 的最後一根合併或新開一根
 // 下一根 5m 會不會開新的 1H／1D（不消耗資料）
-const nb=c=>{if(c.fm==null){const t=(c.t??c.cutT)+3e5;return{'5m':1,'1H':t%36e5===0,'1D':t%864e5===0}}const d=c.fd[0]!==c.d0;return{'5m':1,'1H':c.h1||d||Math.floor(c.fm[0]/60)!==Math.floor(c.m0/60),'1D':d}};
+const nb=c=>{if(c.fm==null){const t=(c.t??c.cutT)+3e5;return{'5m':1,'1H':t%36e5===0,'1D':t%(c.h4?144e5:864e5)===0}}const d=c.fd[0]!==c.d0;return{'5m':1,'1H':c.h1||d||Math.floor(c.fm[0]/60)!==Math.floor(c.m0/60),'1D':d}};
 // 加密前 7 天一步 5m，n5 用完後一步 1H
 function stp(c){const hr=c.n5===0;if(c.f5.length<=(c.h1?2:12))return 0;if(c.n5)c.n5--;const b=c.f5.shift(),cr=c.fm==null;let nh,nd;
-  if(cr){c.t=(c.t??c.cutT)+3e5;nh=c.t%36e5===0;nd=c.t%864e5===0;if(nd)c.d0=c.t/864e5;if(hr)c.t+=33e5}else{const m=c.fm.shift(),d=c.fd.shift();nd=d!==c.d0;nh=c.h1||nd||Math.floor(m/60)!==Math.floor(c.m0/60);c.m0=m;c.d0=d}
+  if(cr){c.t=(c.t??c.cutT)+3e5;nh=c.t%36e5===0;nd=c.t%(c.h4?144e5:864e5)===0;if(hr)c.t+=33e5}else{const m=c.fm.shift(),d=c.fd.shift();nd=d!==c.d0;nh=c.h1||nd||Math.floor(m/60)!==Math.floor(c.m0/60);c.m0=m;c.d0=d}
   if(!c.h1&&!hr){c.L['5m']++;c.live['5m'].push(b)}for(const[v,n]of[['1H',nh],['1D',nd]]){const r=c.live[v];if(n){r.push(b.slice());c.L[v]++}else{const x=r[r.length-1]=r[r.length-1].slice();x[1]=Math.max(x[1],b[1]);x[2]=Math.min(x[2],b[2]);x[3]=b[3];x[4]+=b[4]}}
   c.last0=b[3];if(c.ref)c.ref.st=(c.ref.st||0)+1;return 1}// 題目只存參照，打開時重建（舊格式整包存的原樣用）
-async function crc(sym,cutT,all){view(LOAD(all?12:3));document.body.classList.remove('bare','bt');if(!sym&&NX&&NXI===isl().at&&G.prac){const q=NX;NX=0;const c=await q;if(!$('#crl'))return 0;if(c)return c}
-  for(let i=0;i<3;i++){const n=$('#crn');if(n)n.textContent=0;try{const c=await buildCr(sym,cutT);if(all&&!await c.rdy)throw c.bad;return $('#crl')?c:0}catch(e){if(!$('#crl'))return 0;if(e===1)break}}fail();return 0}
+async function crc(sym,cutT,all,h4){view(LOAD(all?11:3));document.body.classList.remove('bare','bt');if(!sym&&NX&&NXI===isl().at&&G.prac){const q=NX;NX=0;const c=await q;if(!$('#crl'))return 0;if(c)return c}
+  for(let i=0;i<3;i++){const n=$('#crn');if(n)n.textContent=0;try{const c=await buildCr(sym,cutT,h4);if(all&&!await c.rdy)throw c.bad;return $('#crl')?c:0}catch(e){if(!$('#crl'))return 0;if(e===1)break}}fail();return 0}
 function aggRows(rows,keys){const out=[];let last=null;for(let i=0;i<rows.length;i++){const r=rows[i];if(keys[i]!==last){out.push(r.slice());last=keys[i]}else{const o=out[out.length-1];if(r[1]>o[1])o[1]=r[1];if(r[2]<o[2])o[2]=r[2];o[3]=r[3];o[4]+=r[4]}}return out}
 // 避免重複：最近出過的日期（同一天各股走勢常很像）和股票先不出，試不到才放寬
 const SEEN=()=>{try{return JSON.parse(localStorage.gsSeen||'{"d":[],"s":[]}')}catch(e){return{d:[],s:[]}}};
@@ -110,7 +111,7 @@ function render(){const f=!G.prac,vs=wallet();
   const tb=(k,t,c='')=>`<button data-a="bt" data-v="${k}" id="t${k}" class="${c}">${t}</button>`;
   view(`<div id="bw"><div class="tp"><div class="bh"><button class="xx" data-a="home" aria-label="離開">✕</button>${!G.prac||B.rv?'':'<button data-a="bm" data-v="tw" id="mtw">台股</button><button data-a="bm" data-v="cr" id="mcr">加密</button>'}<b>${B.rv?`回顧 ${B.rv}`:f?`第 ${G.n+1}/${NB} 題`:`第 ${ST.n+1} 題`}</b><button data-a="brv">回顧</button><span id="st"></span></div>
 <div class="bk"><select id="bap" aria-label="停損佔本金" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}" style="color:${v>=25?'#d08a80':v>=10?'#d2ad62':'#7fb394'}">停損＝本金 ${v}%</option>`).join('')}</select><button data-a="bnx" id="bnx">下一根 ▶</button><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
-<div class="btb">${TFS.map(v=>`<button data-a="bv" data-v="${v}" id="v${v}">${{'1D':'日','1H':'1H','5m':'5m'}[v]}</button>`).join('')}<i class="gp"></i>${[['move','移動'],['line','／'],['h','─'],['rect','▭'],['vp','量分布']].map(([k,t])=>tb(k,t)).join('')}</div>
+<div class="btb">${TFS.map(v=>`<button data-a="bv" data-v="${v}" id="v${v}">${{'1D':B.c.h4?'4H':'日','1H':'1H','5m':'5m'}[v]}</button>`).join('')}<i class="gp"></i>${[['move','移動'],['line','／'],['h','─'],['rect','▭'],['vp','量分布']].map(([k,t])=>tb(k,t)).join('')}</div>
 <div class="btb">${tb('L','做多','up')}${tb('S','做空','dn')}<i class="gp"></i><button data-a="bmk" data-v="1" id="mk1">市價</button><button data-a="bmk" data-v="0" id="mk0">限價</button><i class="gp"></i><button data-a="bdel" title="刪掉選到的">刪</button><button data-a="bclr" title="清掉這個週期全部">清</button><button data-a="bsub" id="bsb">副圖</button></div></div>
 <div id="fg"><canvas id="cv"></canvas><div class="zm"><button data-a="bz" data-v="1" aria-label="縮小">−</button><button data-a="bz" data-v="-1" aria-label="放大">＋</button></div></div><div class="bf"><div class="t" id="bi"></div></div></div>`);
   document.body.classList.add('bare','bt');cv=$('#cv');cx=cv.getContext('2d');RO.disconnect();RO.observe($('#fg'));bind();ui();draw()}
@@ -151,7 +152,7 @@ function paint(){if(!B||!cv||!cv.isConnected)return;const W=cv.clientWidth,H=cv.
   const last=B.c.last0??Bs[L-1][3];cx.fillStyle='#c8953f';cx.fillRect(W-pad,Y(last)-8,pad,16);cx.fillStyle='#111';cx.fillText(dp(last),W-pad+4,Y(last)+4);
   cx.save();cx.beginPath();cx.rect(0,0,W-pad,H);cx.clip();D().forEach((d,k)=>shape(d,k===B.sel));cx.restore();
   if(B.pend){cx.fillStyle='#c8953f';cx.beginPath();cx.arc(X(B.pend[0]),Y(B.pend[1]),5,0,7);cx.fill()}
-  const tf=`${{'1D':'日線','1H':'1 小時','5m':'5 分'}[B.view]}${Bs.length>L?'（淡色＝之後走勢）':''}`,pc=RU().noma&&!B.done?[[tf+'　均線藏起來了','#e5e7eb']]:CR()?[[tf+'　EMA','#e5e7eb'],...EMAS.map(([n,c])=>[' '+n,c])]:[[tf+'　MA20 黃・MA60 青','#e5e7eb']],ws=pc.map(([t])=>cx.measureText(t).width);cx.textAlign='left';cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(8,6,ws.reduce((a,b)=>a+b,0)+10,18);let lx=12;pc.forEach(([t,c],i)=>{cx.fillStyle=c;cx.fillText(t,lx,19);lx+=ws[i]});
+  const tf=`${{'1D':B.c.h4?'4 小時':'日線','1H':'1 小時','5m':'5 分'}[B.view]}${Bs.length>L?'（淡色＝之後走勢）':''}`,pc=RU().noma&&!B.done?[[tf+'　均線藏起來了','#e5e7eb']]:CR()?[[tf+'　EMA','#e5e7eb'],...EMAS.map(([n,c])=>[' '+n,c])]:[[tf+'　MA20 黃・MA60 青','#e5e7eb']],ws=pc.map(([t])=>cx.measureText(t).width);cx.textAlign='left';cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(8,6,ws.reduce((a,b)=>a+b,0)+10,18);let lx=12;pc.forEach(([t,c],i)=>{cx.fillStyle=c;cx.fillText(t,lx,19);lx+=ws[i]});
   if(B.an){if(pg<1)draw();else{const f=B.an.f;B.an=0;f()}}}
 function handles(d){const{X,Y}=GX;if(d.k==='h')return[['p',46,Y(d.p)]];if(d.k==='line'||d.k==='rect')return[['a',X(d.a[0]),Y(d.a[1])],['b',X(d.b[0]),Y(d.b[1])]];if(d.k==='vp')return[['x0',X(d.x0),GX.H/2],['x1',X(d.x1),GX.H/2]];
   const xm=(X(d.x0)+X(d.x1))/2;return[['e',X(d.x0),Y(d.e)],['t',xm,Y(d.t)],['s',xm,Y(d.s)],['w',X(d.x1),Y(d.e)]]}
