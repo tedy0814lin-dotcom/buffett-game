@@ -14,24 +14,31 @@ const wallet=()=>G.prac?P.w:G.eq,money=v=>(v>=0?'+':'−')+NT(Math.abs(v));
 let M='tw';const CR=()=>M==='cr',X=()=>CR()?32:1,KEY=()=>CR()?{st:'bstc',cur:'bcurc',h:'gs2hc'}:{st:'bst',cur:'bcur',h:'gs2h'},dp=v=>v.toFixed(B&&B.c&&B.c.dp||2);
 const CU='#3b6ef5',CD='#b5b5b5';const EMAS=[[12,'#e8457c'],[45,'#1fa971'],[144,'#f26b1d'],[169,'#e0561a'],[288,'#e3a52b'],[338,'#c98a12']];
 const COINS=[['BTC',1502928e6],['ETH',1502928e6],['BNB',1509926.4e6],['SOL',1597104e6],['XRP',1525392e6],['DOGE',1562284.8e6],['ADA',1523923.2e6],['AVAX',1600732.8e6],['LINK',1547596.8e6],['LTC',1513123.2e6],['TRX',1528675.2e6],['DOT',1597708.8e6],['BCH',1574899.2e6],['ATOM',1556496e6],['NEAR',1602633.6e6],['UNI',1600300.8e6],['AAVE',1602720e6],['ETC',1528761.6e6],['XLM',1527724.8e6],['HBAR',1569715.2e6],['SUI',1683072e6],['INJ',1603238.4e6],['OP',1654041.6e6]];
-// 一次抓 12 份，任何一份卡住整頁就會一直轉：每份 5 秒沒好就換主機同時再抓，誰先到用誰；20 秒都不行丟 1（連不上）
+// 任何一份卡住整頁就會一直轉：每份 5 秒沒好就換主機同時再抓，誰先到用誰；20 秒都不行丟 1（連不上）
 async function kl(sym,iv,q){let ok=0;const w=s=>new Promise(r=>setTimeout(r,s*1e3)),one=async([s,h])=>{await w(s);if(ok)throw 0;const r=await fetch(`https://${h}/api/v3/klines?symbol=${sym}USDT&interval=${iv}&${q}`,{signal:AbortSignal.timeout?.((20-s)*1e3)});if(!r.ok)throw 0;return(await r.json()).map(k=>[k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])};
-  try{const d=await Promise.any([[0,'data-api.binance.vision'],[5,'api.binance.com'],[10,'data-api.binance.vision']].map(one));ok=1;const e=$('#crn');if(e)e.textContent=Math.min(12,+e.textContent+1);return d}catch(e){throw 1}}
+  try{const d=await Promise.any([[0,'data-api.binance.vision'],[5,'api.binance.com'],[10,'data-api.binance.vision']].map(one));ok=1;const e=$('#crn');if(e)e.textContent=Math.min(+e.dataset.m,+e.textContent+1);return d}catch(e){throw 1}}
 async function buildCr(sym,cutT){
   if(!sym){const c=COINS[Math.floor(Math.random()*COINS.length)],lo=c[1]+420*864e5,hi=Date.now()-(CFX+2)*864e5;sym=c[0];cutT=Math.floor((lo+Math.random()*(hi-lo))/3e5)*3e5}
   const H=36e5,D=864e5,h0=Math.floor(cutT/H)*H,d0=Math.floor(cutT/D)*D,row=x=>x.slice(1);
   const mg=(...a)=>[...new Map(a.flat().map(x=>[x[0],x])).values()].sort((x,y)=>x[0]-y[0]);
-  const he=Math.ceil((cutT+CF*D+1)/H)*H,nh=Math.ceil(CFX*24/1000),[d0s,h0s,p,dx,...xs]=await Promise.all([kl(sym,'1d',`endTime=${d0+CF*D}&limit=${796+CF}`),kl(sym,'1h',`endTime=${h0+CF*24*H}&limit=${800+CF*24}`),kl(sym,'5m',`endTime=${cutT}&limit=800`),kl(sym,'1d',`startTime=${d0}&limit=${CFX+1}`),...Array.from({length:nh},(_,i)=>kl(sym,'1h',`startTime=${h0+i*1000*H}&limit=1000`)),...Array.from({length:Math.ceil(CF*288/1000)},(_,i)=>kl(sym,'5m',`startTime=${cutT+3e5+i*3e8}&limit=1000`))]);
-  const d=mg(d0s,dx),h=mg(h0s,...xs.slice(0,nh)).filter(x=>x[0]<=h0+CFX*D),f=mg(...xs.slice(nh)).filter(x=>x[0]<he),far=h.filter(x=>x[0]>=he);
-  const di=d.findIndex(x=>x[0]===d0),hi=h.findIndex(x=>x[0]===h0);
-  if(p.length<300||p.at(-1)[0]!==cutT||f.length<CF*260||f[0][0]-cutT>9e5||di<0||hi<0)throw 0;
+  const he=Math.ceil((cutT+CF*D+1)/H)*H,nh=Math.ceil(CFX*24/1000),[d0s,h0s,p]=await Promise.all([kl(sym,'1d',`endTime=${d0+CF*D}&limit=${796+CF}`),kl(sym,'1h',`endTime=${h0+CF*24*H}&limit=${800+CF*24}`),kl(sym,'5m',`endTime=${cutT}&limit=800`)]);
+  const far9=()=>Promise.all([kl(sym,'1d',`startTime=${d0}&limit=${CFX+1}`),...Array.from({length:nh},(_,i)=>kl(sym,'1h',`startTime=${h0+i*1000*H}&limit=1000`)),...Array.from({length:Math.ceil(CF*288/1000)},(_,i)=>kl(sym,'5m',`startTime=${cutT+3e5+i*3e8}&limit=1000`))]);
+  const di=d0s.findIndex(x=>x[0]===d0),hi=h0s.findIndex(x=>x[0]===h0);
+  if(p.length<300||p.at(-1)[0]!==cutT||di<0||hi<0)throw 0;
   const agg=s=>{const r=p.filter(x=>x[0]>=s);return[r[0][1],Math.max(...r.map(x=>x[2])),Math.min(...r.map(x=>x[3])),r.at(-1)[4],r.reduce((a,x)=>a+x[5],0)]},
     iso=new Date(cutT+8*H).toISOString(),p0=p.at(-1)[4],ref={name:sym,code:'USDT',sym,cutT,date:iso.slice(0,10),tm:iso.slice(11,16)};
-  return{...ref,ref,dp:p0>=100?2:p0>=10?3:p0>=1?4:5,live:{'1D':d.slice(0,di).map(row).concat([agg(d0)]),'1H':h.slice(0,hi).map(row).concat([agg(h0)]),'5m':p.map(row)},full:{'1D':d.map(row),'1H':h.map(row),'5m':p.concat(f).map(row)},
-    L:{'1D':di+1,'1H':hi+1,'5m':p.length},f5:f.concat(far).map(row),n5:f.length,fd:[],last0:p0,d0:d0/D}}
-const LOAD='<div class="card" id="crl" style="margin:40px 12px;text-align:center"><div class="fl">'+cav('daitouyu',96)+'</div>載入幣安歷史K線… <b id="crn">0</b>/12</div><div class="row"><button data-a="bretry">太久了，重新抓</button><button data-a="bm" data-v="tw">改玩台股</button></div>',
+  const c={...ref,ref,dp:p0>=100?2:p0>=10?3:p0>=1?4:5,live:{'1D':d0s.slice(0,di).map(row).concat([agg(d0)]),'1H':h0s.slice(0,hi).map(row).concat([agg(h0)]),'5m':p.map(row)},L:{'1D':di+1,'1H':hi+1,'5m':p.length},fd:[],last0:p0,d0:d0/D};
+  // c.rdy：後面走勢的載入（好了變 0，成功得 1）；失敗記在 c.bad（1 連不上、0 資料不完整），再呼叫 c.more() 可重抓
+  c.more=()=>c.rdy=far9().then(([dx,...xs])=>{const d=mg(d0s,dx),h=mg(h0s,...xs.slice(0,nh)).filter(x=>x[0]<=h0+CFX*D),f=mg(...xs.slice(nh)).filter(x=>x[0]<he);if(f.length<CF*260||f[0][0]-cutT>9e5)throw 0;
+    c.full={'1D':d.map(row),'1H':h.map(row),'5m':p.concat(f).map(row)};c.f5=f.concat(h.filter(x=>x[0]>=he)).map(row);c.n5=f.length;c.rdy=0;return 1}).catch(e=>{c.bad=e===1?1:0;c.rdy=0;return 0});
+  c.more();return c}
+// 要用到後面走勢時（下一根、送出）先等它載好
+async function fut(){const c=B.c;if(c.f5||!c.more)return 1;toast('後面的 K 線還在載入…',9e3);const ok=await(c.rdy||c.more());toast(ok?'載好了':c.bad?'連不上幣安，請再按一次':'這題資料不完整，換一題');if(B?.c!==c)return 0;if(!ok&&!c.bad)start();return ok}
+// 玩這題時先把下一題抓好，按下一題就不用等
+let NX=0;const warm=async c=>{await c.rdy;if(!NX&&c.f5)NX=(async()=>{for(let i=0;i<3;i++)try{const n=await buildCr();if(await n.rdy)return n}catch(e){if(e===1)break}return 0})()};
+const LOAD=m=>'<div class="card" id="crl" style="margin:40px 12px;text-align:center"><div class="fl">'+cav('daitouyu',96)+'</div>載入幣安歷史K線… <b id="crn" data-m="'+m+'">0</b>/'+m+'</div><div class="row"><button data-a="bretry">太久了，重新抓</button><button data-a="bm" data-v="tw">改玩台股</button></div>',
   fail=()=>{document.body.classList.remove('bare','bt');view(`<div class="card">連不上幣安資料（網路或地區限制），請稍後再試。</div><div class="row"><button class="p" data-a="bretry">重試</button><button data-a="bm" data-v="tw">改玩台股</button><button data-a="home">返回</button></div>`)};
-const hyd0=async c=>c.sym?crc(c.sym,c.cutT):c.h1?(r=>r&&r.last0===c.last0?r:0)(build1(c,await getH(c.code).catch(()=>null)||{ud:[]})):c.ii!=null?(r=>r&&r.last0===c.last0?r:0)(build(c)):c,hyd=async c=>{const r=await hyd0(c);if(r&&r.f5)for(let i=0;i<(c.st||0);i++)stp(r);return r};
+const hyd0=async(c,all)=>c.sym?crc(c.sym,c.cutT,all):c.h1?(r=>r&&r.last0===c.last0?r:0)(build1(c,await getH(c.code).catch(()=>null)||{ud:[]})):c.ii!=null?(r=>r&&r.last0===c.last0?r:0)(build(c)):c,hyd=async(c,all)=>{const r=await hyd0(c,all||c.st);if(r&&r.f5)for(let i=0;i<(c.st||0);i++)stp(r);return r};
 // 下一根：把未來第一根 5m 搬進目前看得到的資料，1H／1D 的最後一根合併或新開一根
 // 下一根 5m 會不會開新的 1H／1D（不消耗資料）
 const nb=c=>{if(c.fm==null){const t=(c.t??c.cutT)+3e5;return{'5m':1,'1H':t%36e5===0,'1D':t%864e5===0}}const d=c.fd[0]!==c.d0;return{'5m':1,'1H':c.h1||d||Math.floor(c.fm[0]/60)!==Math.floor(c.m0/60),'1D':d}};
@@ -40,7 +47,8 @@ function stp(c){const hr=c.n5===0;if(c.f5.length<=(c.h1?2:12))return 0;if(c.n5)c
   if(cr){c.t=(c.t??c.cutT)+3e5;nh=c.t%36e5===0;nd=c.t%864e5===0;if(nd)c.d0=c.t/864e5;if(hr)c.t+=33e5}else{const m=c.fm.shift(),d=c.fd.shift();nd=d!==c.d0;nh=c.h1||nd||Math.floor(m/60)!==Math.floor(c.m0/60);c.m0=m;c.d0=d}
   if(!c.h1&&!hr){c.L['5m']++;c.live['5m'].push(b)}for(const[v,n]of[['1H',nh],['1D',nd]]){const r=c.live[v];if(n){r.push(b.slice());c.L[v]++}else{const x=r[r.length-1]=r[r.length-1].slice();x[1]=Math.max(x[1],b[1]);x[2]=Math.min(x[2],b[2]);x[3]=b[3];x[4]+=b[4]}}
   c.last0=b[3];if(c.ref)c.ref.st=(c.ref.st||0)+1;return 1}// 題目只存參照，打開時重建（舊格式整包存的原樣用）
-async function crc(sym,cutT){view(LOAD);document.body.classList.remove('bare','bt');for(let i=0;i<3;i++){const n=$('#crn');if(n)n.textContent=0;try{const c=await buildCr(sym,cutT);return $('#crl')?c:0}catch(e){if(!$('#crl'))return 0;if(e===1)break}}fail();return 0}
+async function crc(sym,cutT,all){view(LOAD(all?12:3));document.body.classList.remove('bare','bt');if(!sym&&NX){const q=NX;NX=0;const c=await q;if(!$('#crl'))return 0;if(c)return c}
+  for(let i=0;i<3;i++){const n=$('#crn');if(n)n.textContent=0;try{const c=await buildCr(sym,cutT);if(all&&!await c.rdy)throw c.bad;return $('#crl')?c:0}catch(e){if(!$('#crl'))return 0;if(e===1)break}}fail();return 0}
 function aggRows(rows,keys){const out=[];let last=null;for(let i=0;i<rows.length;i++){const r=rows[i];if(keys[i]!==last){out.push(r.slice());last=keys[i]}else{const o=out[out.length-1];if(r[1]>o[1])o[1]=r[1];if(r[2]<o[2])o[2]=r[2];o[3]=r[3];o[4]+=r[4]}}return out}
 // 避免重複：最近出過的日期（同一天各股走勢常很像）和股票先不出，試不到才放寬
 const SEEN=()=>{try{return JSON.parse(localStorage.gsSeen||'{"d":[],"s":[]}')}catch(e){return{d:[],s:[]}}};
@@ -94,7 +102,7 @@ const hist=()=>{try{return JSON.parse(localStorage[KEY().h]||'[]')}catch(e){retu
 function hpush(){const h=hist(),{c,dr,res,ap,none}=B;h.unshift({c:c.ref||c,dr,res,ap,none,g:G.prac?'實戰':'股神挑戰',t:Date.now()});h.length=Math.min(h.length,500);while(h.length){try{localStorage[KEY().h]=JSON.stringify(h);break}catch(e){h.pop()}}}
 function keep(){if(!G||!G.prac||!B||B.rv)return;const{c,dr,done,res,none,ap,mk,view,win}=B,k=KEY();P[k.st]=ST;P.bm=M;P[k.cur]={c:c.ref||c,dr,done,res,none,ap,mk,view,win};try{save()}catch(e){delete P[k.cur];save()}}
 async function start(){const c=CR()?await crc():G.prac?await pickTW():build();if(!c)return CR()?0:toast('資料不足，請稍後再試');B={c,mk:1,view:'1D',dr:EMPTY(),win:{},sel:-1,tool:'move',pend:null,done:false,none:false,ap:B?.ap||.1,sub:''};
-  for(const v of TFS){const n=c.L[v];const z=Math.max(.45,Math.min(1,innerWidth/900));B.win[v]={s:Math.max(0,n-OPEN[v][0]*z),n:OPEN[v][1]*z}}keep();render()}
+  for(const v of TFS){const n=c.L[v];const z=Math.max(.45,Math.min(1,innerWidth/900));B.win[v]={s:Math.max(0,n-OPEN[v][0]*z),n:OPEN[v][1]*z}}keep();render();if(CR())warm(c)}
 function render(){const f=!G.prac,vs=wallet();
   view(`<div id="bw"><div class="bh"><a href="#" class="qx" data-a="home">✕</a>${!G.prac||B.rv?'':'<button data-a="bm" data-v="tw" id="mtw">台股</button><button data-a="bm" data-v="cr" id="mcr">加密</button>'}<b>${B.rv?`回顧 ${B.rv}`:f?`第 ${G.n+1}/${NB} 題`:`第 ${ST.n+1} 題`}</b><button data-a="brv">回顧</button><span id="st"></span><span class="sp"></span><select id="bap" onchange="A.bap(this.value)">${[100,50,25,20,10,5,2].map(v=>`<option value="${v/100}" style="color:${v>=25?'#ef4444':v>=10?'#facc15':'#22c55e'}">停損＝本金 ${v}%</option>`).join('')}</select><button data-a="bnx" id="bnx">下一根 ▶</button><button data-a="bnone" id="bno">不做</button><button class="p" data-a="bgo" id="bgo">送出</button></div>
 <div class="btb">${TFS.map(v=>`<button data-a="bv" data-v="${v}" id="v${v}">${{'1D':'日','1H':'1H','5m':'5m'}[v]}</button>`).join('')}|${[['move','移動'],['line','／'],['h','─'],['rect','▭'],['L','做多'],['S','做空'],['vp','成交量分布']].map(([k,t])=>`<button data-a="bt" data-v="${k}" id="t${k}" class="${k==='L'?'up':k==='S'?'dn':''}">${t}</button>`).join('')}|<button data-a="bmk" data-v="1" id="mk1">市價進場</button><button data-a="bmk" data-v="0" id="mk0">限價進場</button>|<button data-a="bdel">刪</button><button data-a="bclr">清</button><button data-a="bsub" id="bsb">副圖</button></div>
@@ -207,9 +215,9 @@ A_.bsub=()=>{const Ls=['',...['kd','macd','rsi'].filter(k=>own(k+'1'))],i=Ls.ind
 const setM=(d,m)=>{const lp=B.c.last0;d.m=m;d.e=+(m?lp:(lp+d.s)/2).toFixed(6)};
 A_.bmk=v=>{B.mk=+v;const d=D()[B.sel];if(d&&(d.k==='L'||d.k==='S')&&!B.done)setM(d,B.mk);sync()};
 A_.bap=v=>{B.ap=+v;sync()};
-A_.bnx=()=>{if(B.done)return;const c=B.c;if(c.n5===0&&B.view==='5m'){B.view='1H';toast('5m 走完了，接下來一次一根 1H')}const v=B.view,o={...c.L};if(!stp(c))return toast('已到最後');while(!nb(c)[v]&&stp(c));for(const k of TFS){const w=B.win[k];if(c.L[k]>o[k]&&w.s+w.n>=o[k]-1)w.s+=c.L[k]-o[k]}for(const d of ps())if(d.m)d.e=c.last0;keep();sync()};
+A_.bnx=async()=>{if(B.done||!await fut())return;const c=B.c;if(c.n5===0&&B.view==='5m'){B.view='1H';toast('5m 走完了，接下來一次一根 1H')}const v=B.view,o={...c.L};if(!stp(c))return toast('已到最後');while(!nb(c)[v]&&stp(c));for(const k of TFS){const w=B.win[k];if(c.L[k]>o[k]&&w.s+w.n>=o[k]-1)w.s+=c.L[k]-o[k]}for(const d of ps())if(d.m)d.e=c.last0;keep();sync()};
 A_.bnone=()=>{if(B.done)return;B.none=!B.none;sync()};
-A_.bgo=()=>{if(B.done||!(B.none||ps().length))return;const r=evalTrade();B.res=r;B.done=true;const m=r.money||0;ST.n++;for(const q of r.list||[])if(q.R!=null){ST.R+=q.R;q.R>0?ST.w++:ST.l++}
+A_.bgo=async()=>{if(B.done||!(B.none||ps().length)||!await fut()||B.done)return;const r=evalTrade();B.res=r;B.done=true;const m=r.money||0;ST.n++;for(const q of r.list||[])if(q.R!=null){ST.R+=q.R;q.R>0?ST.w++:ST.l++}
   if(G.prac){P.w=Math.max(0,P.w+m);save()}else{G.eq+=m;G.log.push({n:B.c.name+' '+B.c.code,d:B.c.date,pnl:m});G.n++}
   fit();const has=v=>B.dr[v].some(d=>d.k==='L'||d.k==='S');if(!has(B.view))B.view=TFS.find(has)||B.view;B.sel=-1;
   ui();draw();keep();hpush();vhint()};
@@ -221,8 +229,8 @@ A_.brv=()=>{const h=hist();if(G&&!G.prac&&G.n<NB)return toast('股神挑戰進�
   view(`<div class="hd"><b>回顧・${CR()?'加密':'台股'}（最近 ${h.length} 題）</b><button data-a="brx">匯出紀錄</button><a href="#" class="qx" data-a="prac">回實戰</a></div>${h.length?h.map((x,i)=>{const m=x.res.money||0,R=(x.res.list||[]).reduce((a,q)=>a+(q.R||0),0);return`<button class="rvi" data-a="brvo" data-v="${i}"><span><b>${x.c.name} ${x.c.code}</b><small>${x.c.date} ${x.c.tm}・${x.g}・${new Date(x.t).toLocaleDateString('zh-TW')}</small></span><span>${x.none||!x.res.list?'<i class="mut">不做</i>':`<b class="${m>=0?'u':'d'}">${R>=0?'+':''}${R.toFixed(2)}R</b><small class="${m>=0?'u':'d'}">NT$ ${money(m)}</small>`}</span></button>`}).join(''):'<div class="card">還沒有做過的題目</div>'}`);document.body.classList.remove('bare','bt')};
 // 台股＋加密的作答紀錄存成檔案，給回測分析盤感用
 A_.brx=()=>{const g=k=>{try{return JSON.parse(localStorage[k]||'[]')}catch(e){return[]}},d={v:1,tw:g('gs2h'),cr:g('gs2hc'),st:{tw:P.bst,cr:P.bstc}};if(!d.tw.length&&!d.cr.length)return toast('還沒有紀錄');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`盤感紀錄_${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);toast(`已匯出 台股 ${d.tw.length} 題、加密 ${d.cr.length} 題`)};
-A_.brvo=async i=>{const x=hist()[+i];if(!x)return;if(!x.c.sym&&x.c.ii!=null)await need('I');const c=await hyd(x.c);if(!c)return x.c.sym?0:toast('這題的資料已更新，無法重現');G={prac:1};ST=P[KEY().st]||ST;B={...x,c,rv:`${x.c.name} ${x.c.code}`,done:true,sel:-1,tool:'move',pend:null,sub:'',mk:1,view:TFS.find(v=>x.dr[v].some(d=>d.k==='L'||d.k==='S'))||'5m',win:{}};fit();render()};
-async function enter(){const k=KEY();G={prac:1};ST=P[k.st]||{n:0,R:0,w:0,l:0};if(!CR())await need('I');const s=P[k.cur];if(s){const c=await hyd(s.c);if(c){B={...s,c,sel:-1,tool:'move',pend:null,sub:''};render();return}if(CR())return;delete P[k.cur]}B=null;await start()}
+A_.brvo=async i=>{const x=hist()[+i];if(!x)return;if(!x.c.sym&&x.c.ii!=null)await need('I');const c=await hyd(x.c,1);if(!c)return x.c.sym?0:toast('這題的資料已更新，無法重現');G={prac:1};ST=P[KEY().st]||ST;B={...x,c,rv:`${x.c.name} ${x.c.code}`,done:true,sel:-1,tool:'move',pend:null,sub:'',mk:1,view:TFS.find(v=>x.dr[v].some(d=>d.k==='L'||d.k==='S'))||'5m',win:{}};fit();render()};
+async function enter(){const k=KEY();G={prac:1};ST=P[k.st]||{n:0,R:0,w:0,l:0};if(!CR())await need('I');const s=P[k.cur];if(s){const c=await hyd(s.c,s.done);if(c){B={...s,c,sel:-1,tool:'move',pend:null,sub:''};render();if(CR())warm(c);return}if(CR())return;delete P[k.cur]}B=null;await start()}
 A_.prac=async()=>{tab('prac');if(P.w<5000)return view(`<div class="card">資金不足 NT$5,000，無法下單。</div><button class="p" data-a="rb" style="width:100%">破產重來：資金回到 NT$${NT(me().w0)}（已買的策略保留）</button>`);M=P.bm||'tw';await enter()};
 A_.bm=async m=>{if(m===M&&B&&!B.rv)return;if(G&&G.prac&&B&&!B.rv)keep();B=null;M=m;P.bm=m;save();await enter()};A_.bretry=()=>enter();
 A_.rb=()=>{P.w=me().w0;save();$('#wl').textContent=' NT$ '+NT(P.w);A_.prac()};
