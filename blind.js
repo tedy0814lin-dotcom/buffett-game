@@ -14,7 +14,9 @@ const wallet=()=>G.prac?P.w:G.eq,money=v=>(v>=0?'+':'−')+NT(Math.abs(v));
 let M='tw';const CR=()=>M==='cr',X=()=>CR()?32:1,KEY=()=>CR()?{st:'bstc',cur:'bcurc',h:'gs2hc'}:{st:'bst',cur:'bcur',h:'gs2h'},dp=v=>v.toFixed(B&&B.c&&B.c.dp||2);
 const CU='#3b6ef5',CD='#b5b5b5';const EMAS=[[12,'#e8457c'],[45,'#1fa971'],[144,'#f26b1d'],[169,'#e0561a'],[288,'#e3a52b'],[338,'#c98a12']];
 const COINS=[['BTC',1502928e6],['ETH',1502928e6],['BNB',1509926.4e6],['SOL',1597104e6],['XRP',1525392e6],['DOGE',1562284.8e6],['ADA',1523923.2e6],['AVAX',1600732.8e6],['LINK',1547596.8e6],['LTC',1513123.2e6],['TRX',1528675.2e6],['DOT',1597708.8e6],['BCH',1574899.2e6],['ATOM',1556496e6],['NEAR',1602633.6e6],['UNI',1600300.8e6],['AAVE',1602720e6],['ETC',1528761.6e6],['XLM',1527724.8e6],['HBAR',1569715.2e6],['SUI',1683072e6],['INJ',1603238.4e6],['OP',1654041.6e6]];
-async function kl(sym,iv,q){for(const h of['data-api.binance.vision','data-api.binance.vision','api.binance.com'])try{const r=await fetch(`https://${h}/api/v3/klines?symbol=${sym}USDT&interval=${iv}&${q}`,{signal:AbortSignal.timeout?.(12e3)});if(r.ok)return(await r.json()).map(k=>[k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])}catch(e){}throw 1}// 12 秒沒回就重抓，三次都不行丟 1（連不上）；沒設時限時，一個請求沒回應整頁就永遠轉圈
+// 一次抓 12 份，任何一份卡住整頁就會一直轉：每份 5 秒沒好就換主機同時再抓，誰先到用誰；20 秒都不行丟 1（連不上）
+async function kl(sym,iv,q){let ok=0;const w=s=>new Promise(r=>setTimeout(r,s*1e3)),one=async([s,h])=>{await w(s);if(ok)throw 0;const r=await fetch(`https://${h}/api/v3/klines?symbol=${sym}USDT&interval=${iv}&${q}`,{signal:AbortSignal.timeout?.((20-s)*1e3)});if(!r.ok)throw 0;return(await r.json()).map(k=>[k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])};
+  try{const d=await Promise.any([[0,'data-api.binance.vision'],[5,'api.binance.com'],[10,'data-api.binance.vision']].map(one));ok=1;const e=$('#crn');if(e)e.textContent=Math.min(12,+e.textContent+1);return d}catch(e){throw 1}}
 async function buildCr(sym,cutT){
   if(!sym){const c=COINS[Math.floor(Math.random()*COINS.length)],lo=c[1]+420*864e5,hi=Date.now()-(CFX+2)*864e5;sym=c[0];cutT=Math.floor((lo+Math.random()*(hi-lo))/3e5)*3e5}
   const H=36e5,D=864e5,h0=Math.floor(cutT/H)*H,d0=Math.floor(cutT/D)*D,row=x=>x.slice(1);
@@ -27,7 +29,7 @@ async function buildCr(sym,cutT){
     iso=new Date(cutT+8*H).toISOString(),p0=p.at(-1)[4],ref={name:sym,code:'USDT',sym,cutT,date:iso.slice(0,10),tm:iso.slice(11,16)};
   return{...ref,ref,dp:p0>=100?2:p0>=10?3:p0>=1?4:5,live:{'1D':d.slice(0,di).map(row).concat([agg(d0)]),'1H':h.slice(0,hi).map(row).concat([agg(h0)]),'5m':p.map(row)},full:{'1D':d.map(row),'1H':h.map(row),'5m':p.concat(f).map(row)},
     L:{'1D':di+1,'1H':hi+1,'5m':p.length},f5:f.concat(far).map(row),n5:f.length,fd:[],last0:p0,d0:d0/D}}
-const LOAD='<div class="card" id="crl" style="margin:40px 12px;text-align:center"><div class="fl">'+cav('daitouyu',96)+'</div>載入幣安歷史K線…</div>',
+const LOAD='<div class="card" id="crl" style="margin:40px 12px;text-align:center"><div class="fl">'+cav('daitouyu',96)+'</div>載入幣安歷史K線… <b id="crn">0</b>/12</div><div class="row"><button data-a="bretry">太久了，重新抓</button><button data-a="bm" data-v="tw">改玩台股</button></div>',
   fail=()=>{document.body.classList.remove('bare','bt');view(`<div class="card">連不上幣安資料（網路或地區限制），請稍後再試。</div><div class="row"><button class="p" data-a="bretry">重試</button><button data-a="bm" data-v="tw">改玩台股</button><button data-a="home">返回</button></div>`)};
 const hyd0=async c=>c.sym?crc(c.sym,c.cutT):c.h1?(r=>r&&r.last0===c.last0?r:0)(build1(c,await getH(c.code).catch(()=>null)||{ud:[]})):c.ii!=null?(r=>r&&r.last0===c.last0?r:0)(build(c)):c,hyd=async c=>{const r=await hyd0(c);if(r&&r.f5)for(let i=0;i<(c.st||0);i++)stp(r);return r};
 // 下一根：把未來第一根 5m 搬進目前看得到的資料，1H／1D 的最後一根合併或新開一根
@@ -38,7 +40,7 @@ function stp(c){const hr=c.n5===0;if(c.f5.length<=(c.h1?2:12))return 0;if(c.n5)c
   if(cr){c.t=(c.t??c.cutT)+3e5;nh=c.t%36e5===0;nd=c.t%864e5===0;if(nd)c.d0=c.t/864e5;if(hr)c.t+=33e5}else{const m=c.fm.shift(),d=c.fd.shift();nd=d!==c.d0;nh=c.h1||nd||Math.floor(m/60)!==Math.floor(c.m0/60);c.m0=m;c.d0=d}
   if(!c.h1&&!hr){c.L['5m']++;c.live['5m'].push(b)}for(const[v,n]of[['1H',nh],['1D',nd]]){const r=c.live[v];if(n){r.push(b.slice());c.L[v]++}else{const x=r[r.length-1]=r[r.length-1].slice();x[1]=Math.max(x[1],b[1]);x[2]=Math.min(x[2],b[2]);x[3]=b[3];x[4]+=b[4]}}
   c.last0=b[3];if(c.ref)c.ref.st=(c.ref.st||0)+1;return 1}// 題目只存參照，打開時重建（舊格式整包存的原樣用）
-async function crc(sym,cutT){view(LOAD);document.body.classList.remove('bare','bt');for(let i=0;i<3;i++){try{const c=await buildCr(sym,cutT);return $('#crl')?c:0}catch(e){if(!$('#crl'))return 0;if(e===1)break}}fail();return 0}
+async function crc(sym,cutT){view(LOAD);document.body.classList.remove('bare','bt');for(let i=0;i<3;i++){const n=$('#crn');if(n)n.textContent=0;try{const c=await buildCr(sym,cutT);return $('#crl')?c:0}catch(e){if(!$('#crl'))return 0;if(e===1)break}}fail();return 0}
 function aggRows(rows,keys){const out=[];let last=null;for(let i=0;i<rows.length;i++){const r=rows[i];if(keys[i]!==last){out.push(r.slice());last=keys[i]}else{const o=out[out.length-1];if(r[1]>o[1])o[1]=r[1];if(r[2]<o[2])o[2]=r[2];o[3]=r[3];o[4]+=r[4]}}return out}
 // 避免重複：最近出過的日期（同一天各股走勢常很像）和股票先不出，試不到才放寬
 const SEEN=()=>{try{return JSON.parse(localStorage.gsSeen||'{"d":[],"s":[]}')}catch(e){return{d:[],s:[]}}};
