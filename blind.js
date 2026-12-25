@@ -14,7 +14,7 @@ const wallet=()=>G.prac?P.w:G.eq,money=v=>(v>=0?'+':'−')+NT(Math.abs(v));
 let M='tw';const CR=()=>M==='cr',X=()=>CR()?32:1,KEY=()=>CR()?{st:'bstc',cur:'bcurc',h:'gs2hc'}:{st:'bst',cur:'bcur',h:'gs2h'},dp=v=>v.toFixed(B&&B.c&&B.c.dp||2);
 const CU='#3b6ef5',CD='#b5b5b5';const EMAS=[[12,'#e8457c'],[45,'#1fa971'],[144,'#f26b1d'],[169,'#e0561a'],[288,'#e3a52b'],[338,'#c98a12']];
 const COINS=[['BTC',1502928e6],['ETH',1502928e6],['BNB',1509926.4e6],['SOL',1597104e6],['XRP',1525392e6],['DOGE',1562284.8e6],['ADA',1523923.2e6],['AVAX',1600732.8e6],['LINK',1547596.8e6],['LTC',1513123.2e6],['TRX',1528675.2e6],['DOT',1597708.8e6],['BCH',1574899.2e6],['ATOM',1556496e6],['NEAR',1602633.6e6],['UNI',1600300.8e6],['AAVE',1602720e6],['ETC',1528761.6e6],['XLM',1527724.8e6],['HBAR',1569715.2e6],['SUI',1683072e6],['INJ',1603238.4e6],['OP',1654041.6e6]];
-async function kl(sym,iv,q){for(const h of['data-api.binance.vision','api.binance.com'])try{const r=await fetch(`https://${h}/api/v3/klines?symbol=${sym}USDT&interval=${iv}&${q}`);if(r.ok)return(await r.json()).map(k=>[k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])}catch(e){}throw 0}
+async function kl(sym,iv,q){for(const h of['data-api.binance.vision','data-api.binance.vision','api.binance.com'])try{const r=await fetch(`https://${h}/api/v3/klines?symbol=${sym}USDT&interval=${iv}&${q}`,{signal:AbortSignal.timeout?.(12e3)});if(r.ok)return(await r.json()).map(k=>[k[0],+k[1],+k[2],+k[3],+k[4],+k[5]])}catch(e){}throw 1}// 12 秒沒回就重抓，三次都不行丟 1（連不上）；沒設時限時，一個請求沒回應整頁就永遠轉圈
 async function buildCr(sym,cutT){
   if(!sym){const c=COINS[Math.floor(Math.random()*COINS.length)],lo=c[1]+420*864e5,hi=Date.now()-(CFX+2)*864e5;sym=c[0];cutT=Math.floor((lo+Math.random()*(hi-lo))/3e5)*3e5}
   const H=36e5,D=864e5,h0=Math.floor(cutT/H)*H,d0=Math.floor(cutT/D)*D,row=x=>x.slice(1);
@@ -38,7 +38,7 @@ function stp(c){const hr=c.n5===0;if(c.f5.length<=(c.h1?2:12))return 0;if(c.n5)c
   if(cr){c.t=(c.t??c.cutT)+3e5;nh=c.t%36e5===0;nd=c.t%864e5===0;if(nd)c.d0=c.t/864e5;if(hr)c.t+=33e5}else{const m=c.fm.shift(),d=c.fd.shift();nd=d!==c.d0;nh=c.h1||nd||Math.floor(m/60)!==Math.floor(c.m0/60);c.m0=m;c.d0=d}
   if(!c.h1&&!hr){c.L['5m']++;c.live['5m'].push(b)}for(const[v,n]of[['1H',nh],['1D',nd]]){const r=c.live[v];if(n){r.push(b.slice());c.L[v]++}else{const x=r[r.length-1]=r[r.length-1].slice();x[1]=Math.max(x[1],b[1]);x[2]=Math.min(x[2],b[2]);x[3]=b[3];x[4]+=b[4]}}
   c.last0=b[3];if(c.ref)c.ref.st=(c.ref.st||0)+1;return 1}// 題目只存參照，打開時重建（舊格式整包存的原樣用）
-async function crc(sym,cutT){view(LOAD);document.body.classList.remove('bare','bt');for(let i=0;i<3;i++){try{const c=await buildCr(sym,cutT);return $('#crl')?c:0}catch(e){if(!$('#crl'))return 0}}fail();return 0}
+async function crc(sym,cutT){view(LOAD);document.body.classList.remove('bare','bt');for(let i=0;i<3;i++){try{const c=await buildCr(sym,cutT);return $('#crl')?c:0}catch(e){if(!$('#crl'))return 0;if(e===1)break}}fail();return 0}
 function aggRows(rows,keys){const out=[];let last=null;for(let i=0;i<rows.length;i++){const r=rows[i];if(keys[i]!==last){out.push(r.slice());last=keys[i]}else{const o=out[out.length-1];if(r[1]>o[1])o[1]=r[1];if(r[2]<o[2])o[2]=r[2];o[3]=r[3];o[4]+=r[4]}}return out}
 // 避免重複：最近出過的日期（同一天各股走勢常很像）和股票先不出，試不到才放寬
 const SEEN=()=>{try{return JSON.parse(localStorage.gsSeen||'{"d":[],"s":[]}')}catch(e){return{d:[],s:[]}}};
