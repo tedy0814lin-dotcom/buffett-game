@@ -84,3 +84,4 @@ body.bt{background:#1b2027}#bw .tp{display:flex;flex-wrap:wrap;padding:3px 0}#bw
 @media (prefers-reduced-motion:reduce){#ov .bx,#rs,.ray>*{animation-duration:.01s}.fly{display:none}}
 /* 首頁：提示放在守島／實戰按鈕上面，不要被擋住 */
 .hm #toast{bottom:auto;top:58%;z-index:60}
+#ptr2{position:fixed;left:50%;top:10px;z-index:90;transform:translate(-50%,-70px);transition:transform .15s;padding:7px 14px;border-radius:7px;background:#20262f;border:1px solid var(--bd2);color:var(--tx);font-size:13px;white-space:nowrap;pointer-events:none}#ptr2.on{transform:translate(-50%,0)}#ptr2.go{border-color:var(--ac);color:var(--ac)}body.hm{overscroll-behavior-y:none}
