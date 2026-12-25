@@ -39,7 +39,7 @@ body.hm{overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#3f5a65,#2
 .lb{display:inline-block;padding:3px 9px 4px;font-size:13px;line-height:1.25;color:var(--tx);white-space:nowrap;background:rgba(13,16,21,.8);border:1px solid rgba(200,163,90,.55);border-radius:3px;letter-spacing:.04em}.lb small{color:var(--ac2);font-size:11px;margin-left:5px}
 #map .pad{width:12%;aspect-ratio:1.5;transform:translate(-50%,-50%);z-index:20;color:rgba(232,228,218,.72);font-size:20px;display:grid;place-items:center;text-shadow:0 1px 2px #000}#map .pad:active{transform:translate(-50%,-50%)}
 #map .pad.has{width:16.4%;aspect-ratio:200/260;transform:translate(-50%,-70.2%)}#map .pad.has img{width:100%;display:block}#map .pad.has:active{transform:translate(-50%,-70.2%) scale(.97)}
-.bub{position:absolute;left:50%;top:41.500%;transform:translate(-50%,-100%);width:max-content;max-width:200px;padding:7px 11px;background:rgba(13,16,21,.92);color:var(--tx);border:1px solid var(--ac);border-radius:4px;font-size:12.5px;line-height:1.5;z-index:61;pointer-events:none;animation:bye .3s 4.5s forwards}@keyframes bye{to{opacity:0}}
+.bub{position:absolute;left:50%;top:31.5%;transform:translate(-50%,-100%);width:max-content;max-width:200px;padding:7px 11px;background:rgba(13,16,21,.92);color:var(--tx);border:1px solid var(--ac);border-radius:4px;font-size:12.5px;line-height:1.5;z-index:61;pointer-events:none;animation:bye .3s 4.5s forwards}@keyframes bye{to{opacity:0}}.bub:after{content:'';position:absolute;left:50%;bottom:-6px;width:9px;height:9px;margin-left:-5px;background:#0d1015;border:solid var(--ac);border-width:0 1px 1px 0;transform:rotate(45deg)}
 .lg{position:absolute;left:13px;top:11px;font-size:21px;line-height:1.3;letter-spacing:.06em;color:var(--tx);text-shadow:0 1px 4px rgba(0,0,0,.6)}.lg small{display:block;font:500 12.5px/1.4 var(--ff);letter-spacing:0;color:#cfd3cf}
 .sea-b{position:absolute;right:11px;top:11px;width:74px;padding:3px 0 6px;font-size:13px;z-index:62}.sea-b img{width:52px;height:46px;object-fit:contain;display:block;margin:0 auto -1px}.nw:after{content:"";position:absolute;right:-5px;top:-5px;width:13px;height:13px;border-radius:50%;background:#b8493d;border:2px solid var(--ink)}
 .rl{position:absolute;left:12px;top:66px;display:flex;gap:7px}.rl button{width:34px;height:34px;padding:0;display:grid;place-items:center}.rl svg{width:18px;height:18px}
@@ -68,7 +68,7 @@ body.hm{overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#3f5a65,#2
 #rs .rw{display:flex;justify-content:center;gap:16px;margin-top:9px}#rs .pl{height:29px;font-size:15.5px}#rs p{margin:8px 0 0;font:700 13.5px var(--fd);color:#c9ccc8}#rs .row{max-width:280px;margin:12px auto 0}
 /* 角色頁 */
 .cw .pt{background:radial-gradient(circle at 50% 42%,#4b5866,#262d37 74%)}.cw .pt:before,.cw .pt:after{border-color:var(--ac)}.cw .ar{background:#323b47;border:1px solid var(--bd2);color:var(--tx)}
-.fl img{width:120px;display:block}.fl{width:120px;animation:none}
+.fl{width:130px;animation:none}
 /* 實戰 */
 body.bt{background:#1b2027}#bw .tp{display:flex;flex-wrap:wrap;padding:3px 0}#bw .tp>*{flex:1 1 100%;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:2px 8px}
 #bw .tp button,#bw .tp select{height:29px;border:1px solid var(--bd2);border-radius:5px;min-width:0;padding:0 8px;font-size:13px;line-height:1;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}#bw .tp button.on{background:linear-gradient(#d3b06a,#a98440);color:var(--pt)}#bw .tp .xx{width:30px;padding:0}
@@ -81,7 +81,15 @@ body.bt{background:#1b2027}#bw .tp{display:flex;flex-wrap:wrap;padding:3px 0}#bw
 @media (min-width:800px),(orientation:landscape){#bw .tp>*{flex:1 1 45%}
  #isl{--w:min(90vw,calc((100dvh - 128px)*1.02))}.lg{font-size:27px;left:24px;top:18px}.lg small{font-size:14.5px}.rl{left:24px;top:92px}.sea-b{right:24px;top:18px;width:96px}.sea-b img{width:72px;height:62px}.dock{justify-content:flex-end;padding:0 24px 30px}.dock .go{flex:0 0 170px}.ds{text-align:right;right:26px;left:auto;bottom:9px}.dh{left:50%;right:auto;width:440px;margin-left:-220px}#sea button.i{width:min(21vw,42dvh)}}
 @media (orientation:landscape) and (max-height:620px){.ds,.bub{display:none}#top{display:flex}.rl{top:62px}.lg{font-size:17px;top:8px}.lg small{font-size:11px}.lb{font-size:11px;padding:1px 6px 2px}.sea-b{width:62px}.sea-b img{width:40px;height:34px}.dock .go{height:46px;font-size:17px}.dock .go small{margin-top:3px}.dock{padding-bottom:12px}}
-@media (prefers-reduced-motion:reduce){#ov .bx,#rs,.ray>*{animation-duration:.01s}.fly{display:none}}
+/* 呆頭魚：dty.webp 五格＝發呆、眨眼、講話、贏、輸 */
+.dty{display:block;width:100%;aspect-ratio:46/50;margin:0 auto;background:url(img/dty.webp) 0 0/500% 100% no-repeat;transform-origin:50% 90%;animation:dbr 3.6s ease-in-out infinite,dbk 5.4s infinite steps(1)}.dty.t{aspect-ratio:34/38;background-image:url(img/dtp.webp)}
+.dty.tk{animation:dbr 3.6s ease-in-out infinite,dtk .36s 6 steps(1),dbk 5.4s 2.2s infinite steps(1)}.dty.wn{background-position-x:75%;animation:dbr 1.3s ease-in-out infinite}.dty.ls{background-position-x:100%;animation:dbr 5s ease-in-out infinite}
+@keyframes dbr{50%{transform:scale(1.012,.984)}}@keyframes dbk{0%,97%{background-position-x:0}94%{background-position-x:25%}}@keyframes dtk{0%{background-position-x:0}50%{background-position-x:50%}}
+#rs .dty{max-width:min(96px,14dvh);margin-bottom:2px}
+#dkp{position:absolute;left:50%;top:48%;width:27%;transform:translate(-50%,-79.2%);z-index:48;pointer-events:none}#sea button.i .dty{position:absolute;left:50%;top:50%;width:40%;margin:0;translate:-50% -72%;pointer-events:none}
+.tw{width:100%;max-width:420px}.tw .dty{margin:0 0 -16px 10px;position:relative;z-index:1}
+.kp{display:flex;align-items:flex-end;gap:12px;margin:-14px 2px 0;border-bottom:2px solid #6b4d31}.kp .dty{flex:none;margin:0 0 -5px}.kp p{flex:1;margin:0 0 16px;padding:9px 12px;font-size:14px;line-height:1.55;background:rgba(13,16,21,.6);border:1px solid var(--ac);border-radius:4px}
+@media (prefers-reduced-motion:reduce){.dty{animation:none!important}#ov .bx,#rs,.ray>*{animation-duration:.01s}.fly{display:none}}
 /* 首頁：提示放在守島／實戰按鈕上面，不要被擋住 */
 .hm #toast{bottom:auto;top:58%;z-index:60}
 #ptr2{position:fixed;left:50%;top:10px;z-index:90;transform:translate(-50%,-70px);transition:transform .15s;padding:7px 14px;border-radius:7px;background:#20262f;border:1px solid var(--bd2);color:var(--tx);font-size:13px;white-space:nowrap;pointer-events:none}#ptr2.on{transform:translate(-50%,0)}#ptr2.go{border-color:var(--ac);color:var(--ac)}body.hm{overscroll-behavior-y:none}

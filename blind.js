@@ -39,7 +39,7 @@ async function buildCr(sym,cutT){
 async function fut(){const c=B.c;if(c.f5||!c.more)return 1;toast('後面的 K 線還在載入…',9e3);const ok=await(c.rdy||c.more());toast(ok?'載好了':c.bad?'連不上幣安，請再按一次':'這題資料不完整，換一題');if(B?.c!==c)return 0;if(!ok&&!c.bad)start();return ok}
 // 玩這題時先把下一題抓好，按下一題就不用等
 let NX=0,NXI=0;const warm=async c=>{await c.rdy;if(NXI!==isl().at)NX=0;if(!NX&&c.f5&&(NXI=isl().at))NX=(async()=>{for(let i=0;i<3;i++)try{const n=await buildCr();if(await n.rdy)return n}catch(e){if(e===1)break}return 0})()};
-const LOAD=m=>'<div class="card" id="crl" style="margin:40px 12px;text-align:center"><div class="fl"><img src="img/fish.webp" alt=""></div>載入幣安歷史K線… <b id="crn" data-m="'+m+'">0</b>/'+m+'</div><div class="row"><button data-a="bretry">太久了，重新抓</button><button data-a="bm" data-v="tw">改玩台股</button></div>',
+const LOAD=m=>'<div class="card" id="crl" style="margin:40px 12px;text-align:center"><div class="fl">'+dty()+'</div>載入幣安歷史K線… <b id="crn" data-m="'+m+'">0</b>/'+m+'</div><div class="row"><button data-a="bretry">太久了，重新抓</button><button data-a="bm" data-v="tw">改玩台股</button></div>',
   fail=()=>{document.body.classList.remove('bare','bt');view(`<div class="card">連不上幣安資料（網路或地區限制），請稍後再試。</div><div class="row"><button class="p" data-a="bretry">重試</button><button data-a="bm" data-v="tw">改玩台股</button><button data-a="home">返回</button></div>`)};
 const hyd0=async(c,all)=>c.sym?crc(c.sym,c.cutT,all):c.h1?(r=>r&&r.last0===c.last0?r:0)(build1(c,await getH(c.code).catch(()=>null)||{ud:[]})):c.ii!=null?(r=>r&&r.last0===c.last0?r:0)(build(c)):c,hyd=async(c,all)=>{const r=await hyd0(c,all||c.st);if(r&&r.f5)for(let i=0;i<(c.st||0);i++)stp(r);return r};
 // 下一根：把未來第一根 5m 搬進目前看得到的資料，1H／1D 的最後一根合併或新開一根

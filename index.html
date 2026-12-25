@@ -61,7 +61,7 @@ select,input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid 
 #nav button{flex:1;border:0;border-radius:0;padding:11px 0 10px;font-size:12.5px;color:var(--mu);position:relative;background:none}#nav button.on{color:var(--ac2)}#nav button.on{box-shadow:inset 0 2px 0 var(--ac)}
 body.bare #nav,body.bare #top{display:none}body.bare:not(.bt) #app{padding-bottom:30px}body.bt{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.chips button{padding:8px 0;font-size:13px}.chips button.on{border-color:var(--ac);color:var(--ac2)}
-#tour{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px}#tour .tc{background:var(--s1);border:1px solid var(--bd2);border-radius:calc(var(--r) + 4px);padding:20px;max-width:420px;width:100%}#tour h2{font-size:19px;margin:6px 0 8px}#tour p{margin:0 0 14px;line-height:1.85}
+#tour{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px}#tour .tc{background:var(--s1);border:1px solid var(--bd2);border-radius:calc(var(--r) + 4px);padding:20px;max-width:420px;width:100%}#tour h2{font-size:19px;margin:6px 0 8px}#tour p{margin:0 0 14px;line-height:1.85}
 .dtb{display:flex;gap:6px;margin:6px 0}.dtb button{flex:1;padding:7px 0;font-size:13px}
 .qx{color:var(--mu);font-size:12px;text-decoration:underline}
 .cc{flex:none;display:block}.fyl{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--mu)}.vl ol{margin:4px 0 10px;padding-left:20px;font-size:14px}.vl li{margin:3px 0}
@@ -91,8 +91,8 @@ body.bare #nav,body.bare #top{display:none}body.bare:not(.bt) #app{padding-botto
 .sp b{color:var(--ac)}.sk{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:16px 10px 6px}
 .sk em{font-style:normal;font-weight:700;font-size:20px;padding:8px 14px;border:3px solid var(--ac);color:var(--ac);background:rgba(0,0,0,.25)}.sk s{text-decoration:none;color:var(--mut,#9aa4b2);font-size:18px}
 @media (min-width:800px){.sl:has(.sf){display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:auto 1fr}.sl:has(.sf) .sh{grid-column:1/-1}.sl:has(.sf) .sps{align-content:start}}
-</style><link rel="stylesheet" href="ui.css?v=1798200831"></head><body><div id="top"><button id="who" data-a="who" aria-label="角色"></button><span class="pl" title="獎盃"><img src="img/trophy.webp" alt="獎盃"><i id="cu"></i></span><span class="pl" title="資金"><img src="img/coin.webp" alt="資金 NT$"><i id="wl"></i></span></div><div id="app"></div><nav id="nav"><button data-a="home">首頁</button><button data-a="shop">商店</button><button data-a="mine">我的策略</button><button data-a="prac">實戰</button></nav><div id="toast" role="status"></div><div id="ov"></div>
-<script src="courses1.js?v=1796907419"></script><script src="courses2.js?v=1796900000"></script><script src="sums.js?v=1796907419"></script><script src="chars.js?v=1796907419"></script>
+</style><link rel="stylesheet" href="ui.css?v=1798203695"></head><body><div id="top"><button id="who" data-a="who" aria-label="角色"></button><span class="pl" title="獎盃"><img src="img/trophy.webp" alt="獎盃"><i id="cu"></i></span><span class="pl" title="資金"><img src="img/coin.webp" alt="資金 NT$"><i id="wl"></i></span></div><div id="app"></div><nav id="nav"><button data-a="home">首頁</button><button data-a="shop">商店</button><button data-a="mine">我的策略</button><button data-a="prac">實戰</button></nav><div id="toast" role="status"></div><div id="ov"></div>
+<script src="courses1.js?v=1796907419"></script><script src="courses2.js?v=1796900000"></script><script src="sums.js?v=1796907419"></script><script src="chars.js?v=1798203695"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),app=$('#app'),UP='#c9584e',DN='#4a9270',C20='#d2ad62',C60='#7f9fbd';
@@ -118,7 +118,7 @@ async function load(name,prog){const r=await fetch('data/'+name+'.json');if(!r.o
 async function need(what){
   const T=[['bank',BK],['daily',S],...(what==='I'?[['intra',I]]:[])].filter(x=>!x[1]).map(x=>x[0]);if(!T.length)return;
   const tot=T.reduce((s,k)=>s+FS[k][1],0);let done=0;
-  view(`<div class="stage"><div class="fl"><img src="img/fish.webp" alt=""></div><div class="who" style="text-align:center">載入市場資料中…</div><div class="bar"><i id="pg" style="width:2%"></i></div><small class="mut" id="pt">需下載約 ${(tot/1e6).toFixed(1)}MB，之後瀏覽器會快取</small></div>`);
+  view(`<div class="stage"><div class="fl">${dty()}</div><div class="who" style="text-align:center">載入市場資料中…</div><div class="bar"><i id="pg" style="width:2%"></i></div><small class="mut" id="pt">需下載約 ${(tot/1e6).toFixed(1)}MB，之後瀏覽器會快取</small></div>`);
   try{for(const k of T){// shortcut: 進度用固定檔案大小估算，資料檔大改時要更新 FS
       const v=await load(k,n=>{const e=$('#pg');if(!e)return;e.style.width=Math.min(99,(done+n)/tot*100)+'%';$('#pt').textContent=`${FS[k][0]}　${((done+n)/1e6).toFixed(1)} / ${(tot/1e6).toFixed(1)} MB`});
       k==='bank'?BK=v:k==='daily'?S=v:I=v;done+=FS[k][1]}}
@@ -390,16 +390,16 @@ A.cw=id=>{const c=CHARS.find(x=>x.id===id);if(!c||P.who===id)return;
   else{if(P.w<10000)return toast('資金不足 NT$10,000');if(!confirm('換成 '+c.n+'？要花 NT$10,000，資金不會改變。'))return;P.w-=10000;P.who=id;save();home()}}
 
 function nextGoal(){let b=null;for(const c of COURSES)for(const p of c.parts){if(own(p.id))continue;if(!b||prc(c,p)<prc(b.c,b.p))b={c,p}}return b}
-const TOUR=[['呆頭魚的盤感商店','實戰賺錢，用錢蓋塔，守住島，再前往下一座。'],
+const TOUR=[['呆頭魚的盤感商店','我是呆頭魚，這間店是我開的。實戰賺錢，用錢蓋塔，守住島，再前往下一座。'],
  ['商店','每個策略都有標價，想買哪個就買哪個，沒有先後。每學一個，所有塔攻擊 +3%。'],
  ['實戰','停在盤中，看圖放多框／空框，拉停損止盈，送出看結果。賺 1R 加 10 獎盃，賠 1R 扣 10。'],
  ['守島','點地基蓋塔，按「守島」。守住 5 波就開放下一座島，每座島的實戰規則都不同。']];
 function tour(i=0){const[t,b]=TOUR[i],last=i===TOUR.length-1;let e=$('#tour');if(!e){e=document.createElement('div');e.id='tour';document.body.appendChild(e)}
-  e.innerHTML=`<div class="tc"><small>導覽 ${i+1}/${TOUR.length}</small><h2>${t}</h2><p>${b}</p><div class="row"><button data-t="x">${last?'關閉':'略過'}</button><button class="p" data-t="${last?'go':i+1}">${last?(P.who?'開始':'選角色'):'下一步'}</button></div></div>`;
+  e.innerHTML=`<div class="tw">${dty("tk",150)}<div class="tc"><small>導覽 ${i+1}/${TOUR.length}</small><h2>${t}</h2><p>${b}</p><div class="row"><button data-t="x">${last?'關閉':'略過'}</button><button class="p" data-t="${last?'go':i+1}">${last?(P.who?'開始':'選角色'):'下一步'}</button></div></div></div>`;
   e.onclick=ev=>{const v=ev.target.dataset.t;if(v==null)return;if(v==='x'||v==='go'){e.remove();P.tour=1;save();if(!P.who)whoScreen()}else tour(+v)}}
 A.tour=()=>tour(0);
 function home(){stopBattle();D_=0;tab('home');view(island());document.body.classList.add('hm')}
-A.qp=()=>{const e=$('#fq');if(!e)return egg();e.textContent=fq('q');e.style.animation='none';e.offsetWidth;e.style.animation='';egg()};A.vil=vilPage;
+A.qp=()=>{const e=$('#fq');if(!e)return egg();dkf('tk');e.textContent=fq('q');e.style.animation='none';e.offsetWidth;e.style.animation='';egg()};A.vil=vilPage;
 const EG={n:0},egg=()=>{clearTimeout(EG.t);EG.t=setTimeout(()=>EG.n=0,2000);if(++EG.n>=7){EG.n=0;toast('呆頭魚：…你戳了我七下。隱藏訊息：盤感不是預測，是少犯一次同樣的錯。',4500)}};
 A.reset=()=>{if(confirm('確定清除所有進度與資金？')){localStorage.removeItem('gs2');location.reload()}};
 function start(){home()}
@@ -408,12 +408,12 @@ const stars=n=>'●'.repeat(n)+'○'.repeat(5-n);
 function partRow(c,p){const o=own(p.id),pr=prc(c,p),need=P.w<pr;
   const b=o?`<button data-a="crs" data-v="${c.id}">進入</button>`:`<button class="gn" data-a="bp" data-v="${p.id}" ${need?'disabled':''}>${need?'差 '+NT(pr-P.w):IM('coin','',20).replace('style="','style="vertical-align:-4px;margin-right:4px;')+NT(pr)}</button>`;
   return `<div class="pr"><span>${c.parts.length>1?p.n:'完整課程'}<small>NT$ ${NT(pr)}${pr!==p.pr?`　<s>${NT(p.pr)}</s>`:''}</small></span>${b}</div>`}
-function shop(keep){tab('shop');let h='';
+function shop(keep){tab('shop');let h=`<div class="kp">${dty('tk',104)}<p>${fq('sh')}</p></div>`;
   for(const g of[0,1])h+=`<div class="sec">${g?'現代策略':'傳統策略'}</div><div class="cgs">${COURSES.filter(c=>!!c.g===!!g).map(card).join('')}</div>`;
   view(h,keep)}
 A.shop=()=>shop();
 A.bp=id=>{const p=PM[id],c=PC[id],pr=prc(c,p);if(own(id)||P.w<pr)return;const first=!cown(c);P.w-=pr;P.own[id]=1;save();shop(1);bought(c,p,first)};
-function mine(){tab('mine');const L=COURSES.filter(cown);view(`<div class="sec" style="margin-top:6px">我的策略</div>${L.length?L.map(c=>{const d=c.parts.filter(p=>own(p.id)).length;return `<div class="card ch"><div class="cd ${tier(c)}" style="flex:none;width:78px;padding:3px"><span class="ar2">${cart(c.id)}</span></div><div class="m"><b>${c.n}</b><br><small>${stars(c.lv)}　${d}/${c.parts.length}</small></div><button class="p" data-a="crs" data-v="${c.id}">進入</button></div>`}).join(''):'<div class="card" style="text-align:center;padding:26px 16px"><img src="img/fish.webp" alt="" style="width:130px"><p style="margin:6px 0 14px">還沒有策略。每學一個，所有塔攻擊 +3%。</p><button class="p" data-a="shop" style="font-size:18px;padding:12px 34px">去商店買第一個</button></div>'}`)}
+function mine(){tab('mine');const L=COURSES.filter(cown);view(`<div class="sec" style="margin-top:6px">我的策略</div>${L.length?L.map(c=>{const d=c.parts.filter(p=>own(p.id)).length;return `<div class="card ch"><div class="cd ${tier(c)}" style="flex:none;width:78px;padding:3px"><span class="ar2">${cart(c.id)}</span></div><div class="m"><b>${c.n}</b><br><small>${stars(c.lv)}　${d}/${c.parts.length}</small></div><button class="p" data-a="crs" data-v="${c.id}">進入</button></div>`}).join(''):`<div class="card" style="text-align:center;padding:26px 16px">${dty("",150)}<p style="margin:6px 0 14px">還沒有策略。每學一個，所有塔攻擊 +3%。</p><button class="p" data-a="shop" style="font-size:18px;padding:12px 34px">去商店買第一個</button></div>`}`)}
 A.mine=mine;
 const SUMK=[['en','進出場與停損'],['ok','適合的行情'],['no','不適合的行情'],['er','常見錯誤'],['bt','誠實的回測標示']];
 const sumCard=id=>{const m=typeof SUM!=='undefined'&&SUM[id];return m?`<div class="card sm">${SUMK.map(([k,t])=>`<details${k==='bt'?' open':''}><summary>${t}</summary>${m[k].map(x=>`<p>・${x}</p>`).join('')}</details>`).join('')}<small class="mut">教學與歷史重播，不構成投資建議，也不保證獲利。</small></div>`:''};
@@ -599,4 +599,4 @@ function final(){const r=G.eq/CAP0-1,win=r>TARGET;if(P.b.best==null||r>P.b.best)
   ${win?'':'<div class="card lt mut">提示：只在三時區同向時進場、先設停損、不追高。</div>'}
   <div class="opts"><button class="p" data-a="fight">${win?'再挑戰一次':'重新挑戰（換 10 場新的日子）'}</button><button data-a="home">返回地圖</button></div></div>`)}
 A.final=final;
-</script><script src="figs.js?v=1796900000"></script><script src="blind.js?v=1798200760"></script><script src="defend.js?v=1798183595"></script><script src="game.js?v=1798200831"></script><script>start();if(!P.tour)tour(0)</script></body></html>
+</script><script src="figs.js?v=1796900000"></script><script src="blind.js?v=1798203695"></script><script src="defend.js?v=1798183595"></script><script src="game.js?v=1798203695"></script><script>start();if(!P.tour)tour(0)</script></body></html>
