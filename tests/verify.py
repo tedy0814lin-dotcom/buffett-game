@@ -46,6 +46,16 @@ return out}"""
 CHARS_ = r"""()=>{const o=[];for(const v of VIL)if(!CBY[v[5]])o.push('課程不存在 '+v[5]);if(VIL.length!==5||!CAV.daitouyu)o.push('角色數量不對');if(Object.values(CAV).some(s=>/ id=|url\(#/.test(s)))o.push('SVG 含 id');
 const r=vilHint({hold:0,wide:0,ed:0,run:0,th:.06,ap:.5});if(!/梭哈河馬/.test(r))o.push('提醒規則：大部位應指向梭哈河馬');if(!/凹凹熊/.test(vilHint({hold:1,run:0,th:.06,ed:0,ap:.05})))o.push('提醒規則：抱到到期應指向凹凹熊');return o}"""
 
+# 遊戲層：獎盃、寶箱、買策略、蓋塔／升級／拆塔的錢、留本金、守島解鎖、島的出題規則
+GAME = r"""async()=>{const o=[],eq=(a,b,m)=>JSON.stringify(a)===JSON.stringify(b)||o.push(m+' '+JSON.stringify(a)+' 應為 '+JSON.stringify(b));P.bst={n:5,R:7.26,w:3,l:2};P.bstc={n:1,R:-1.1,w:0,l:1};eq(cups(),62,'獎盃');eq(rank(),'看圖學徒','稱號');P.bst.R=-9;eq(cups(),0,'獎盃下限');
+const l0=level().l;P.bst.n=500;if(!(level().l>l0)||level().p<0||level().p>=1)o.push('等級');P.dc={d:'2000-01-01',n:9,o:1};eq([dc().n,dc().o],[0,0],'寶箱換日');const w=P.w;A.chest();eq(P.w,w,'沒滿 3 題不能開');dc().n=3;A.chest();const g=OV.querySelector('.gt');g.click();g.click();eq(P.w,w+DC,'寶箱只給一次');ovx();A.chest();if(OV.classList.contains('on'))o.push('同一天可再開');
+for(const c of COURSES)if(!ART[c.id]||!tier(c))o.push('缺卡面 '+c.id);P.own={};P.w=1e6;A.bp('kd1');eq([P.own.kd1,P.w,pow()],[1,1e6-prc(CBY.kd,PM.kd1),1.03],'購買');ovx();
+delete P.isl;P.w=1e5;home();eq(isl().at,1,'舊存檔補島');A.bld('3,a');A.bld('3,b');eq([tws(),P.w],[[{p:3,t:'a',l:1}],8e4],'蓋塔不能疊');A.upg('3');eq([tws()[0].l,P.w],[2,5e4],'升級');A.bld('4,b');eq([tws().length,P.w],[2,1e4],'剛好留 1 萬');A.bld('0,a');eq(tws().length,2,'要留本金');A.sel('3');eq([tws().length,P.w],[1,1e4+4e4],'拆塔退八成');
+P.isl={at:1,un:1,tw:{},wv:{1:4},nw:0};const T=PADS.map((q,i)=>({t:'adbacbdab'[i],l:3,x:q[0],z:q[1]})),run=(i,w,T)=>{const g=DF.create(i,w,T);while(!g.end&&g.t<300)DF.step(g,1/60);return g};const G1=run(1,5,T);eq(G1.end,1,'滿塔守住第 1 島');eq(run(1,5,T.slice(0,1).map(x=>({...x,l:1}))).end,-1,'一座塔守不住');eq(run(5,5,T).end,1,'滿塔守得住王城');
+const m=P.w;home();defEnd({g:G1,i:1,w:5});eq([isl().un,wv(1),P.w-m,isl().nw],[2,5,15000,1],'解鎖');defEnd({g:G1,i:1,w:5});eq(P.w-m,15000,'獎勵只領一次');A.sail('4');eq(isl().at,1,'沒解鎖不能去');ovx();A.sail('2');eq(isl().at,2,'前往');
+await need('I');P.isl.un=5;P.bm='tw';P.w=1e5;for(const at of[4,5]){P.isl.at=at;P.bcur=null;await A.prac();const c=P.bcur.c,h=await(await fetch('data/h/'+c.code+'.json')).json();ip(h);const D=h.D,x=dayCount(D,Math.floor(Date.parse(c.date)/864e5)),ch=Math.abs(D.cl[x-1]/D.cl[x-2]-1);if(!(ch>=.05))o.push('火山題前一天漲跌 '+ch);if(at===5)eq([P.bcur.ap,document.querySelector('#bap').disabled],[.02,true],'王城停損')}
+P.isl.at=1;await A.prac();eq(P.bcur.is,1,'換島要換題');return o}"""
+
 fails = []
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_context(viewport={'width': 390, 'height': 844}).new_page(); errs = []
@@ -53,6 +63,6 @@ with sync_playwright() as p:
     pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html')
     r = pg.evaluate(BANK); print('題庫筆數', json.dumps(r['cnt'], ensure_ascii=False), '實戰', r['n8'])
     fails += [f'題庫 {x}' for x in r['bad'][:10]] + (['題庫錯誤共 %d 筆' % len(r['bad'])] if len(r['bad']) > 10 else [])
-    fails += ['練習題 ' + x for x in pg.evaluate(DRILL)] + ['圖解 ' + x for x in pg.evaluate(FIGS)] + ['角色 ' + x for x in pg.evaluate(CHARS_)] + ['console ' + e for e in errs]
+    fails += ['練習題 ' + x for x in pg.evaluate(DRILL)] + ['圖解 ' + x for x in pg.evaluate(FIGS)] + ['角色 ' + x for x in pg.evaluate(CHARS_)] + ['遊戲 ' + x for x in pg.evaluate(GAME)] + ['console ' + e for e in errs]
     b.close()
 print('\n'.join(fails) or '全部通過'); sys.exit(1 if fails else 0)
